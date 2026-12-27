@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172d37"><title>Elsewhere — Лаго-Верде</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3440' rx='8'/%3E%3Cpath d='M3 23L13 7 22 23M16 19l5-8 8 12H3' stroke='%23ffeac3' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="scene" aria-label="Полёт над альпийским озером. Справка по клавише K"><canvas id="view"></canvas><canvas id="elements"></canvas></main>
+<div id="ui">
+<div id="shade"></div>
+<div id="brand"><i data-i="logo"></i>Elsewhere</div>
+<div id="compass" aria-hidden="true"><i></i><div id="rose"></div></div>
+<div id="quick">
+ <button class="glass" id="returnVista" data-tip="Начальный экран · Home"><i data-i="vista"></i></button>
+ <button class="glass" id="roomKey" data-tip="Тихое место · U"><i data-i="home08"></i></button>
+ <button class="glass" id="backgroundKey" data-panel="backgroundPanel" data-tip="Фоновый режим · I"><i data-i="ambient08"></i></button>
+ <button class="glass" id="sound" data-tip="Включить звук · M"><i data-i="mute"></i></button>
+ <button class="glass" id="keys" data-panel="help" data-tip="Управление · K"><i data-i="keyboard"></i></button>
+ <button class="glass" id="photo" data-tip="Сохранить открытку · J"><i data-i="photo"></i></button>
+ <button class="glass" id="gear" data-panel="settings" data-tip="Настройки"><i data-i="settings"></i></button>
+ <button class="glass" id="fullscreen" data-tip="На весь экран"><i data-i="expand"></i></button>
+</div>
+<button id="spot" data-panel="places" aria-label="Сменить карту · G"><span class="region"><i data-i="pin"></i><span id="region">Итальянские Альпы</span></span><span class="place"><span id="name">Лаго-Верде</span><i data-i="up"></i></span></button>
+<section id="arrival" hidden aria-label="Выбор путешествия">
+ <div id="introText">
+  <div id="introRegion"></div>
+  <h1 id="introName"></h1>
+  <div class="depart"><button id="leave"><i data-i="play"></i><span id="leaveText">В путь</span></button>
+  <button id="linger"><i data-i="vista"></i><span id="lingerText">Общий вид</span></button>
+  <button id="shelterBtn"><i data-i="home08"></i><span id="lodgeName">Горное шале</span></button></div>
+ </div>
+ <nav id="atlas" aria-label="Сценарии">
+  <button data-trip="alps"><img alt=""><span>Альпы</span></button>
+  <button data-trip="aegean"><img alt=""><span>Греция</span></button>
+  <button data-trip="line"><img alt=""><span>Поезд</span></button>
+  <button data-trip="japan"><img alt=""><span>Япония</span></button>
+ </nav>
+</section>
+<div id="hint"><i data-i="mouse"></i><span>Выбери объект в пейзаже, чтобы следовать за ним</span></div>
+<nav id="dock" class="glass" aria-label="Камера">
+ <button class="on" id="auto" aria-label="Автопилот" data-tip="Автопилот · F"><i data-i="pilot"></i><span>Автопилот</span></button>
+ <button id="free" aria-label="Свободный полёт" data-tip="Свободный полёт · WASD"><i data-i="flight"></i><span>Полёт</span></button>
+ <button id="follow" data-panel="following" aria-label="Следовать за объектом" data-tip="Следовать · 1–5"><i data-i="focus"></i><span>Следовать</span></button>
+ <button id="routeBtn" data-panel="routePanel" data-tip="Маршрут" hidden><i data-i="train"></i><span>Маршрут</span></button>
+ <button id="ride" data-panel="boarding" data-tip="От первого лица · B"><i data-i="seat"></i><span id="rideLabel">Сесть</span></button>
+ <div class="divider"></div>
+ <button class="round" id="act" data-panel="actPanel" data-tip="Действия · X"><i data-i="hand"></i></button>
+ <button class="round" id="pause" data-tip="Пауза · Пробел"><i data-i="pause"></i></button>
+</nav>
+<nav id="roomDock" class="glass" aria-label="В комнате">
+ <button data-panel="objectsPanel" id="objectsKey"><i data-i="home08"></i><span id="roomLabel">Тихое место</span><i data-i="up"></i></button>
+ <button data-do="lamp" aria-label="Лампа · X" data-tip="Лампа · X"><i data-i="bulb08"></i></button>
+ <button id="drinkKey" data-do="tea" aria-label="Заварить чай" data-tip="Заварить чай"><i data-i="tea08"></i></button>
+ <button id="musicKey" data-do="radio" aria-label="Радио · L" data-tip="Радио · L"><i data-i="radio08"></i></button>
+ <button data-do="pane" id="windowToggle" aria-label="Окно · O" data-tip="Окно · O"><i data-i="window08"></i></button>
+ <button data-do="out" aria-label="Выйти · Esc" data-tip="Выйти · Esc"><i data-i="close"></i></button>
+</nav>
+<section id="objectsPanel" class="panel lower"><h3>Тихие места</h3>
+<button data-do="pane" class="tool" id="openPane"></button>
+<button data-do="lamp" class="tool" id="lightRoom"></button>
+<button data-do="fire" class="tool" id="heatRoom"></button>
+<button data-do="shelf" class="tool" id="shelfRoom"></button>
+<button data-do="keepsake" class="tool" id="specialRoom"></button>
+<button data-do="tea" class="tool" id="drinkRoom">Заварить чай</button>
+<button data-do="radio" class="tool" id="tuneRoom"></button>
+<button data-do="look" class="tool">Вернуть обзор</button>
+<button data-do="out" class="tool" id="roomExit"></button>
+<p>Осмотрись мышью. Щёлкни по окну, чтобы открыть или закрыть его. Через дверь за спиной можно выйти.</p>
+</section>
+<section class="panel upper" id="backgroundPanel"><h3>Фоновый режим</h3>
+<label>Местное время компьютера<input id="localTime" type="checkbox"></label>
+<label>Смена ракурсов<input id="wander" type="checkbox" checked></label>
+<label>Переменная погода<input id="changing" type="checkbox" checked></label>
+<label>Случайные события<input id="encounters" type="checkbox" checked></label>
+<label>Сохранять настройки и место<input id="keep" type="checkbox" checked></label>
+<label>Кадров в секунду<select id="pace"><option>15</option><option selected>24</option><option>30</option></select></label>
+<label>Таймер сна<select id="nap"><option value="0">Без таймера</option><option value="5">5 мин</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="60">1 час</option><option value="120">2 часа</option></select></label>
+<p id="ambientNote">Для выхода нажми I или дважды щёлкни по пейзажу. В скрытой вкладке отрисовка приостанавливается.</p>
+<button class="tool" id="startAmbient"><i data-i="ambient08"></i>Включить фон</button></section>
+<div id="climate" class="glass">
+ <button id="moment" data-panel="timePanel" data-tip="Время суток · T"><i data-i="sunset"></i><span id="digits">18:18</span></button>
+ <div class="divider"></div><button id="sky" data-panel="weatherPanel" data-tip="Погода · P"><i data-i="sun"></i><span id="skyLabel">Ясно</span></button>
+</div>
+<button class="glass" id="ticket" data-panel="routePanel" hidden><span id="mileage"></span><span id="stationName"></span></button>
+<section class="panel lower" id="routePanel">
+<h3>Дальняя линия</h3>
+<div id="lineSpeedBlock" class="railControl"><label for="lineSpeed">Скорость поезда <output id="lineSpeedValue">60 км/ч</output></label>
+<input id="lineSpeed" type="range" min="0" max="120" step="5" value="60"></div>
+<div class="railPresets" id="railPresets"><button data-rail="0">Стоп</button><button data-rail="25">25</button><button data-rail="60">60</button><button data-rail="90">90</button><button data-rail="120">120</button></div>
+<div class="items"><button id="nextScene"></button>
+<button id="shuffleTrack"><i data-i="mount"></i>Новый маршрут</button>
+<button id="outside"><i data-i="focus"></i>Вид снаружи</button></div>
+<label class="rule">Остановки на станциях<input type="checkbox" id="stops" checked></label>
+<p>Стоянка длится 8 секунд. Меняй скорость клавишами − и +. Нажми Ъ, чтобы перейти к следующему участку. Новый маршрут начнётся с нулевого километра.</p></section>
+<section class="panel lower" id="places"><h3>Куда отправимся?</h3>
+<div id="mapItems" class="items"><button id="alps"><i data-i="mount"></i>Лаго-Верде<span>Альпы</span></button>
+<button id="aegean"><i data-i="ruins"></i>Бухта Эос<span>Греция</span></button>
+<button id="line"><i data-i="train"></i>Дальняя линия<span>Поезд · ∞</span></button>
+<button id="japan"><i data-i="torii"></i>Озеро Хару<span>Япония</span></button></div>
+<button class="tool" id="allTrips"><i data-i="vista"></i>Начальный экран · Home</button></section>
+<section class="panel lower" id="actPanel"><h3>Действия</h3><div id="actItems" class="items"></div><div id="hanami" hidden><button class="tool" id="launchLight"><i data-i="bulb08"></i>Пустить фонарик по воде</button>
+<button class="tool" id="duskHaru"><i data-i="moon"></i>Вечер в храме</button></div>
+<p>Щёлкни по воде, чтобы пустить круги. Во время слежения нажми X для действия с выбранным объектом.</p></section>
+<section class="panel lower" id="following"><h3>Следовать за…</h3><div id="subjectItems" class="items"></div></section>
+<section class="panel lower" id="boarding"><h3>От первого лица</h3>
+<div id="rideItems" class="items"></div>
+<div class="rule" id="rideTools" hidden>
+<div id="cabSpeedBlock" class="railControl"><label for="cabSpeed">Скорость поезда <output id="cabSpeedValue">60 км/ч</output></label>
+<input id="cabSpeed" type="range" min="0" max="120" step="5" value="60"></div>
+<label>Покачивание<input type="checkbox" id="sway" checked></label>
+<label id="wipeLabel"><span>Дворник в дождь и снег</span><input type="checkbox" id="wiper" checked></label>
+<button class="tool" id="optics"><i data-i="focus"></i>Бинокль · Z</button>
+<button class="tool" id="exchange"></button>
+<button class="tool" id="center"><i data-i="focus"></i>Вернуть обзор · C</button>
+<button class="tool" id="signal"><i data-i="volume"></i>Гудок · V</button>
+<button class="tool" id="radio"><i data-i="volume"></i>Радио · L</button>
+<button class="tool" id="wipeOnce"><i data-i="rain"></i>Очистить стекло · Y</button>
+<button class="tool" id="aboardAction"></button>
+<button class="tool" id="exitSeat"><i data-i="flight"></i>Выйти · Esc</button>
+</div>
+<p>Транспорт движется сам. Зажми левую кнопку мыши и тяни для обзора. Колесо меняет приближение.</p>
+</section>
+<section class="panel lower" id="timePanel">
+<h3>Время суток</h3>
+<label for="timeRange">Местное время <output id="timeValue"></output></label>
+<input id="timeRange" type="range" min="0" max="1439" step="1" value="1098">
+<div id="timeOptions">
+<button data-time="6.1" style="--top:#77789c;--low:#d69773"><i data-i="dawn"></i>Рассвет</button>
+<button data-time="12.4" style="--top:#316497;--low:#7199ae"><i data-i="sun"></i>День</button>
+<button data-time="18.3" style="--top:#ac5e51;--low:#e59450"><i data-i="sunset"></i>Закат</button>
+<button data-time="23" style="--top:#141f36;--low:#3d527b"><i data-i="moon"></i>Ночь</button>
+</div>
+<div class="choices" id="timeMode"><button class="choice on">Зафиксировать</button><button class="choice">Цикл</button><button class="choice">За солнцем</button></div>
+<p id="timeInfo">Освещение сохраняется во время полёта.</p>
+</section>
+<section class="panel lower" id="weatherPanel"><h3>Погода</h3>
+<div id="weatherItems" class="items"></div>
+<label class="rule" for="keepSnow">Оставить снег на земле<input type="checkbox" id="keepSnow"></label>
+<div id="eruption" class="rule" hidden><div class="choices" id="stages"><button class="choice">Покой</button><button class="choice">Жар</button><button class="choice">Лава</button><button class="choice">Пик</button></div>
+<p id="stageNote"></p>
+<label for="volcanicRain">Дождь над островом<input id="volcanicRain" type="checkbox"></label>
+<button class="tool" id="watch"><i data-i="focus"></i>Вид на вулкан</button></div>
+<div id="frontTools" class="rule" hidden><label for="front">Край дождя <output id="frontValue"></output></label>
+<input type="range" id="front" min="-1050" max="1050" step="1" value="0">
+<label for="wind">Направление ветра <output id="windValue"></output></label>
+<input id="wind" type="range" min="0" max="359" step="1" value="0">
+<label>Движение фронта<input type="checkbox" id="drift" checked></label>
+<button class="tool" id="toFront"><i data-i="focus"></i>Подвести дождь к камере</button></div>
+</section>
+<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.8.2 · Домашние ритуалы</div>
+<button class="tool" data-panel="backgroundPanel"><i data-i="ambient08"></i>Фоновый режим · I</button>
+<div class="row">Качество графики</div>
+<div id="quality" class="choices"><button class="choice">Эко</button><button class="choice on">Баланс</button><button class="choice">Чётко</button></div>
+<p id="stats"></p><label>Ограничить до 30 к/с<input type="checkbox" id="limitFps"></label>
+<div id="trainSpeedBlock" class="railControl"><label for="trainSpeed">Скорость поезда <output id="trainSpeedValue">60 км/ч</output></label>
+<input id="trainSpeed" type="range" min="0" max="120" step="5" value="60"></div>
+<div id="worldSpeed"><label for="speed"><span id="worldSpeedTitle">Скорость движения</span> <output id="speedValue">1×</output></label><input id="speed" type="range" min=".25" max="2.5" step=".05" value="1"></div>
+<label for="volume">Громкость звука <output id="volumeValue">Выкл.</output></label><input id="volume" type="range" min="0" max="100" step="1" value="0">
+<details id="mixers"><summary>Звуки окружения</summary>
+<label>Природа<input id="forestMix" type="range" value="85"></label>
+<label>Транспорт<input id="carsMix" type="range" value="82"></label>
+<label>Погода<input id="rainMix" type="range" value="86"></label>
+<label>Музыка и радио<input id="musicMix" type="range" value="78"></label></details>
+<div class="rule">
+<button class="tool" id="home"><i data-i="home"></i><span id="homeTitle">Вернуться к виадуку</span></button>
+<button class="tool" id="hide"><i data-i="eye"></i>Скрыть интерфейс · H</button>
+<button class="tool" id="guide"><i data-i="keyboard"></i>Управление</button>
+<a class="tool" id="offline" href="Elsewhere.html" download="Elsewhere.html"><i data-i="save"></i>Скачать для игры без сети</a>
+</div></section>
+<section class="panel upper" id="help"><h3>Управление</h3>
+<div class="help-row">Тихое место <kbd>U</kbd></div><div class="help-row">Фоновый режим <kbd>I</kbd></div>
+<div class="help-row">Окно в комнате <kbd>O</kbd></div>
+<div class="help-row">Выход из комнаты <kbd>Esc</kbd></div>
+<div class="help-row">Сесть в транспорт <kbd>B / 6–8</kbd></div>
+<div class="help-row">Пересесть в пути <kbd>N</kbd></div>
+<div class="help-row">Вернуть обзор <kbd>C</kbd></div>
+<div class="help-row">Обзор в пути <kbd>Мышь / Стрелки</kbd></div>
+<div class="help-row">Приближение в пути <kbd>Колесо</kbd></div>
+<div class="help-row">Гудок <kbd>Удерживай V</kbd></div>
+<div class="help-row">Музыка и радио <kbd>L</kbd></div>
+<div class="help-row">Очистить лобовое стекло <kbd>Y</kbd></div>
+<div class="help-row">Бинокль в пути <kbd>Z</kbd></div>
+<div class="help-row">Скорость поезда <kbd>− / +</kbd></div>
+<div class="help-row">Следующий участок пути <kbd>]</kbd></div>
+<div class="help-row">Камера на «Дальней линии» <kbd>F</kbd></div>
+<div class="help-row">Выйти из транспорта <kbd>Esc</kbd></div>
+<div class="help-row">Сохранить открытку <kbd>J</kbd></div>
+<div class="help-row">Свободный полёт <kbd>W A S D</kbd></div>
+<div class="help-row">Подъём и спуск <kbd>E / Q</kbd></div>
+<div class="help-row">Осмотреться <kbd>Тянуть мышью</kbd></div>
+<div class="help-row">Скорость полёта <kbd>Колесо</kbd></div>
+<div class="help-row">Следовать <kbd>Клик / 1–5</kbd></div>
+<div class="help-row">Автопилот <kbd>F</kbd></div>
+<div class="help-row">Пауза <kbd>Пробел</kbd></div>
+<div class="help-row">Ход времени <kbd>T</kbd></div>
+<div class="help-row">Погода <kbd>P</kbd></div>
+<div class="help-row">Скрыть интерфейс <kbd>H</kbd></div>
+<div class="help-row">Звук <kbd>M</kbd></div>
+<div class="help-row">Начальный экран <kbd>Home</kbd></div>
+<div class="help-row">Сменить карту <kbd>G</kbd></div>
+<div class="help-row">Действия <kbd>X</kbd></div>
+<div class="help-row">В начало <kbd>R</kbd></div>
+<p>Чтобы остаться на месте и наблюдать за пейзажем, выбери «Полёт» и отпусти клавиши.</p>
+</section>
+</div>
+<div id="hudMessage" role="status"></div><div id="hover"></div>
+<div id="loading"><i data-i="logo"></i><h1>Elsewhere</h1><p id="loadInfo">Открываем пейзаж…</p></div>
+<script src="landscape.js"></script><script src="engine.js"></script><script src="valley.js"></script><script src="coast.js"></script><script src="journeys.js"></script><script src="rides.js"></script><script src="weather.js"></script><script src="line.js"></script><script src="haru.js"></script><script src="volcano.js"></script><script src="gl.js"></script><script src="ambience.js"></script><script src="audio.js"></script><script src="views.js"></script><script src="quiet.js"></script><script src="living.js"></script><script src="controls.js"></script></body></html>
