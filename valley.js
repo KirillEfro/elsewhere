@@ -3,6 +3,7 @@ const regionX=523,regionZ=605;
 const railPos=t=>[regionX*sin(t),185-regionZ*cos(t)+.5*regionX*sin(t)];
 const railDist=(x,z)=>abs(hypot(x/regionX,(z-.5*x-185)/regionZ)-1)*490;
 function terrain(x,z){
+ if(baikal)return iceShore(x,z);
  if(endless)return lineGround(x,z+route.base);
  if(japan)return haruHeight(x,z);
  if(greek)return coastHeight(x,z);
@@ -28,7 +29,7 @@ function buildValley(){
  for(let k=-13;k<=12;k++)for(let m=-13;m<=12;m++){
   const X=k*144,Z=m*144;
   group(X+72,Z+72,115,2650).ground=true;
-  let split=(abs(X+72)>810||abs(Z+72)>1080)?4:9;
+  let split=baikal?(abs(X)<360&&abs(Z)<360?12:6):(abs(X+72)>810||abs(Z+72)>1080)?4:9;
   if(abs(Z+320)<236&&abs(X-120)<380)split=16;
   let points=[],step=144/split;
   for(let a=0;a<=split;a++)for(let b=0;b<=split;b++){
@@ -43,6 +44,7 @@ function buildValley(){
    land(A,B,C);land(A,C,D)
   }
  }
+ if(baikal){buildBaikal();return}
  if(japan){cedars();return}
  if(greek)return;
  for(let i=0;i<22600;i++){
@@ -264,9 +266,9 @@ function buildWorld(){
  if(endless){newLine();mountLine(true);return}
  buildValley();
  if(japan){rootTrees();haruWorld()}
- else{if(greek)buildCoast();else{viaduct();village()}rootTrees()}
+ else{if(baikal)env.snow=1;else if(greek)buildCoast();else{viaduct();village()}rootTrees()}
  buildLodge();
- snowbanks();
+ if(!baikal)snowbanks();
  freezeGeometry();shelter();
 }
 

@@ -5,7 +5,7 @@ const retreat={pan:0,tilt:0,zoom:1,open:false,lamp:true,hearth:true,tea:-240,mes
               shade:null,steam:null,eye:null,aperture:0,slide:0};
 const inside=()=>motion.mode==='room';
 const alpine=()=>!endless&&!greek&&!japan;
-const roomName=()=>endless?tr('Ночное купе'):japan?tr('Дом у сакуры'):greek?tr('Дом у моря'):tr('Горное шале');
+const roomName=()=>baikal?words("Зимовье","Winter cabin"):endless?tr('Ночное купе'):japan?tr('Дом у сакуры'):greek?tr('Дом у моря'):tr('Горное шале');
 const paneZ=()=>endless?1.64:2.22;
 const paneHalf=()=>endless?1.2:1.55;
 const roomPoint=(x,y,z)=>{
@@ -41,7 +41,7 @@ function enterRoom(){
 }
 const musicOnly=()=>japan||greek;
 const drinkLabel=()=>japan?tr('Взбить матча'):greek?tr('Сварить греческий кофе'):endless?tr('Заварить чай с лимоном'):tr('Приготовить горячий шоколад');
-const keepsakeLabel=()=>japan?tr('Пустить фонарик по воде'):endless?tr('Посмотреть маршрут'):greek?(env.low?tr('Прилив у храма'):tr('Отлив у храма')):tr('Позвонить в колокола');
+const keepsakeLabel=()=>baikal?words("Отправиться на санях","Ride the sled"):japan?tr('Пустить фонарик по воде'):endless?tr('Посмотреть маршрут'):greek?(env.low?tr('Прилив у храма'):tr('Отлив у храма')):tr('Позвонить в колокола');
 function roomLabels(){
  $('lodgeName').textContent=roomName();
  $('roomLabel').textContent=inside()?roomName():tr('Тихое место');
@@ -93,6 +93,7 @@ function roomAction(key){
  if(key==='out')return leaveRoom();
  if(key==='shelf')return shelfAction();
  if(key==='keepsake'){
+  if(baikal){leaveRoom();board(0);return}
   if(japan)return launchLight();
   if(endless)return panels('routePanel');
   return performAction(5)
@@ -384,7 +385,7 @@ function hitLodge(e){
  return true
 }
 function buildLodge(){
- lodge=japan?{x:26,z:-348,yaw:.013}:greek?{x:242,z:-562,yaw:-.654}:{x:-185,z:-555,yaw:1.021};
+ lodge=baikal?{x:-408,z:-396,yaw:.72}:japan?{x:26,z:-348,yaw:.013}:greek?{x:242,z:-562,yaw:-.654}:{x:-185,z:-555,yaw:1.021};
  const {x,z,yaw}=lodge,c=cos(yaw),s=sin(yaw);
  let floorY=0;
  for(let a of [-3,0,3])for(let b of [-2.7,0,2.7])floorY=max(floorY,ground(...atLodge(a,b)));

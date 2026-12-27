@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172d37"><title>Elsewhere — Лаго-Верде</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a3440' rx='8'/%3E%3Cpath d='M3 23L13 7 22 23M16 19l5-8 8 12H3' stroke='%23ffeac3' stroke-width='2' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=090"></head>
+<link rel="stylesheet" href="style.css?v=091"></head>
 <body>
 <main id="scene" aria-label="Полёт над альпийским озером. Справка по клавише K"><canvas id="view"></canvas><canvas id="elements"></canvas></main>
 <div id="ui">
@@ -12,6 +12,7 @@
 <div id="quick">
  <button class="glass" id="localeButton" aria-label="English">EN</button>
  <button class="glass" id="albumKey" data-panel="albumPanel"><i data-i="album"></i><span id="albumCaption"></span></button>
+ <button class="glass" id="lensButton" data-panel="lenses"><i data-i="lens"></i><span id="lensText"></span></button>
  <button class="glass" id="returnVista" data-tip="Начальный экран · Home"><i data-i="vista"></i></button>
  <button class="glass" id="roomKey" data-tip="Тихое место · U"><i data-i="home08"></i></button>
  <button class="glass" id="backgroundKey" data-panel="backgroundPanel" data-tip="Фоновый режим · I"><i data-i="ambient08"></i></button>
@@ -22,6 +23,16 @@
  <button class="glass" id="fullscreen" data-tip="На весь экран"><i data-i="expand"></i></button>
 </div>
 <button id="photoGoal" hidden data-panel="albumPanel"></button>
+<section class="panel upper" id="lenses">
+ <h3 id="lensHeading"></h3><div id="lookGrid"></div>
+ <div id="lensOffer"><p id="lensDetails"></p><button class="reward" id="unlockLooks"></button></div>
+ <p id="lensStatus"></p>
+</section>
+<section class="panel upper" id="passPanel" aria-labelledby="passTitle">
+ <h3 id="passTitle"></h3><img id="passImage" alt="">
+ <p id="passInfo"></p><button class="reward" id="passWatch"></button>
+ <button class="tool" id="passCancel"></button>
+</section>
 <section class="panel upper" id="albumPanel" aria-labelledby="bookName">
  <h3 id="bookName"></h3>
  <div id="daily"></div>
@@ -38,6 +49,7 @@
  <div id="introText">
   <div id="introRegion"></div>
   <h1 id="introName"></h1>
+  <button id="vistaDome" hidden></button>
   <div class="depart"><button id="leave"><i data-i="play"></i><span id="leaveText">В путь</span></button>
   <button id="linger"><i data-i="vista"></i><span id="lingerText">Общий вид</span></button>
   <button id="shelterBtn"><i data-i="home08"></i><span id="lodgeName">Горное шале</span></button></div>
@@ -47,6 +59,7 @@
   <button data-trip="aegean"><img alt=""><span>Греция</span></button>
   <button data-trip="line"><img alt=""><span>Поезд</span></button>
   <button data-trip="japan"><img alt=""><span>Япония</span></button>
+  <button data-trip="baikal"><img alt=""><span>Байкал</span></button>
  </nav>
 </section>
 <div id="hint"><i data-i="mouse"></i><span>Выбери объект в пейзаже, чтобы следовать за ним</span></div>
@@ -109,11 +122,11 @@
 <div id="mapItems" class="items"><button id="alps"><i data-i="mount"></i>Лаго-Верде<span>Альпы</span></button>
 <button id="aegean"><i data-i="ruins"></i>Бухта Эос<span>Греция</span></button>
 <button id="line"><i data-i="train"></i>Дальняя линия<span>Поезд · ∞</span></button>
-<button id="japan"><i data-i="torii"></i>Озеро Хару<span>Япония</span></button></div>
+<button id="japan"><i data-i="torii"></i>Озеро Хару<span>Япония</span></button><button id="baikal"></button></div>
 <button class="tool" id="allTrips"><i data-i="vista"></i>Начальный экран · Home</button></section>
 <section class="panel lower" id="actPanel"><h3>Действия</h3><div id="actItems" class="items"></div><div id="hanami" hidden><button class="tool" id="launchLight"><i data-i="bulb08"></i>Пустить фонарик по воде</button>
 <button class="tool" id="duskHaru"><i data-i="moon"></i>Вечер в храме</button></div>
-<p>Щёлкни по воде, чтобы пустить круги. Во время слежения нажми X для действия с выбранным объектом.</p></section>
+<p id="waterTip">Щёлкни по воде, чтобы пустить круги. Во время слежения нажми X для действия с выбранным объектом.</p></section>
 <section class="panel lower" id="following"><h3>Следовать за…</h3><div id="subjectItems" class="items"></div>
 <div id="flightRail" class="rule railControl">
 <label for="flightSpeed">Скорость поезда <output id="flightSpeedValue">20 км/ч</output></label>
@@ -122,6 +135,7 @@
 </div></section>
 <section class="panel lower" id="boarding"><h3>От первого лица</h3>
 <div id="rideItems" class="items"></div>
+<div id="glassControls" hidden><button class="tool" id="domeBtn"></button><div id="domePlaces"></div></div>
 <div class="rule" id="rideTools" hidden>
 <div id="cabSpeedBlock" class="railControl"><label for="cabSpeed">Скорость поезда <output id="cabSpeedValue">60 км/ч</output></label>
 <input id="cabSpeed" type="range" min="0" max="120" step="5" value="60"></div>
@@ -165,7 +179,7 @@
 <label>Движение фронта<input type="checkbox" id="drift" checked></label>
 <button class="tool" id="toFront"><i data-i="focus"></i>Подвести дождь к камере</button></div>
 </section>
-<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.9 · Открытки</div>
+<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.9.1 · Панорамный экспресс</div>
 <button class="tool" data-panel="backgroundPanel"><i data-i="ambient08"></i>Фоновый режим · I</button>
 <label><span id="languageLabel"></span><select id="language"><option value="ru">Русский</option><option value="en">English</option></select></label>
 <div class="row">Качество графики</div>
@@ -184,7 +198,7 @@
 <button class="tool" id="home"><i data-i="home"></i><span id="homeTitle">Вернуться к виадуку</span></button>
 <button class="tool" id="hide"><i data-i="eye"></i>Скрыть интерфейс · H</button>
 <button class="tool" id="guide"><i data-i="keyboard"></i>Управление</button>
-<a class="tool" id="offline" href="Elsewhere.html?v=090" download="Elsewhere.html"><i data-i="save"></i>Скачать для игры без сети</a>
+<a class="tool" id="offline" href="Elsewhere.html?v=091" download="Elsewhere.html"><i data-i="save"></i>Скачать для игры без сети</a>
 </div></section>
 <section class="panel upper" id="help"><h3>Управление</h3><div class="help-row"><span id="albumHelp"></span><kbd>9</kbd></div>
 <div class="help-row">Тихое место <kbd>U</kbd></div><div class="help-row">Фоновый режим <kbd>I</kbd></div>
@@ -205,6 +219,9 @@
 <div class="help-row">Следующий участок пути <kbd>]</kbd></div>
 <div class="help-row">Камера на «Дальней линии» <kbd>F</kbd></div>
 <div class="help-row">Выйти из транспорта <kbd>Esc</kbd></div>
+<div class="help-row">Фильтры вне дома <kbd>O</kbd></div>
+<div class="help-row">Сани на Байкале <kbd>6</kbd></div>
+<div class="help-row">Темп упряжки <kbd>X</kbd></div>
 <div class="help-row">Сохранить открытку <kbd>J</kbd></div>
 <div class="help-row">Свободный полёт <kbd>W A S D</kbd></div>
 <div class="help-row">Подъём и спуск <kbd>E / Q</kbd></div>
@@ -226,4 +243,4 @@
 </div>
 <div id="hudMessage" role="status"></div><div id="hover"></div>
 <div id="loading"><i data-i="logo"></i><h1>Elsewhere</h1><p id="loadInfo">Открываем пейзаж…</p></div>
-<script src="language.js?v=090"></script><script src="landscape.js?v=090"></script><script src="engine.js?v=090"></script><script src="valley.js?v=090"></script><script src="coast.js?v=090"></script><script src="journeys.js?v=090"></script><script src="rides.js?v=090"></script><script src="weather.js?v=090"></script><script src="line.js?v=090"></script><script src="haru.js?v=090"></script><script src="volcano.js?v=090"></script><script src="gl.js?v=090"></script><script src="ambience.js?v=090"></script><script src="audio.js?v=090"></script><script src="views.js?v=090"></script><script src="quiet.js?v=090"></script><script src="living.js?v=090"></script><script src="album.js?v=090"></script><script src="platform.js?v=090"></script><script src="controls.js?v=090"></script></body></html>
+<script src="language.js?v=091"></script><script src="landscape.js?v=091"></script><script src="engine.js?v=091"></script><script src="valley.js?v=091"></script><script src="coast.js?v=091"></script><script src="journeys.js?v=091"></script><script src="rides.js?v=091"></script><script src="weather.js?v=091"></script><script src="line.js?v=091"></script><script src="haru.js?v=091"></script><script src="volcano.js?v=091"></script><script src="gl.js?v=091"></script><script src="ambience.js?v=091"></script><script src="audio.js?v=091"></script><script src="views.js?v=091"></script><script src="quiet.js?v=091"></script><script src="living.js?v=091"></script><script src="album.js?v=091"></script><script src="platform.js?v=091"></script><script src="baikal.js?v=091"></script><script src="express.js?v=091"></script><script src="controls.js?v=091"></script></body></html>

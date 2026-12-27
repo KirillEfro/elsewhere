@@ -458,7 +458,7 @@ function lineStep(dt){
  }
  r.metres+=ds*metresPerZ(r.s);r.s+=ds;
  mountLine();
- let j=r.index,w=r.s+6-r.base;
+ const eyeS=r.s+(isDome()?-98:6);let j=floor(eyeS/span),w=eyeS-j*span;
  r.dark=landmark(j)===2?step(44,59,w)*step(276,260,w):0
 }
 function skipLine(){
@@ -607,6 +607,7 @@ function lakeStep(dt){
 }
 function changeLine(){
  if(!endless||travelling)return;
+ endPanorama();if(aboard())board(0);
  releaseSignal();route.seed=(route.seed+1+Math.floor(Math.random()*2147483646))>>>0;
  route.cache.clear();sectionKinds.clear();newLine();mountLine();flight=0;
  animateObjects();updateCamera(0);setPause(false);panels();status();notify(tr('Новый маршрут · ')+villageName(stationAhead()))

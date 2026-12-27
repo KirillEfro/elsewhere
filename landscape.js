@@ -6,9 +6,10 @@ const smooth=t=>(t=clamp(t),t*t*(3-2*t)), step=(a,b,v)=>smooth((v-a)/(b-a));
 const wrap=v=>v-floor(v), angle=v=>TAU*(wrap(v/TAU+.5)-.5);
 let greek=typeof location!=='undefined'&&['#aegean','#volcano'].includes(location.hash);
 let japan=typeof location!=='undefined'&&['#japan','#haru'].includes(location.hash);
-const defaultHour=()=>japan?18.12:greek?16.9:18.3;
+let baikal=false;
+const defaultHour=()=>baikal?16.42:japan?18.12:greek?16.9:18.3;
 let endless=typeof location!=='undefined'&&location.hash==='#line';
-const homeView=()=>japan?{x:4,y:26,z:-352,yaw:0,pitch:.009}:greek?{x:0,y:45,z:-620,yaw:0,pitch:-.115}:{x:0,y:73,z:-620,yaw:0,pitch:-.048};
+const homeView=()=>baikal?{x:-26,y:13,z:-499,yaw:.016,pitch:.009}:japan?{x:4,y:26,z:-352,yaw:0,pitch:.009}:greek?{x:0,y:45,z:-620,yaw:0,pitch:-.115}:{x:0,y:73,z:-620,yaw:0,pitch:-.048};
 let seed=5236;
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const rand=(a,b)=>a+random()*(b-a);
@@ -233,9 +234,9 @@ function drawSky(stagger=false){
  const rows=max(abs(view.top-roundH),abs(view.bottom-1-roundH))+1;
  const tintC=fade(fade(hex(0x344968),hex(0xfaf8f1),daylight),hex(0xffecd0),gold);
  const bankColor=fade(hex(0x192a3d),hex(0x5d768f),daylight);
- const lightStrength=glowPower(),sway=.042*sin(clock*.096);
+ const lightStrength=glowPower(),stride=stagger?(lightStrength>.01?4:12):1,sway=.035*sin(clock*.083);
  const cloudC=fade(tintC,hex(0x415673),shroud*.64);
- for(let x=view.left+(stagger?skyPhase++%12:0);x<view.right;x+=stagger?12:1){
+ for(let x=view.left+(stagger?skyPhase++%stride:0);x<view.right;x+=stride){
   let v=(x-mid)/F,ang=cam.yaw+Math.atan(v),l=1/sqrt(1+v*v);
   let col=(floor(ang*skyStep)&4095)*skyH,dx=angle(ang-ax);
   let d=dx*dx,inc=l/F,shine=brt*halo*exp(-2.8*d);
@@ -243,10 +244,10 @@ function drawSky(stagger=false){
   const cp=clamp(.22*gold*shine-shroud*.06);
   let edge,echo,rays;
   if(lightStrength>.001){
-   const a=ang+sway,wave=sin(a*4+clock*.13);
-   edge=.315+.105*wave+.046*sin(a*9-clock*.14)+.019*sin(a*24+wave*2);
-   echo=.5-.114*sin(a*6-clock*.09)+.031*sin(a*21+clock*.2);
-   rays=lightStrength*(.78+.15*sin(a*113+wave*3)+.07*sin(a*277))
+   const a=ang+sway,wave=sin(a*3+clock*.104);
+   edge=.336+.103*wave+.046*sin(a*7-clock*.092)+.013*sin(a*17+wave*2);
+   echo=.48-.085*sin(a*4-clock*.072)+.046*sin(a*10+clock*.084);
+   rays=.65+.23*cos(3*a+clock*.083)+.12*sin(7*a-clock*.067)
   }
   const stormMask=env.weather===4?.49*step(-210,210,env.band-510*(sin(ang)*wetX+cos(ang)*wetZ)):0;
   for(let i=firstRow;i<rows;i++){
@@ -270,9 +271,9 @@ function drawSky(stagger=false){
     }
     if(rays&&h<1.6){
      const u=h-edge,w=h-echo;
-     const a=step(-.075,.008,u)*exp(-max(0,u)*5.7)*rays;
-     const b=step(-.10,.014,w)*exp(-max(0,w)*6.8)*rays;
-     c=rgb((c&255)+a*28+b*77,(c>>8&255)+a*163+b*41,(c>>16&255)+a*112+b*135)
+     const a=(step(-.037,.005,u)*exp(-max(0,u)*10.7)+.42*step(-.10,.04,u)*exp(-max(0,u)*5.8))*rays*lightStrength;
+     const b=step(-.083,.01,w)*exp(-max(0,w)*9.1)*(1-.7*rays)*lightStrength;
+     c=rgb((c&255)+a*16+b*65,(c>>8&255)+a*94+b*28,(c>>16&255)+a*57+b*86)
     }
     const cl=cloudDensity(c1,c2,fx,h);
     opacity=step(.525-cover,.679-cover,cl);
@@ -298,10 +299,11 @@ let mirrorBuffer;
 function water(){
  const h0=max(-1,floor(hz)),eye=cam.y*F,view=visibleSpan();
  if(view.right<=view.left||view.bottom<=h0+1)return;
- if(!mirrorBuffer||mirrorBuffer.length!==pixels.length)mirrorBuffer=new Uint32Array(pixels.length);
+ if(!baikal&&(!mirrorBuffer||mirrorBuffer.length!==pixels.length))mirrorBuffer=new Uint32Array(pixels.length);
  const start=min(pixels.length,max(0,h0,view.top-20)*W);
- mirrorBuffer.set(pixels.subarray(start,min(view.bottom+20,H)*W),start);
+ if(!baikal)mirrorBuffer.set(pixels.subarray(start,min(view.bottom+20,H)*W),start);
  const deep=graded(hex(greek?0x006a83:0x155367),R,G,B),green=graded(hex(greek?0x19aead:0x368990),R,G,B);
+ const iceColor=baikal?graded(hex(0x2a708e),R,G,B):0,frostColor=baikal?graded(hex(0xc3eeff),R,G,B):0;
  const reefColor=graded(hex(0x54d3bc),R,G,B);
  const moon=sunY<-.07,ay=lightEl;
  const ray=angle(lightAz-cam.yaw),lc=cos(ray),sx=mid+Math.tan(ray)*F;
@@ -323,6 +325,13 @@ function water(){
   for(let x=view.left;x<view.right;x++){
    const p=colStart+x;
    if(Z[p]>=z)continue;
+   if(baikal){
+    const u=ax+(x-mid)*dx,v=az+(x-mid)*dz;
+    const row=((floor((v-u*.14)*3)&255)<<9)+(floor((u+v*.36)*3)&511);
+    const fleck=iceTile[row]/255;
+    const tint=clamp((fleck-.37)*1.44)*clamp(t*14);
+    pixels[p]=composite(composite(pixels[p],iceColor,min(.84,.24+.73*t+.16*fleck)),frostColor,tint);continue
+   }
    const a=mix(sparkle[row+((x+tm)&511)],sparkle[row+((x+tm+1)&511)],alpha);
    const b=mix(sparkle[row2+((x-tm)&511)],sparkle[row2+((x-tm-1)&511)],alpha);
    const n=(a+b-254)/218;

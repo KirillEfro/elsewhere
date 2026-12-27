@@ -1,7 +1,7 @@
 'use strict';
 // Each entry asks for a real state of the landscape. No timer or streak.
 const cardSites=['alps','aegean','japan','line'];
-const placeTitle=k=>tr(['Альпы','Греция','Япония','Дальняя линия'][cardSites.indexOf(k)]);
+const placeTitle=k=>k==='baikal'?words('Байкал','Baikal'):tr(['Альпы','Греция','Япония','Дальняя линия'][cardSites.indexOf(k)]);
 const nightShot=()=>env.hour>20||env.hour<4.8;
 const sunsetShot=()=>env.hour>=17&&env.hour<19.7;
 const morningShot=()=>env.hour>5&&env.hour<8;
@@ -19,7 +19,7 @@ const missions=[
  ['Под сакурой','Cherry blossom','Сними озеро из японского дома (U).','Photograph the lake from the sakura house (U).',()=>inside()],
  ['Чай и дождь','Rain and tea','В дождь взбей матча в доме (U).','Whisk matcha in the sakura house (U) while it rains.',()=>teaShot()&&rainyShot()],
  ['Река огней','River of lights','Ночью пусти свой фонарик через меню действий или из дома.','At night, float a lantern from Actions or the house.',()=>nightShot()&&haru.launches.length>0],
- ['В путь','All aboard','Сними дорогу из кабины движущегося поезда (6).','Take a photo from the moving train’s cab (6).',()=>inCab()&&!seat.other&&route.v>1],
+ ['В путь','All aboard','Сними дорогу из кабины движущегося поезда (6).','Take a photo from the moving train’s cab (6).',()=>inCab()&&!isDome()&&!seat.other&&route.v>1],
  ['У окна','Window seat','В поезде пересядь к окну (N) и выбери дождь.','Take the window seat (N) and choose rain.',()=>inCab()&&seat.other&&rainyShot()],
  ['Полустанок','Station lights','Сними вечернюю или ночную остановку на станции. Клавиша ] меняет участок.','Photograph a station stop at sunset or at night. Press ] to skip a stretch.',()=>route.wait>0&&(nightShot()||sunsetShot())]
 ].map(([ru,en,brief,hint,match],i)=>({id:String(i),map:cardSites[Math.floor(i/3)],title:()=>words(ru,en),hint:()=>words(brief,hint),match}));
@@ -34,7 +34,7 @@ function dailyCard(){
  const cond=[['Рассвет','Dawn',morningShot],['Закат','Sunset',sunsetShot],['Дождь','Rain',rainyShot],['Ночь','Night',nightShot],['Туман','Fog',()=>env.weather===2],['День','Day',()=>env.hour>=10&&env.hour<16]][(i+3*(d%4))%6];
  const pos=(Math.floor(i/6)+i+d%4)%3;
  const who=(train?[
-  ['Из кабины (6)','From the cab (6)',()=>inCab()&&!seat.other],['У окна (6, N)','Window seat (6, N)',()=>inCab()&&seat.other],['В купе (U)','Sleeper cabin (U)',inside]
+  ['Из кабины (6)','From the cab (6)',()=>inCab()&&!isDome()&&!seat.other],['У окна (6, N)','Window seat (6, N)',()=>inCab()&&seat.other],['В купе (U)','Sleeper cabin (U)',inside]
  ]:[
   ['Из дома (U)','From the house (U)',inside],['С парома (7)','From the ferry (7)',()=>aboard(1)],['С шара (8)','From the balloon (8)',()=>aboard(2)]
  ])[pos];
@@ -43,7 +43,7 @@ function dailyCard(){
 function loadBook(){
  try{
   const v=JSON.parse(localStorage.getItem(albumKeyName)||'null');
-  const valid=s=>s&&typeof s.pic==='string'&&s.pic.startsWith('data:image/jpeg;base64,')&&cardSites.includes(s.map)&&Number.isFinite(s.date);
+  const valid=s=>s&&typeof s.pic==='string'&&s.pic.startsWith('data:image/jpeg;base64,')&&(cardSites.includes(s.map)||s.map==='baikal')&&Number.isFinite(s.date);
   if(!v){saveBook();return}
   for(const key of ['stamps','last','until'])if(Number.isSafeInteger(v[key]))book[key]=v[key];
   if(valid(v.daily))book.daily=v.daily;
@@ -79,10 +79,20 @@ function renderFrames(){
 const lifetimeSky=()=>!isPortal||book.stamps>=3||cardCount()===12;
 const canGlow=()=>lifetimeSky()||book.until>calendarNow();
 const glowPower=()=>auroraOn?dusk*clamp(1-shroud*1.14):0;
+let skyBefore=null;
+function endAurora(){
+ const old=skyBefore;skyBefore=null;auroraOn=false;
+ if(old&&env.weather===0&&abs(env.hour-23)<.00001&&!modeTime&&hrsTarget===null){
+  const paused=motion.paused;env.hour=old.hour;setTimeMode(old.mode);setWeather(old.sky);if(paused)setPause(true);hrsTarget=old.target;status()
+ }
+ cachedTag=null;needsDraw=true
+}
 function beginAurora(){
  if(!canGlow())return;
  if(arriving)depart(true);
+ if(!auroraOn||env.weather!==0||abs(env.hour-23)>.00001)skyBefore={hour:env.hour,mode:modeTime,sky:env.weather,target:hrsTarget};
  panels();setTimeMode(0);setWeather(0);hrsTarget=null;env.hour=23;
+ if(isDome()){openDome(3)}else if(aboard()){seat.tilt=.216;seat.scope=false;seat.zoom=seat.lens=1}
  auroraOn=true;needsDraw=true;cachedTag=null;
  if(!endless&&!inside()&&!aboard()){setMode('free');Object.assign(cam,homeView(),{pitch:.135});transition=null}
  status();notify(words('Северное сияние · посмотри на небо','Northern lights · look up'))
@@ -115,8 +125,8 @@ function syncGoal(){
 function bookTick(now){
  if(!document.documentElement)return;
  if(now>bookCheck){
-  bookCheck=now+1200;
-  if(book.until&&book.until<=calendarNow()){book.until=0;auroraOn=auroraOn&&lifetimeSky();needsDraw=true;cachedTag=null;saveBook();renderAlbum()}
+  bookCheck=now+1200;checkPasses();
+  if(book.until&&book.until<=calendarNow()){book.until=0;if(auroraOn&&!lifetimeSky())endAurora();needsDraw=true;cachedTag=null;saveBook();renderAlbum()}
   if(albumDay!==todayNumber()){
    if(activeCard?.id==='today')activeCard=null;
    selectedCard=null;renderAlbum()
@@ -217,7 +227,7 @@ function renderAlbum(){
  sub.textContent=full?words('Ясная ночь в любой локации','A clear night on any map'):canGlow()?words('До ','Until ')+new Date(book.until).toLocaleString(english()?'en-GB':'ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):words('Навсегда за 3 марки или 12 открыток','Keep forever with 3 stamps or 12 postcards');
  s.append(sub);bar.append(s);
  if(canGlow())bookButton(bar,auroraOn&&nightShot()&&env.weather===0?words('Выключить','Turn off'):words('Посмотреть','View'),()=>{
-  if(auroraOn&&nightShot()&&env.weather===0){auroraOn=false;cachedTag=null;needsDraw=true;renderAlbum()}
+  if(auroraOn&&nightShot()&&env.weather===0){endAurora();renderAlbum()}
   else beginAurora()
  },'outline');
  else if(platformSDK?.adv?.showRewardedVideo&&!localOnly)bookButton(bar,words('Смотреть рекламу · сияние на 24 ч','Watch ad · lights for 24h'),playSkyAd,'outline').disabled=adPlaying;
@@ -226,7 +236,7 @@ function renderAlbum(){
 }
 function bindBook(){
  if(!document.documentElement)return;
- loadBook();albumTab=cardSites.indexOf(tripKey());
+ loadBook();albumTab=baikal?4:cardSites.indexOf(tripKey());
  $('frameSelect').onchange=e=>{book.frame=+e.target.value;saveBook();renderFrames()};
  $('language').onchange=e=>changeLanguage(e.target.value);
  $('localeButton').onclick=()=>changeLanguage(words('en','ru'));

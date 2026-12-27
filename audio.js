@@ -197,7 +197,7 @@ function ambience(){
  aim(sound.rumble.pan,sound.pan(vent),.3);
  let water=(endless?(landmark(route.index)===1?.37:0):1)*(inCab()?.18:1)*(.31+.8*exp(-cam.y/153))*(1-env.flakes*.45)*(1-env.rain*.49);
  const surf=water*forestMix*exposure,showers=env.rain*(endless?1-route.dark:1)*rainMix;
- aim(sound.lake.gain,greek?0:surf,.64);aim(sound.sea.gain,greek?surf*1.16:0,.64);aim(sound.rain.gain,1.13*showers*exposure,.47);
+ aim(sound.lake.gain,greek||baikal?0:surf,.64);aim(sound.sea.gain,greek?surf*1.16:0,.64);aim(sound.rain.gain,1.13*showers*exposure,.47);
  const side=inside()?-.67*sin(view):sound.pan({x:0,z:0,y:0})*.61;
  aim(sound.lake.pan,side,.16);aim(sound.sea.pan,side,.16);aim(sound.rain.pan,inside()?-.6*sin(view):.28*sin(env.bearing-cam.yaw),.15);
  aim(sound.roof.gain,inside()||inCab()?.151*showers:0,.38);aim(sound.roof.freq,greek?691:endless?565:japan?389:277);
@@ -206,8 +206,13 @@ function ambience(){
  aim(sound.air.gain,forestMix*exposure*(.093+.04*sin(clock*.45)+cam.y*.00061+env.flakes*.15+.034*env.cloud),.62);
  aim(sound.air.pan,.47*sin(env.bearing-cam.yaw),.32);
  const engine=subjects[0].pos,boat=subjects[1].pos,pan=sound.pan;
- aim(sound.rail.gain,greek?0:carsMix*(endless?(landmark(route.index)===1?1.32:1):exposure)*min(1.23,sqrt(trainVelocity()*.069))*(endless?1+.66*route.dark:1)*(.41+.064*sin((endless?route.metres:drive.travel)*.54))*exp(-sound.distance(engine)/113),.11);
+ aim(sound.rail.gain,greek||baikal?0:carsMix*(endless?(landmark(route.index)===1?1.32:1):exposure)*min(1.23,sqrt(trainVelocity()*.069))*(endless?1+.66*route.dark:1)*(.41+.064*sin((endless?route.metres:drive.travel)*.54))*exp(-sound.distance(engine)/113),.11);
  aim(sound.rail.pan,pan(engine),.19);aim(sound.rail.freq,105+trainVelocity()*4.1+11*cos(clock*1.2));
+ if(baikal){
+  aim(sound.motor.gain,exposure*carsMix*(.018+.016*team.pace)*(1+.23*sin(team.stride*2))*exp(-sound.distance(engine)/32),.15);
+  aim(sound.motor.freq,1320);aim(sound.motor.pan,pan(engine),.18);return
+ }
+ aim(sound.motor.freq,95);
  if(endless){aim(sound.motor.gain,0);return}
  aim(sound.motor.gain,carsMix*exposure*.32*exp(-sound.distance(boat)/106),.15);aim(sound.motor.pan,pan(boat),.18)
 }

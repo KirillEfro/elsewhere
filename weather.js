@@ -14,7 +14,7 @@ function precipitation(){
  if(env.rain>.006||env.weather===4&&env.band>-145)fallField(false)
 }
 function fallField(snow){
- const cab=inCab(),p=subjects[0].pos,ca=cab?cos(p.a):0,sa=cab?sin(p.a):0;
+ const cab=inCab(),p=isDome()?glassTail.pose:subjects[0].pos,ca=cab?cos(p.a):0,sa=cab?sin(p.a):0;
  const t=clock,front=env.weather===4&&!snow,density=snow?env.flakes:front?1:env.rain;
  const ax=snow?.81:wetX*3.1,az=snow?.39:wetZ*3.1;
  const breeze=.56*sin(t*.71)+.52*sin(t*.21);
@@ -42,7 +42,7 @@ function fallField(snow){
    if(Y< -23||Y>=H+6||y+cam.y<.03)continue;
    let rr=(x*x+y*y+z*z)*k*k;
    if(rr>=.247||level&&rr<.011)continue;
-   if(cab&&abs(x*ca+z*sa+(seat.other?1.134:6.25))<8.18&&abs(z*ca-x*sa+(seat.other?.733:0))<1.9)continue;
+   if(cab&&abs(x*ca+z*sa+(isDome()?domeSeats[glassTail.index][0]:seat.other?1.134:6.25))<8.18&&abs(z*ca-x*sa+(isDome()?domeSeats[glassTail.index][1]:seat.other?.733:0))<1.9)continue;
    if(endless){strength*=1-route.dark;let s=cam.z+route.base+z;if(landmark(floor(s/span))===2&&abs(wrap(s/span)-.5)<.35)continue}
    if(front)strength*=step(-54,56,env.band-x*wetX-z*wetZ);
    strength*=soft*(.61+.39*size)*step(.247,.154,rr)*step(.6,2.4,d)*(level?step(.011,.033,rr):1);
@@ -88,7 +88,7 @@ function drawWeatherCPU(){
  }
 }
 function windowPoint(x,y,z){
- const p=subjects[0].pos,c=cos(p.a),s=sin(p.a);
+ const p=isDome()?glassTail.pose:subjects[0].pos,c=cos(p.a),s=sin(p.a);
  return project(p.x+c*x-s*z,21.64+y,p.z+s*x+c*z)
 }
 // A little steam above the cup, projected onto the view from the table.
@@ -150,6 +150,20 @@ function windshieldSnow(){
 function atmosphere(){
  if(glassWet)pen.clearRect(0,0,W,H);
  glassWet=false;
+ if(isDome()){
+  if(actions.train&&seat.light>.02){
+   for(const s of [-1,1]){
+    let p=windowPoint(-7.31,2.462,s*1.48);
+    if(p.d<.2)continue;
+    let r=.48*F/p.d;
+    if(p.x<-r||p.y<-r||p.x>W+r||p.y>H+r)continue;
+    let g=pen.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+    g.addColorStop(0,'rgba(255,230,145,.57)');g.addColorStop(.4,'rgba(255,194,88,.23)');g.addColorStop(1,'rgba(255,173,66,0)');
+    pen.globalAlpha=seat.light;pen.fillStyle=g;pen.fillRect(p.x-r,p.y-r,2*r,2*r);pen.globalAlpha=1;glassWet=true
+   }
+  }
+  return
+ }
  if(inCab()&&seat.other){glassWet=true;teaSteam();return}
  if(!inCab()||endless&&route.dark>.8||max(env.rain,seat.ice)<.015||abs(seat.pan)>1.86)return;
  glassWet=true;

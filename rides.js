@@ -3,11 +3,11 @@
 // Local +X points forward, +Z is the left side of the cabin or deck.
 const seat={deck:0,scope:false,radio:false,light:0,held:false,ice:0,other:false,pan:0,tilt:0,lens:1,zoom:1,sway:true,wipers:true,signal:-20,swipe:0,swiping:false,lastRail:0};
 const aboard=(i=-1)=>motion.mode==='ride'&&(i<0||motion.chosen===i);
-const inCab=()=>aboard(0)&&!greek;
-const onboardName=i=>i===2?tr('Корзина шара'):i===1?tr('Палуба парома'):greek?tr('Алые паруса'):tr('Кабина поезда');
-const ridePitch=()=>inCab()?(seat.other?-.205:-.073):aboard(2)?(seat.other?-.331:-.148):aboard(1)?[-.125,-.171,-.168][seat.deck]:seat.other?-.307:-.188;
+const inCab=()=>aboard(0)&&!greek&&!baikal;
+const onboardName=i=>baikal&&i===0?words("Сани","Dog sled"):i===2?tr('Корзина шара'):i===1?tr('Палуба парома'):greek?tr('Алые паруса'):tr('Кабина поезда');
+const ridePitch=()=>isDome()?domeSeats[glassTail.index][3]:baikal&&aboard(0)?(seat.other?-.16:-.205):inCab()?(seat.other?-.205:-.073):aboard(2)?(seat.other?-.331:-.148):aboard(1)?[-.125,-.171,-.168][seat.deck]:seat.other?-.307:-.188;
 const movableSeat=()=>aboard();
-const exchangeName=()=>inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
+const exchangeName=()=>isDome()?domeName((glassTail.index+1)%4):baikal&&aboard(0)?(seat.other?words("В сани","Passenger"):words("На полозья","Musher")):inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
 function useGlass(){
  seat.scope=!seat.scope;
  seat.zoom=seat.scope?2.45:1;
@@ -17,38 +17,40 @@ function useGlass(){
 }
 function exchangeSeat(){
  if(!movableSeat())return;
+ if(isDome()){openDome((glassTail.index+1)%4);return}
  releaseSignal();
  seat.deck=aboard(1)?(seat.deck+1)%3:0;
  seat.other=aboard(1)?seat.deck!==0:!seat.other;
  panels();centerSeat();refreshMode()
 }
 function rideView(dt){
- const i=motion.chosen,p=subjects[i].pos;
+ const i=motion.chosen,p=isDome()?glassTail.pose:subjects[i].pos;
  if(!p)return;
  const wobble=seat.sway?1:0;
  const sway=sin(clock*1.08+p.z*.01);
- const x=i===0?(greek?(seat.other?-4.94:3.43):seat.other?1.134:6.25):i===1?[8.26,-10.65,6.07][seat.deck]:seat.other?.28:0;
- const z=i===0?(greek?(seat.other?-.937:.39):(seat.other?.733:0)+.009*sin((endless?route.metres:drive.travel)*.18)*wobble):i===1?(seat.deck===2?1.59:0)+.085*wobble*sin(clock*.69):(seat.other?.966:0)+.05*wobble*sin(clock*.56);
+ const x=isDome()?domeSeats[glassTail.index][0]:baikal&&!i?(seat.other?-1.27:-.4):i===0?(greek?(seat.other?-4.94:3.43):seat.other?1.134:6.25):i===1?[8.26,-10.65,6.07][seat.deck]:seat.other?.28:0;
+ const z=isDome()?domeSeats[glassTail.index][1]:baikal&&!i?0:i===0?(greek?(seat.other?-.937:.39):(seat.other?.733:0)+.009*sin((endless?route.metres:drive.travel)*.18)*wobble):i===1?(seat.deck===2?1.59:0)+.085*wobble*sin(clock*.69):(seat.other?.966:0)+.05*wobble*sin(clock*.56);
  const a=i===2?0:p.a;
  cam.x=p.x+cos(a)*x-sin(a)*z;cam.z=p.z+sin(a)*x+cos(a)*z;
- cam.y=i===2?p.y-(seat.other?15.05:15.23):inCab()?(seat.other?24.51:24.69)+.006*wobble*sin((endless?route.metres:drive.travel)*.61):(i===1?(seat.deck===2?6.24:3.83):3.55)+.12*sway;
+ cam.y=baikal&&!i?(seat.other?1.79:1.28)+.016*wobble*sin(team.stride*2):i===2?p.y-(seat.other?15.05:15.23):inCab()?(seat.other?24.51:24.69)+.006*wobble*sin((endless?route.metres:drive.travel)*.61):(i===1?(seat.deck===2?6.24:3.83):3.55)+.12*sway;
  const direction=i===2?.33+.48*sin(flight*.014):PI*.5-a-(greek&&i===0&&!seat.other?.97:0);
  if(!motion.paused){
   seat.pan=angle(seat.pan+(down('ArrowRight')-down('ArrowLeft'))*dt*1.28/seat.zoom);
-  seat.tilt=clamp(seat.tilt+(down('ArrowUp')-down('ArrowDown'))*dt*.84/seat.zoom,-.89,.63);
+  seat.tilt=clamp(seat.tilt+(down('ArrowUp')-down('ArrowDown'))*dt*.84/seat.zoom,-.89,isDome()?1.14:.63);
   seat.lens=mix(seat.lens,seat.zoom,1-exp(-dt*9))
  }
  cam.yaw=angle(direction+seat.pan+(i===2?.026*sin(clock*.38)*wobble:0));
  cam.pitch=seat.tilt+wobble*(inCab()?.0022*sin((endless?route.metres:drive.travel)*.25):i===2?.009*sin(clock*.58):.006*sin(clock*.91));
 }
 function centerSeat(){
- seat.pan=seat.other?(inCab()?-.682:aboard(1)?(seat.deck===1?PI:-.352):aboard(2)?0:.261):0;
+ seat.pan=isDome()?domeSeats[glassTail.index][2]:baikal&&aboard(0)?0:seat.other?(inCab()?-.682:aboard(1)?(seat.deck===1?PI:-.352):aboard(2)?0:.261):0;
  seat.tilt=ridePitch();seat.zoom=seat.lens=1;seat.scope=false;
  selectButton($('optics'),false);
  rideView(0);needsDraw=true
 }
 function board(i){
- if(!ready||travelling||endless&&i!==0)return;
+ if(!ready||travelling||endless&&i!==0||baikal&&i===1)return;
+ if(endless)glassTail.chosen=false;
  keys.clear();drag=null;
  seat.other=seat.scope=false;seat.deck=0;setMode('ride',i);centerSeat();seat.lastRail=floor((endless?route.metres:drive.travel)/13);
  if(sound)ambience()
@@ -74,7 +76,7 @@ function listenOnBoard(){
 }
 function soundSignal(key='tap'){
  if(!aboard())return;
- if(aboard(2)||greek&&aboard(0)){performAction(motion.chosen);return}
+ if(aboard(2)||(baikal||greek)&&aboard(0)){performAction(motion.chosen);return}
  if(!listenOnBoard())return;
  if(aboard(1)){
   if(clock-seat.signal>.8){seat.signal=clock;sound.event(1,0);notify(tr('Гудок парома'))}
@@ -96,13 +98,13 @@ function radioSwitch(){
  refreshMode();hideHover();panels();needsDraw=true
 }
 function wipeOnce(){
- if(!inCab()||seat.other)return;
+ if(!inCab()||seat.other||isDome())return;
  if(motion.paused)setPause(false);
  seat.swiping=true;panels()
 }
 function onboardTick(dt){
  seat.light=mix(seat.light,+actions.train,1-exp(-dt*5.7));
- if(!inCab()){seat.ice=0;return}
+ if(!inCab()||isDome()){seat.ice=0;return}
  if(inCab()){
   let w=max(env.rain,env.flakes*.81)*(endless?1-route.dark:1);
   seat.ice=mix(seat.ice,env.flakes,1-exp(-dt*.94));
@@ -440,7 +442,7 @@ function savePhoto(){
  const p=paper.getContext('2d');
  const frame=framesAlbum[book.frame];
  p.fillStyle=frame[2];p.fillRect(0,0,paper.width,paper.height);
- p.drawImage(canvas,m,m);p.drawImage(fxCanvas,m,m);
+ p.filter=looks[lensId][2];p.drawImage(canvas,m,m);p.drawImage(fxCanvas,m,m);p.filter="none";
  p.textBaseline='middle';p.fillStyle=frame[3];p.font=s*1.35+'px Lora,serif';
  p.fillText('Elsewhere',m,H+m*2.52);
  p.textAlign='right';p.font=s+'px Inter,sans-serif';

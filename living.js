@@ -18,8 +18,8 @@ function readPrefs(){
   if(Number.isFinite(f.lake))drive.lake=clamp(f.lake|0,0,80);
   drive.lakeV=drive.lake/3.6;
   let reload=performance.getEntriesByType?.('navigation')[0]?.type==='reload'&&location.hash==='#'+f.place;
-  if((!location.hash||reload)&&['japan','aegean','line','alps'].includes(f.place)){
-   previousPlace=f;endless=f.place==='line';japan=f.place==='japan';greek=f.place==='aegean';env.hour=defaultHour();
+  if((!location.hash||reload)&&(['japan','aegean','line','alps'].includes(f.place)||f.place==='baikal'&&passValid('baikal'))){
+   previousPlace=f;baikal=f.place==='baikal';endless=f.place==='line';japan=f.place==='japan';greek=f.place==='aegean';env.hour=defaultHour();
    if(endless&&Number.isInteger(f.seed))route.seed=f.seed
   }
   placeLabels();setRailSpeed(railLimit());refreshMode()
@@ -98,7 +98,7 @@ function livingStep(dt){
    const date=new Date();env.hour=date.getHours()+date.getMinutes()/60+floor(date.getSeconds()/10)/360;hrsTarget=null
   }
   if($('changing').checked&&clock>a.weather){
-   let choices=greek?[0,1,2,3,4]:env.winter?[1,2,5,6]:[0,1,2,3,4,0,1];
+   let choices=baikal?[0,1,2,5,6]:greek?[0,1,2,3,4]:env.winter?[1,2,5,6]:[0,1,2,3,4,0,1];
    if(env.weather===4||env.weather===3)choices=[0,1];
    let options=choices.filter(x=>x!==env.weather);
    setWeather(options[floor(Math.random()*options.length)]);
@@ -112,7 +112,7 @@ function livingStep(dt){
     }else if(aboard()){exchangeSeat();panels()}
     else if(endless){idleYaw=(a.next++%3-1)*.92}
     else if(motion.mode==='free'){setMode('auto');autoT=0}
-    else if(motion.mode==='follow')setMode('follow',(motion.chosen+1)%5)
+    else if(motion.mode==='follow')setMode('follow',baikal?({0:2,2:3,3:0})[motion.chosen]:(motion.chosen+1)%5)
    }
    if(inside()){
     const k=1-exp(-dt*.38);
@@ -333,6 +333,7 @@ function eventStep(dt){
   const show=Math.random();
   m.sky={time:t,az:cam.yaw+(Math.random()-.5)*.69,burst:show<.13,count:show>.84?7:1};return
  }
+ if(baikal)return;
  for(let n=0;n<10;n++){
   const a=cam.yaw+(Math.random()-.5)*1.04,d=max(38,cam.y*2.85)+Math.random()*130;
   const x=cam.x+sin(a)*d,z=cam.z+cos(a)*d;
@@ -386,7 +387,7 @@ function localAir(){
   }
  }
  if(!ambient.enabled||endless)return;
- if(!greek&&env.rain<.3&&env.flakes<.05&&(dusk>.085||env.hour>17.9)){
+ if(!greek&&!baikal&&env.rain<.3&&env.flakes<.05&&(dusk>.085||env.hour>17.9)){
   const h=japan?17:68;
   for(let j=0;j<68;j++){
    let i=1234+j*5,k=grid[i+3];
@@ -476,7 +477,7 @@ function animals(){
  }
 }
 function incidents(){
- if(!ambient.enabled)return;
+ if(!ambient.enabled||baikal)return;
  if(endless){
   animals();
   let i=route.index,m=moments;

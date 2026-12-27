@@ -39,20 +39,26 @@ async function bootGame(){
  requestAnimationFrame(()=>requestAnimationFrame(init));
 }
 function playSkyAd(){
- if(!isPortal||!platformSDK?.adv?.showRewardedVideo||adPlaying||canGlow()||localOnly)return;
+ if(canGlow()||localOnly)return;
+ showReward(()=>{book.until=calendarNow()+dayMs;saveBook()},()=>{
+  beginAurora();notify(localOnly?words('Сияние доступно в этой вкладке','Lights available in this tab'):words('Сияние открыто на 24 часа','Northern lights unlocked for 24 hours'))
+ })
+}
+function showReward(grant,enter){
+ if(!isPortal||!platformSDK?.adv?.showRewardedVideo||adPlaying||travelling)return;
  adPlaying=true;syncSuspension();
  let paid=false,closed=false;
  const finish=(failed=false)=>{
   if(closed)return;
   closed=true;adPlaying=false;syncSuspension();renderAlbum();
-  if(paid){beginAurora();notify(localOnly?words('Сияние доступно в этой вкладке','Lights available in this tab'):words('Сияние открыто на 24 часа','Northern lights unlocked for 24 hours'))}
+  expressLabels();if(paid)enter();
   else notify(failed?words('Реклама недоступна. Попробуй позже.','Ad unavailable. Try again later.'):words('Просмотр не завершён','Video not completed'))
  };
  const callbacks={
   onOpen:()=>{if(!closed)syncSuspension()},
   onRewarded:()=>{
    if(closed||paid)return;
-   paid=true;book.until=calendarNow()+dayMs;saveBook()
+   paid=true;grant()
   },
   onClose:()=>finish(),onError:()=>finish(true)
  };

@@ -52,6 +52,9 @@ const art={
  home:'<path d="M3 9a9 9 0 1 1 1 8M3 3v6h6"/>',
  eye:'<path d="M3 3l18 18M10 6Q17 4 22 12l-3 4M6 7l-4 5q6 9 15 5M9 10a3 3 0 0 0 5 5"/>',
  save:'<path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M12 3v12m-5-5 5 5 5-5"/>',
+ sled:'<path d="M2 19h15q5 0 5-4M3 5l3 9h12l-2-5H5m3 5v5m7-5v5"/>',
+ lens:'<circle cx="12" cy="8" r="5.6"/><circle cx="8" cy="15" r="5.6"/><circle cx="16" cy="15" r="5.6"/>',
+ dome:'<path d="M2 18V11a10 9 0 0 1 20 0v7ZM2 12h20M6 4l3 8v6m9-14-3 8v6M4 21h16"/>',
  close:'<path d="M5 5l14 14m0-14L5 19"/>'
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 '+(k==='logo'?'47 36':'24 24')+'">'+art[k]+'</svg>';
@@ -81,8 +84,10 @@ function panels(id){
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',!!show&&p.id===id));
  document.querySelectorAll('[data-panel]').forEach(p=>p.setAttribute('aria-expanded',String(!!show&&p.dataset.panel===id)));
  if(show)hideHover();
+ if(show&&['boarding','lenses','places'].includes(id))expressLabels();
+ if(show&&id==='boarding')$('boarding').scrollTop=0;
  if(show&&id==='albumPanel'){
-  selectedCard=null;albumTab=activeCard?cardSites.indexOf(activeCard.map):cardSites.indexOf(tripKey());renderAlbum();$('albumPanel').scrollTop=0
+  selectedCard=null;albumTab=activeCard?cardSites.indexOf(activeCard.map):baikal?4:cardSites.indexOf(tripKey());renderAlbum();$('albumPanel').scrollTop=0
  }
 }
 function hideHover(){$('hover').style.opacity=0;scene.classList.remove('linked');selected=-1}
@@ -93,7 +98,7 @@ function hideUI(){
  if(off)notify(tr('Вернуть интерфейс — H или двойной щелчок'))
 }
 function refreshMode(){
- roomLabels();
+ roomLabels();expressLabels();
  $('spotTrainText').textContent=trackFromHere?tr('Отпустить камеру · C'):tr('Следить с места · C');
  selectButton($('spotTrain'),trackFromHere);
  for(let k of ['auto','free','follow','ride'])selectButton($(k),motion.mode===k);
@@ -103,17 +108,17 @@ function refreshMode(){
  $('rideTools').hidden=!aboard();
  $('cabSpeedBlock').hidden=!inCab();
  $('rideLabel').textContent=aboard()?tr('В пути'):tr('Сесть');
- Array.from($('rideItems').children).forEach((el,i)=>selectButton(el,aboard(i)));
+ Array.from($('rideItems').children).forEach((el,i)=>selectButton(el,aboard(i)&&!isDome()));
  if(aboard()){
   selectButton($('optics'),seat.scope);
   $('exchange').hidden=!movableSeat();$('exchange').innerHTML=icon('seat')+exchangeName()+' · N';
-  $('wipeLabel').hidden=$('wipeOnce').hidden=!inCab()||seat.other;
+  $('wipeLabel').hidden=$('wipeOnce').hidden=!inCab()||seat.other||isDome();
   $('radio').hidden=!inCab();$('radio').innerHTML=icon('volume')+(seat.radio?tr('Выключить'):tr('Включить'))+tr(' радио · L');
   selectButton($('radio'),seat.radio);
   $('signal').innerHTML=icon('volume')+(inCab()?tr('Гудок · удерживай V'):tr('Гудок · V'));
  $('signal').hidden=!(inCab()||aboard(1));
   $('aboardAction').innerHTML=icon('hand')+actionLabel(motion.chosen)+' · X';
-  const prompt=inCab()?(seat.other?tr('L — радио · X — свет · N — в кабину'):tr('Зажми V — гудок · X — свет · N — к окну')):tr('Z — бинокль · N — пересесть · X — действие');
+  const prompt=isDome()?words('N — пересесть · X — свет · B — места','N · move seat · X · lights · B · seats'):baikal&&aboard(0)?words('N — пересесть · X — темп · Z — бинокль','N · move seat · X · pace · Z · binoculars'):inCab()?(seat.other?tr('L — радио · X — свет · N — в кабину'):tr('Зажми V — гудок · X — свет · N — к окну')):tr('Z — бинокль · N — пересесть · X — действие');
   b.innerHTML=icon('mouse')+tr('<span>Тяни мышью · ')+prompt+(endless?tr(' · Esc — снаружи'):tr(' · Esc — выйти'))+'</span>';b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(aboard())b.style.opacity=0},7700)
  }else if(motion.mode==='follow'){
@@ -122,11 +127,12 @@ function refreshMode(){
   b.innerHTML=trackFromHere?icon('train')+tr('<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>'):icon('flight')+tr('<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>');b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(motion.mode==='free')b.style.opacity=0},4700)
  }else{
-  b.innerHTML=icon('mouse')+tr('<span>Щёлкни по объекту или воде · G — карты · X — действия</span>');
+  b.innerHTML=baikal?icon('sled')+words('6 — сесть в сани · 1 — следовать за упряжкой','6 · ride the sled · 1 · follow the team'):icon('mouse')+tr('<span>Щёлкни по объекту или воде · G — карты · X — действия</span>');
   b.style.opacity=seenHint?0:1;
  }
 }
 function setMode(mode,n=0){
+ if(baikal&&[1,4].includes(n)&&['ride','follow'].includes(mode))return;
  if(endless&&(n!==0||!['ride','follow','room'].includes(mode)))return;
  trackFromHere=false;
  if(mode!==motion.mode){document.body.classList.toggle('inside',mode==='room');needsDraw=true;cachedTag=null}
@@ -143,7 +149,7 @@ function setMode(mode,n=0){
  panels();refreshMode();hideHover();if(motion.paused)setPause(false)
 }
 function watchTrain(){
- if(endless||greek||inside())return;
+ if(endless||greek||baikal||inside())return;
  const lock=!trackFromHere;
  setMode('free');
  if(lock){
@@ -159,6 +165,7 @@ function setPause(v){
  if(sound)ambience();needsDraw=true
 }
 function reset(){
+ endPanorama();auroraOn=false;skyBefore=null;Object.assign(team,{u:0,stride:0,pace:1,fast:false});
  setMode(endless?'ride':'auto');autoT=0;
  if(endless){newLine();if(!travelling){mountLine();animateObjects();board(0)}}
  Object.assign(cam,homeView());motion.leg=null;blend=0;transition=null;
@@ -168,6 +175,7 @@ function reset(){
  railT=-.026;clock=flight=drive.travel=0;clearEvents();retreat.tea=-240;drive.lakeV=drive.lake/3.6;lastWipe.fill(-100);seat.signal=-20;seat.ice=seat.light=seat.swipe=0;seat.swiping=false;
  setTimeMode(0);env.hour=defaultHour();hrsTarget=null;
  env.winter=$('keepSnow').checked=false;setWeather(0);env.snow=env.flakes=env.rain=env.cloud=env.mist=env.wet=0;
+ if(baikal)env.snow=1;
  idleYaw=idlePitch=0;zoom=1;setSpeed(1);notify($('name').textContent);needsDraw=true
 }
 function setTimeMode(n){
@@ -176,6 +184,7 @@ function setTimeMode(n){
  needsDraw=true
 }
 function setWeather(n){
+ if(baikal&&[3,4].includes(n))n=5;
  if(greek)n=min(5,n);
  env.weather=n;
  $('eruption').hidden=!(greek&&n===5);
@@ -191,7 +200,7 @@ function setSpeed(val,fromUser=false){
  if(fromUser&&motion.paused)setPause(false);
  // The free-flight rate controls all moving vehicles. A separate train
  // adjustment anchors the next scale change without compounding rounding.
- if(!endless&&!greek){
+ if(!endless&&!greek&&!baikal){
   if(fromUser)setRailSpeed(drive.base?max(1,drive.base*motion.rate):0,false,true);
   else drive.base=drive.lake/motion.rate
  }
@@ -255,7 +264,7 @@ function bind(){
  });
  $('alps').onclick=()=>switchPlace(false);$('aegean').onclick=()=>switchPlace(true);
  $('line').onclick=()=>switchPlace('line');$('japan').onclick=()=>switchPlace('japan');
- bindArrivals();bindLiving();
+ bindArrivals();bindLiving();bindExpress();
  $('duskHaru').onclick=()=>{panels();setMode('free');setTimeMode(0);setWeather(0);Object.assign(cam,homeView());hrsTarget=21.6;needsDraw=true};
  $('outside').onclick=()=>aboard()?setMode('follow',0):board(0);
  $('nextScene').onclick=skipLine;
@@ -307,7 +316,7 @@ function bind(){
   if(e.button!==0||ambient.on)return;
   if(arriving&&document.querySelector('.panel.show')){panels();return}
   if(arriving)depart(true);
-  if(inCab()&&!seat.other&&!document.querySelector('.panel.show')&&hit(e)===7){
+  if(inCab()&&!isDome()&&!seat.other&&!document.querySelector('.panel.show')&&hit(e)===7){
    drag=null;scene.setPointerCapture(e.pointerId);soundSignal(e.pointerId);return
   }
   drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,panel:!!document.querySelector('.panel.show')};scene.setPointerCapture(e.pointerId);
@@ -321,7 +330,7 @@ function bind(){
   let dx=(e.clientX-drag.lastX)/playWidth()*2.65,dy=(e.clientY-drag.lastY)/playHeight()*1.6;
   if(motion.mode==='auto'||trackFromHere)setMode('free');
   if(inside()){retreat.pan=angle(retreat.pan-dx/retreat.zoom);retreat.tilt=clamp(retreat.tilt+dy/retreat.zoom,-.76,.46);roomView(0)}
-  else if(aboard()){seat.pan=angle(seat.pan-dx/seat.lens);seat.tilt=clamp(seat.tilt+dy/seat.lens,-.89,.63)}
+  else if(aboard()){seat.pan=angle(seat.pan-dx/seat.lens);seat.tilt=clamp(seat.tilt+dy/seat.lens,-.89,isDome()?1.14:.63)}
   else if(motion.mode==='free'){cam.yaw=angle(cam.yaw-dx);cam.pitch=flightPitch(cam.pitch+dy)}
   else{idleYaw=angle(idleYaw+dx);idlePitch=clamp(idlePitch-dy,-.25,.78)}
   drag.lastX=e.clientX;drag.lastY=e.clientY;needsDraw=true
@@ -334,7 +343,7 @@ function bind(){
    const i=hit(e);
    if(i===7)soundSignal();
    else if(i===8)radioSwitch();
-   else if(i===9)performAction(0);
+   else if(i===9||i===11)performAction(0);
    else if(i===10)enterRoom();
    else if(i===-1)tapWater(e);
    else if(i===5||aboard()||motion.mode==='follow'&&motion.chosen===i)performAction(i);
@@ -347,7 +356,7 @@ function bind(){
  scene.addEventListener('wheel',e=>{
   e.preventDefault();let u=Math.sign(e.deltaY||e.deltaX);
   if(ambient.on||travelling||!u)return;
-  if(!greek&&e.shiftKey){
+  if(!greek&&!baikal&&e.shiftKey){
    if(arriving&&endless)depart(true);
    adjustTrain(railLimit()-5*u,true);return
   }
@@ -356,12 +365,14 @@ function bind(){
   else if(motion.mode==='follow'){zoom=clamp(zoom*Math.pow(1.13,u),.48,2.4);notify(tr('Дистанция · ')+Math.round(zoom*100)+'%')}
   else{
    setSpeed(motion.rate-u*.15,true);
-   notify(tr('Темп · ')+$('speedValue').textContent+(greek?'':tr('  ·  Поезд ')+railLimit()+tr(' км/ч')))
+   notify(tr('Темп · ')+$('speedValue').textContent+(greek||baikal?'':tr('  ·  Поезд ')+railLimit()+tr(' км/ч')))
   }
  },{passive:false});
  document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||travelling)return;
   let k=e.code;
+  if(k==='Escape'&&$('passPanel').classList.contains('show')){panels();return}
+  if(k==='KeyO'&&!inside()&&!ambient.on&&!e.repeat){if($('ui').classList.contains('gone'))hideUI();panels('lenses');return}
   if(k==='Digit9'&&!ambient.on&&!e.repeat){
    if($('ui').classList.contains('gone'))hideUI();panels('albumPanel');return
   }
@@ -387,7 +398,8 @@ function bind(){
   if(k==='Space'){e.preventDefault();setPause(!motion.paused)}
   if(k==='KeyR'){reset();if(location.hash==='#volcano')try{history.replaceState(null,'','#aegean')}catch{}}
   if(k==='BracketRight')skipLine();
-  if(!greek&&['Equal','NumpadAdd','NumpadSubtract','Minus'].includes(k)){
+  if(baikal&&['Equal','NumpadAdd','NumpadSubtract','Minus'].includes(k)){e.preventDefault();setSpeed(motion.rate+(['Equal','NumpadAdd'].includes(k)?.1:-.1),true);notify($('speedValue').textContent)}
+  if(!baikal&&!greek&&['Equal','NumpadAdd','NumpadSubtract','Minus'].includes(k)){
    e.preventDefault();adjustTrain(railLimit()+(['Equal','NumpadAdd'].includes(k)?5:-5),true)
   }
   if(k==='KeyB'){if($('ui').classList.contains('gone'))hideUI();panels('boarding')}
@@ -428,7 +440,7 @@ function bind(){
   const h=location.hash;
   if(h==='#volcano'){
    if(greek)nightAtVolcano();else switchPlace(true,true)
-  }else if(['#line','#aegean','#alps','#japan','#haru'].includes(h)){
+  }else if(['#line','#aegean','#alps','#japan','#haru','#baikal'].includes(h)){
    let place=h==='#haru'?'japan':h.slice(1);
    if(place===tripKey())startPage();else switchPlace(tripValue(place))
   }
@@ -439,7 +451,18 @@ function bind(){
 }
 function hit(e){
  let closest=1,best=-1;
- if(inCab()&&seat.other){
+ if(isDome()){
+  for(const s of [-1,1]){
+   const p=windowPoint(-7.31,2.4,s*1.48);
+   if(p.d>.12&&hypot(sceneX(e)*W/playWidth()-p.x,sceneY(e)*H/playHeight()-p.y)<.245*F/p.d)return 9
+  }
+ }
+ if(baikal&&aboard(0)){
+  const p=subjects[0].pos;
+  for(let n of [3.33,5.58,7.83])for(let s of [-.63,.63])test(p.x+n*cos(p.a)-s*sin(p.a),.54,p.z+n*sin(p.a)+s*cos(p.a),11,.48);
+  if(best===11)return 11
+ }
+ if(inCab()&&!isDome()&&seat.other){
   // Test in local train space so even the corners and knobs of the radio
   // remain clickable from an oblique angle and at different focal lengths.
   const a=subjects[0].pos,dx=cam.x-a.x,dz=cam.z-a.z;
@@ -454,7 +477,7 @@ function hit(e){
   }
   if(maxD>=minD)return 8
  }
- if(inCab()&&!seat.other){
+ if(inCab()&&!isDome()&&!seat.other){
   const sw=windowPoint(7.507,2.53,-.44);
   if(sw.d>.12&&hypot(sceneX(e)*W/playWidth()-sw.x,sceneY(e)*H/playHeight()-sw.y)<.096*F/sw.d)return 9;
   const m=windowPoint(7.65,2.62,-.85);
@@ -468,7 +491,7 @@ function hit(e){
  }
  if(!aboard()&&hitLodge(e))return 10;
  subjects.forEach((s,i)=>{if(s.pos)test(s.pos.x,s.pos.y,s.pos.z,i,s.size)});
- if(!greek)for(let j=1;j<=6;j++){let [x,z]=railPos(forwardTrain(railT,-16.32*j));test(x,24,z,0,9)}
+ if(!greek&&!baikal)for(let j=1;j<=6;j++){let [x,z]=railPos(forwardTrain(railT,-16.32*j));test(x,24,z,0,9)}
  let b=subjects[3].pos;
  if(b)for(let j of [-7,-14,-21,-28])test(b.x+j*cos(b.a),b.y+3,b.z+j*sin(b.a),3,14);
  if(greek){
@@ -478,14 +501,14 @@ function hit(e){
   }
  }else if(japan){
   test(65,49,-170,5,29);test(-43,14,-172,5,21);test(28,11,-226,5,11)
- }else test(132,ground(140,-279)+23,-282,5,15);
+ }else if(!baikal)test(132,ground(140,-279)+23,-282,5,15);
  return best
 }
 function hover(e){
  if(!ready||$('ui').classList.contains('gone')||document.querySelector('.panel.show'))return hideHover();
  if(inside())return roomHover(e);
  selected=hit(e);if(selected<0)return hideHover();
- scene.classList.add('linked');let n=$('hover');n.textContent=selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
+ scene.classList.add('linked');let n=$('hover');n.textContent=selected===11?actionLabel(0):selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
  n.style.left=clamp(e.clientX,116,innerWidth-116)+'px';n.style.top=max(8,e.clientY-43)+'px';n.style.opacity=1;
 }
 const down=c=>keys.has(c)?1:0;
@@ -517,13 +540,15 @@ function followCamera(id,dt,isAuto){
  let range=[102,89,101,49,66][id]*zoom,dy=[36,23,9,10,19][id]*zoom;
  let a=p.a;
  let pan=sin(flight*.027+id);
- if(id===0&&!greek)a=atan2(cos(railT)*regionX,regionZ*sin(railT)+.5*regionX*cos(railT))-.95+pan*.25;
+ if(baikal&&id===0){range=(isAuto?14:7.8)*zoom;dy=3.48*zoom;a=PI*.5-a-.73+pan*.43}
+ else if(id===0&&!greek)a=atan2(cos(railT)*regionX,regionZ*sin(railT)+.5*regionX*cos(railT))-.95+pan*.25;
  else if(id===2)a=flight*.025+.38;
  else a=PI*.5-a+.56+pan*.53;
  a+=idleYaw;
  let px=p.x,pz=p.z;
- if(!id&&!greek){let pos=railPos(forwardTrain(railT,-39));px=pos[0];pz=pos[1]}
+ if(!id&&!greek&&!baikal){let pos=railPos(forwardTrain(railT,-39));px=pos[0];pz=pos[1]}
  let x=px-range*sin(a),z=pz-range*cos(a),y=max(p.y+dy+range*idlePitch,ground(x,z)+27,13);
+ if(!id&&baikal)y=max(2.5,p.y+dy+range*idlePitch);
  if(greek)y=max(y,volcanicFloor(x,z)+7);
  for(let i=1;i<=5;i++){
   const s=i/6;y=max(y,p.y+(max(ground(mix(px,x,s),mix(pz,z,s)),greek?volcanicFloor(mix(px,x,s),mix(pz,z,s)):0)+4-p.y)/s);
@@ -552,13 +577,14 @@ function updateCamera(dt){
   if(autoT>period)autoT-=period;
   if(autoT<26){
    let x=autoT;
-   if(japan)easeCamera(4+sin(x*.063)*12,26+7*sin(x*.083),-352+x*.78,-.063*sin(x*.087),.009-.048*sin(x*.091),1-exp(-dt*.7));
+   if(baikal)easeCamera(-26+sin(x*.06)*9,13+sin(x*.09)*6,-499+x*1.63,.016+.12*sin(x*.046),.009,1-exp(-dt*.72));
+   else if(japan)easeCamera(4+sin(x*.063)*12,26+7*sin(x*.083),-352+x*.78,-.063*sin(x*.087),.009-.048*sin(x*.091),1-exp(-dt*.7));
    else if(greek)easeCamera(38*sin(x*.049),45-8*sin(x*.085),-620+x*1.52,-.092*sin(x*.09),-.115+.033*sin(x*.086),1-exp(-dt*.65));
    else easeCamera(x*.85,73-8*sin(x*.10),-620+x*1.91,.039*sin(x*.14),-.048-.014*sin(x*.141),1-exp(-dt*.6));
   }else if(autoT<204){
    const phase=floor((autoT-26)/35.6);
    if(motion.leg!==phase){motion.leg=phase;blend=0}
-   followCamera([0,1,3,2,4][phase],dt,true)
+   followCamera((baikal?[0,2,3,0,2]:[0,1,3,2,4])[phase],dt,true)
   }else{
    if(motion.leg!==5){motion.leg=5;blend=0}
    const view=homeView();travelTo(view.x,view.y,view.z,0,view.pitch,dt,true);
@@ -569,7 +595,7 @@ function updateCamera(dt){
  if(border>1){cam.x/=border;cam.z=55+(cam.z-55)/border}
  let lower=ground(cam.x,cam.z)+4;
  if(greek)lower=max(lower,volcanicFloor(cam.x,cam.z)+4,(38+env.tide*14)*step(98,57,hypot(cam.x-temple.x,cam.z-temple.z)));
- else if(cam.y>15)lower=max(lower,30*step(32,8,railDist(cam.x,cam.z)));
+ else if(!baikal&&cam.y>15)lower=max(lower,30*step(32,8,railDist(cam.x,cam.z)));
  for(let h of houses)if(abs(cam.x-h[0])<h[3]+22&&abs(cam.z-h[1])<h[3]+22)lower=max(lower,(h[2]+2)*step(h[3]+22,h[3],max(abs(cam.x-h[0]),abs(cam.z-h[1]))));
  cam.y=clamp(cam.y,lower,490);
  }
@@ -603,7 +629,7 @@ function climate(dt){
  env.mist=mix(env.mist,m===2?1:m===6?.31:m===5?.06:0,k);
  env.cloud=mix(env.cloud,m===1?1:m===4?.38:m===6?.93:m===5?.46:0,k);
  env.flakes=mix(env.flakes,m===6?1:m===5?.28:0,k);
- let snow=!greek&&(m>=5||env.winter)?1:0;
+ let snow=baikal||!greek&&(m>=5||env.winter)?1:0;
  env.snow=mix(env.snow,snow,1-exp(-dt*(m===6?.64:.43)));
  if(abs(env.snow-snow)<.003)env.snow=snow;
  env.tide=mix(env.tide,+env.low,1-exp(-dt*.83));
@@ -620,7 +646,7 @@ function tick(now){
  }else requestAnimationFrame(tick);
  if(!ready||travelling)return;
  if(ambient.on)checkSleep();
- if(!document.hidden&&!ambient.on)bookTick(now);
+ if(!document.hidden)bookTick(now);
  if(document.hidden)return;
  if(now-lastState>135){lastState=now;if(!ambient.on)status();if(sound&&!motion.paused&&+$("volume").value)ambience()}
  if(motion.paused&&!needsDraw)return;
@@ -639,7 +665,7 @@ function tick(now){
  if(!motion.paused){
   clock+=dt;
   if(endless){if(!arriving)lineStep(dt);flight=route.metres/13;prepareAhead()}
-  else{flight+=dt*motion.rate;if(!greek)lakeStep(dt)}
+  else{flight+=dt*motion.rate;if(baikal)runTeam(dt);else if(!greek)lakeStep(dt)}
   updateActions(dt);onboardTick(dt);slideStep(dt);animateObjects();
   updateCamera(dt);livingStep(dt);climate(dt)
  }else{
@@ -669,7 +695,7 @@ function tick(now){
 function init(){
  try{
   arriving=!['#train','#ferry','#balloon','#volcano'].includes(location.hash);
-  bind();readPrefs();buildWorld();bindBook();
+  initPasses();bind();readPrefs();buildWorld();bindBook();expressLabels();
   try{hardware=makeRenderer()}catch{switchToCPU()}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();switchToCPU();resizeNextFrame()});
   try{size()}catch{switchToCPU();size()}
@@ -677,6 +703,7 @@ function init(){
   const seatId=['#train','#ferry','#balloon'].indexOf(location.hash);
   if(arriving){
    startPage();restorePlace();
+   if(location.hash==='#baikal'&&!baikal)requestFeature('baikal');
    if(new URLSearchParams(location.search||'').has('quiet')&&!inside())enterRoom()
   }
   else if(endless){animateObjects();board(0)}
@@ -690,6 +717,7 @@ bootGame();
 let travelling=false;
 const actionTimes=new Float64Array(6).fill(-5);
 function actionLabel(i){
+ if(baikal&&i===0)return team.fast?words('Перейти на рысь','Slow to a trot'):words('Ускорить упряжку','Run faster');
  return [
   greek?(actions.red?tr('Спустить алые паруса'):tr('Поднять алые паруса')):(actions.train?tr('Погасить свет в поезде'):tr('Зажечь свет в поезде')),
   actions.lanterns?tr('Погасить огни парома'):tr('Зажечь огни парома'),
@@ -701,7 +729,7 @@ function actionLabel(i){
 }
 function refreshActions(){
  $('actItems').replaceChildren();
- for(let i of [5,0,1,2,3,4]){
+ for(let i of (baikal?[0,2,3]:[5,0,1,2,3,4])){
   const b=document.createElement('button');
   b.innerHTML=icon(i===5?(greek?'ruins':'bell'):subjects[i].icon)+actionLabel(i);
   b.onclick=()=>performAction(i,true);$('actItems').append(b)
@@ -716,6 +744,11 @@ function performAction(i,fromMenu=false){
   setMode('free');Object.assign(cam,homeView());vX=vZ=vY=0
  }
  if(i!==5&&fromMenu&&!aboard())setMode('follow',i);
+ if(baikal&&!i){
+  team.fast=!team.fast;notify(team.fast?words('Упряжка · галоп','Dogs · gallop'):words('Упряжка · рысь','Dogs · trot'));
+  if(sound&&+$('volume').value)sound.event(12,0,.4);
+  refreshActions();refreshMode();needsDraw=true;return
+ }
  const key=[greek?'red':'train','lanterns','boost','spread','sail'][i];
  if(i<5)actions[key]=!actions[key];
  else if(greek)env.low=!env.low;
@@ -733,30 +766,30 @@ function performAction(i,fromMenu=false){
  refreshActions();refreshMode();needsDraw=true
 }
 function placeLabels(){
- const name=endless?tr('Дальняя линия'):japan?tr('Озеро Хару'):greek?tr('Бухта Эос'):tr('Лаго-Верде');
- $('region').textContent=endless?tr('Бесконечный маршрут'):japan?tr('Япония · Весна'):greek?tr('Греция · Эгейское море'):tr('Итальянские Альпы');$('name').textContent=name;
- $('homeTitle').textContent=endless?tr('К началу пути'):japan?tr('К цветущим сакурам'):greek?tr('Вернуться к храму'):tr('Вернуться к виадуку');
+ const name=baikal?words('Байкал','Lake Baikal'):endless?tr('Дальняя линия'):japan?tr('Озеро Хару'):greek?tr('Бухта Эос'):tr('Лаго-Верде');
+ $('region').textContent=baikal?words('Сибирь · Малое море','Siberia · Little Sea'):endless?tr('Бесконечный маршрут'):japan?tr('Япония · Весна'):greek?tr('Греция · Эгейское море'):tr('Итальянские Альпы');$('name').textContent=name;
+ $('homeTitle').textContent=baikal?words('К ледяным торосам','Back to the ice ridges'):endless?tr('К началу пути'):japan?tr('К цветущим сакурам'):greek?tr('Вернуться к храму'):tr('Вернуться к виадуку');
  document.title='Elsewhere — '+name;
  scene.setAttribute('aria-label',(endless?tr('Поезд · '):tr('Полёт · '))+name+tr('. Справка по клавише K'));
  selectButton($('line'),endless);
  for(let id of ['auto','free','follow','act'])$(id).hidden=endless;
  $('ticket').hidden=$('routeBtn').hidden=!endless;
- $('trainSpeedBlock').hidden=greek;$('worldSpeed').hidden=endless;
- $('flightRail').hidden=greek||endless;
+ $('trainSpeedBlock').hidden=greek||baikal;$('worldSpeed').hidden=endless;
+ $('flightRail').hidden=greek||baikal||endless;
  $('worldSpeedTitle').textContent=tr('Темп полёта и транспорта');
  setRailSpeed(railLimit());
  $('exitSeat').innerHTML=icon(endless?'focus':'flight')+(endless?tr('Вид снаружи · Esc'):tr('Выйти · Esc'));
  const sky=$('weatherItems').children;
- sky[6].hidden=greek;sky[5].innerHTML=greek?icon('volcano')+tr('Извержение вулкана'):icon('winter')+tr('Лёгкий снег');
- $('keepSnow').parentElement.hidden=greek;
+ sky[3].hidden=sky[4].hidden=baikal;sky[6].hidden=greek;sky[5].innerHTML=greek?icon('volcano')+tr('Извержение вулкана'):icon('winter')+tr('Лёгкий снег');
+ $('keepSnow').parentElement.hidden=greek||baikal;
  selectButton($('japan'),japan);$('hanami').hidden=!japan;
- selectButton($('alps'),!greek&&!endless&&!japan);selectButton($('aegean'),greek);
+ selectButton($('baikal'),baikal);selectButton($('alps'),!baikal&&!greek&&!endless&&!japan);selectButton($('aegean'),greek);
  chooseSubjects();
  $('rideItems').replaceChildren();
  for(const i of (endless?[0]:[0,1,2])){
-  const b=document.createElement('button');b.innerHTML=icon(subjects[i].icon)+onboardName(i)+'<span>'+(i+6)+'</span>';b.onclick=()=>board(i);$('rideItems').append(b)
+  const b=document.createElement('button');b.innerHTML=icon(subjects[i].icon)+onboardName(i)+'<span>'+(i+6)+'</span>';b.hidden=baikal&&i===1;b.onclick=()=>board(i);$('rideItems').append(b)
  }
- Array.from($('subjectItems').children).forEach((b,i)=>b.innerHTML=icon(subjects[i].icon)+subjects[i].name+'<span>'+(i+1)+'</span>');
+ Array.from($('subjectItems').children).forEach((b,i)=>{b.hidden=baikal&&(i===1||i===4);b.innerHTML=icon(subjects[i].icon)+subjects[i].name+'<span>'+(i+1)+'</span>'});
  refreshActions()
 }
 function nightAtVolcano(){
@@ -765,16 +798,19 @@ function nightAtVolcano(){
 }
 function switchPlace(value,nightView=false){
  panels();if(tripValue(tripKey())===value||travelling)return;
- rememberJourney();releaseSignal();
+ if(value==='baikal'&&!passValid('baikal')){requestFeature('baikal');return}
+ if(auroraOn)endAurora();
+ rememberJourney();endPanorama();releaseSignal();
  travelling=true;keys.clear();drag=null;hideHover();document.body.classList.add('travel');
  setTimeout(()=>{
   const previous={winter:env.winter,weather:env.weather,rate:motion.rate,hour:env.hour,time:modeTime,snow:env.snow,flakes:env.flakes,rain:env.rain,mist:env.mist,cloud:env.cloud};
   try{
    if(hardware)hardware.dispose();
-   const wasGreek=greek,normalHour=defaultHour();
+   const wasGreek=greek,wasIce=baikal,normalHour=defaultHour();
    arriving=!nightView;
    document.body.classList.toggle('arriving',arriving);$('arrival').hidden=!arriving;
-   endless=value==='line';greek=value===true;japan=value==='japan';
+   baikal=value==='baikal';endless=value==='line';greek=value===true;japan=value==='japan';
+   if(baikal||wasIce){previous.snow=+baikal;previous.winter=false;previous.weather=previous.flakes=previous.cloud=previous.mist=previous.rain=0}
    if(greek||wasGreek){
     previous.snow=previous.flakes=0;previous.winter=false;
     if(previous.weather>=5){previous.weather=previous.cloud=previous.mist=0}
@@ -798,7 +834,7 @@ function switchPlace(value,nightView=false){
  },260)
 }
 function tapWater(e){
- if(endless)return;
+ if(endless||baikal)return;
  let dy=sceneY(e)*H/playHeight()-hz;if(dy<1||motion.paused)return;
  let depth=F*cam.y/dy,dx=(sceneX(e)*W/playWidth()-mid)*depth/F;
  if(depth>1160)return;

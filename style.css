@@ -355,3 +355,51 @@ body:has(#photoGoal:not([hidden])) #hudMessage{top:26%}
 #frameSelect{max-width:100%;font-size:14px;padding:7px 8px;cursor:pointer}
 #albumPanel{scrollbar-width:thin}
 #albumPanel .print img{background:#122c35}
+/* Panoramic Express */
+#quick #lensButton svg{width:22px;height:22px}
+#lensText{display:none}
+#lenses,#passPanel{width:min(380px,100% - 24px);z-index:6;background:linear-gradient(148deg,#19323cf7,#102630fa);overscroll-behavior:contain}
+#lenses h3,#passPanel h3{margin:0 36px 15px 0}
+#lookGrid,#domePlaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px}
+#lookGrid button{flex-direction:column;gap:7px;min-width:0;font-size:13px;padding:3px 2px 6px;border-radius:10px}
+#lookGrid img{width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:8px}
+#lookGrid button.on img{outline:2px solid var(--cream);outline-offset:2px}
+#lookGrid button.on,#domeBtn,#vistaDome{color:var(--cream)}
+#lookGrid button:disabled{cursor:default;background:none;color:#b9d1da}
+#passPanel p,#lenses p{color:#d5e6e9;line-height:1.5;margin:12px 0}
+#passImage{width:100%;border-radius:11px;aspect-ratio:2.1;object-fit:cover}
+#lensStatus{font-size:13px;margin-bottom:0!important}
+.reward{background:var(--cream);color:#10313b;padding:12px 8px;width:100%;border-radius:12px;font-weight:500;white-space:normal}
+.reward:hover,.reward:focus-visible{background:#fffaf0}
+#passCancel{justify-content:center;margin-top:8px}
+#vistaDome{font-size:15px;position:relative;padding:10px 17px;border-radius:22px;border:1px solid #ffe6af99;background:#13293293;margin:-5px 0 15px}
+#vistaDome:hover{background:#132932c9}
+#domePlaces{grid-template-columns:1fr 1fr;gap:6px;margin:3px 0}
+#domePlaces button{font-size:13px;padding:9px 5px;background:#ffffff0d;border-radius:9px;border:1px solid #ffffff18}
+#domePlaces button:hover{background:#ffffff24}
+#domePlaces button.on{background:var(--cream);color:#132833}
+#atlas button.hasAd{position:relative}
+#atlas .hasAd:after{content:attr(data-badge);position:absolute;top:5px;left:5px;padding:3px 6px;color:#ffefc9;background:#112b39e6;border-radius:6px;font-size:11px}
+@media(min-width:861px){
+ #atlas{gap:1vw}#atlas button{width:min(7.7vw,160px)}
+ body.arriving #quick #lensButton{width:auto;padding:0 15px;font-size:14px;background:#1029389c}
+ body.arriving #lensText{display:inline}
+}
+@media(max-width:1300px) and (min-width:861px){
+ #atlas button{width:7.3vw}
+ #introName{font-size:4.83vw}
+ .depart button,.depart #leave{font-size:1.16vw;padding:0 1.04vw;gap:7px;height:42px}
+ .depart{gap:7px}
+}
+@media(max-width:861px){
+ #atlas button{min-width:0}#atlas{gap:9px}
+ body:not(.arriving) #quick #keys{display:none}
+ #vistaDome{font-size:13px;padding:8px 11px;margin:0 0 10px}
+}
+@media(max-width:690px){body:not(.arriving) #brand{display:none}}
+@media(max-width:520px){body.arriving #brand{display:none}#atlas button{font-size:12px}}
+@media(max-height:500px){
+ #atlas .hasAd:after{display:none}
+ #vistaDome{font-size:12px;padding:5px 10px;margin-bottom:7px}
+}
+@media(max-width:380px){#quick{gap:2px}body:not(.arriving) #quick #backgroundKey{display:none}}

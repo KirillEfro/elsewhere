@@ -17,6 +17,7 @@ function updateActions(dt){
 }
 function chooseSubjects(){
  Object.assign(subjects[0],greek?{name:tr('Алые паруса'),icon:'sail',size:14}:{name:japan?tr('Экспресс «Хару»'):tr('Альпийский экспресс'),icon:'train',size:10});
+ if(baikal)Object.assign(subjects[0],{name:words('Собачья упряжка','Dog sled'),icon:'sled',size:5});
  subjects[1].name=greek?tr('Морской паром'):tr('Озёрный паром');
  subjects[3].name=greek?tr('Морские чайки'):tr('Стая птиц')
 }
@@ -31,11 +32,14 @@ function forwardTrain(t,distance){
 }
 function train(index,t){
  const [x,z]=endless?lineRail(t):railPos(t),[x2,z2]=endless?lineRail(t+.02):railPos(t+.002),a=atan2(z2-z,x2-x);
+ if(endless&&index===6)glassTail.pose={x,y:24.6,z,a};
  if(!index)subjects[0].pos={x,y:24.6,z,a};
  if(endless&&inside())return;
  const red=hex(japan?0x176058:0xcd2720),ivory=hex(0xffedc2),dark=hex(0x193442);
  origin(x,z,a,21.64);group(x,z,11,2450);
- if(index===0&&inCab()){trainCab();origin();return}
+ if(index===6&&isDome()){domeShell();origin();return}
+ if(index===0&&inCab()&&!isDome()){trainCab();origin();return}
+ if(endless&&index===6&&glassTail.chosen){domeExterior();origin();return}
  current.vehicle=true;
  const l=7.73,w=1.875;
  const dist=hypot(x-cam.x,z-cam.z),detail=dist<124;
@@ -163,6 +167,9 @@ function activeObjects(){
  }
  if(japan)lanterns();
  let t=railT;
+ let x,z,a;
+ if(baikal){subjects[1].pos=subjects[4].pos=null;dogTeam()}
+ else{
  if(greek){
   magma();
   t=flight*.026-.84;
@@ -170,9 +177,10 @@ function activeObjects(){
   subjects[0].pos={x,y:9,z,a};craft(x,z,a,true,true)
  }else for(let j=0;j<7;j++){train(j,t);t=forwardTrain(t,-16.32)}
  t=flight*.020-.19;
- let x=(japan?1:greek?40:-95)+(japan?108:157)*sin(t),z=(japan?130:greek?86:18)-(japan?184:240)*cos(t);
- let a=atan2((japan?184:240)*sin(t),(japan?108:157)*cos(t));
+ x=(japan?1:greek?40:-95)+(japan?108:157)*sin(t);z=(japan?130:greek?86:18)-(japan?184:240)*cos(t);
+ a=atan2((japan?184:240)*sin(t),(japan?108:157)*cos(t));
  subjects[1].pos={x,y:3.3,z,a};craft(x,z,a);
+ }
  t=flight*.0054-.432;x=344*sin(t);z=70-378*cos(t);
  let y=(greek?96:149)+sin(t*3)*11+actions.rise*80;
  subjects[2].pos={x,y:y+11,z,a:t};balloon(x,y,z);
@@ -189,6 +197,7 @@ function activeObjects(){
   }
   face([1,0,0],[-.78,.07,-.29],[-.78,.04,.29],hex(0x283740));origin()
  }
+ if(baikal)return;
  t=flight*.012+1.84;x=(japan?107:greek?-82:-55)+(japan?74:128)*sin(t);z=(japan?435:greek?421:256)-(japan?91:greek?206:250)*cos(t);a=atan2((japan?91:greek?206:250)*sin(t),(japan?74:128)*cos(t));
  subjects[4].pos={x,y:7,z,a};craft(x,z,a,true);
  if(!greek&&clock-actions.lastBell<16){
