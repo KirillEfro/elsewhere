@@ -49,7 +49,7 @@ function depart(observe=false){
    journeyBookmark=null;
    Object.assign(route,resume.state,{index:null});
    mountLine();flight=route.metres/13;animateObjects();cachedTag=null;epoch=0
-  }else if(railLimit()===0)setRailSpeed(60);
+  }
   if(observe){idleYaw=idlePitch=0;zoom=1;setMode('follow',0);railCamera()}
   else{board(0);if(resume?.window)exchangeSeat()}
  }else{

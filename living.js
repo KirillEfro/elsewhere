@@ -14,7 +14,9 @@ function readPrefs(){
   if([0,5,15,30,60,120].includes(f.nap))$('nap').value=f.nap;
   setQuality(clamp(f.quality|0,0,2));storedVolume=clamp(f.volume||35,1,100);
   seat.sway=$('sway').checked;seat.wipers=$('wiper').checked;route.stops=$('stops').checked;
-  drive.line=clamp(f.line|0,0,120);drive.lake=clamp(f.lake|0,0,80);drive.lakeV=drive.lake/3.6;
+  if(Number.isFinite(f.line))drive.line=clamp(f.line|0,0,120);
+  if(Number.isFinite(f.lake))drive.lake=clamp(f.lake|0,0,80);
+  drive.lakeV=drive.lake/3.6;
   let reload=performance.getEntriesByType?.('navigation')[0]?.type==='reload'&&location.hash==='#'+f.place;
   if((!location.hash||reload)&&['japan','aegean','line','alps'].includes(f.place)){
    previousPlace=f;endless=f.place==='line';japan=f.place==='japan';greek=f.place==='aegean';env.hour=defaultHour();

@@ -59,6 +59,7 @@ const scene=$('scene'),keys=new Set();
 let quality=1,cap=30,res=1,frameRate=0,sound=null,storedVolume=35,toastTimer,autoT=0,modeTime=0;
 let idleYaw=0,idlePitch=0,zoom=1,blend=0,drag=null,lastMove=0,hrsTarget=null,selected=-1,ready=false,needsDraw=true;
 let vX=0,vY=0,vZ=0,epoch=0,hideTimer=0,seenHint=false;
+let trackFromHere=false;
 Object.assign(env,{front:0,drift:true,bearing:0,direction:1});
 function notify(t){
  $('hudMessage').textContent=t;$('hudMessage').style.opacity=1;
@@ -88,6 +89,8 @@ function hideUI(){
 }
 function refreshMode(){
  roomLabels();
+ $('spotTrainText').textContent=trackFromHere?'Отпустить камеру · C':'Следить с места · C';
+ selectButton($('spotTrain'),trackFromHere);
  for(let k of ['auto','free','follow','ride'])selectButton($(k),motion.mode===k);
  Array.from($('subjectItems').children).forEach((b,i)=>selectButton(b,motion.mode==='follow'&&motion.chosen===i));
  let b=$('hint');
@@ -111,7 +114,7 @@ function refreshMode(){
  }else if(motion.mode==='follow'){
   b.innerHTML=icon(subjects[motion.chosen].icon)+'<span>'+subjects[motion.chosen].name+' &nbsp; · &nbsp; X — '+actionLabel(motion.chosen).toLowerCase()+'</span>';b.style.opacity=1;
  }else if(motion.mode==='free'){
-  b.innerHTML=icon('flight')+'<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>';b.style.opacity=1;
+  b.innerHTML=trackFromHere?icon('train')+'<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>':icon('flight')+'<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>';b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(motion.mode==='free')b.style.opacity=0},4700)
  }else{
   b.innerHTML=icon('mouse')+'<span>Щёлкни по объекту или воде · G — карты · X — действия</span>';
@@ -120,6 +123,7 @@ function refreshMode(){
 }
 function setMode(mode,n=0){
  if(endless&&(n!==0||!['ride','follow','room'].includes(mode)))return;
+ trackFromHere=false;
  if(mode!==motion.mode){document.body.classList.toggle('inside',mode==='room');needsDraw=true;cachedTag=null}
  releaseSignal();
  if(seat.radio&&(mode!=='ride'||n!==0||greek||inside())){seat.radio=false;if(sound)sound.tune(false)}
@@ -132,6 +136,16 @@ function setMode(mode,n=0){
  }
  vX=vY=vZ=0;motion.mode=mode;motion.chosen=n;
  panels();refreshMode();hideHover();if(motion.paused)setPause(false)
+}
+function watchTrain(){
+ if(endless||greek||inside())return;
+ const lock=!trackFromHere;
+ setMode('free');
+ if(lock){
+  trackFromHere=true;
+  refreshMode()
+ }
+ needsDraw=true
 }
 function setPause(v){
  if(v)releaseSignal();
@@ -166,8 +180,16 @@ function setWeather(n){
  $('skyLabel').textContent=greek&&n===5?'Вулкан':skies[n];changeIcon('sky',greek&&n===5?'volcano':skyIcons[n]);
  needsDraw=true;if(motion.paused)setPause(false)
 }
-function setSpeed(val){
- motion.rate=clamp(val,.25,2.5);$('speed').value=motion.rate;$('speedValue').textContent=+motion.rate.toFixed(2)+'×'
+function setSpeed(val,fromUser=false){
+ motion.rate=clamp(Math.round(val*20)/20,.25,2.5);
+ $('speed').value=motion.rate;$('speedValue').textContent=motion.rate+'×';
+ if(fromUser&&motion.paused)setPause(false);
+ // The free-flight rate controls all moving vehicles. A separate train
+ // adjustment anchors the next scale change without compounding rounding.
+ if(!endless&&!greek){
+  if(fromUser)setRailSpeed(drive.base?max(1,drive.base*motion.rate):0,false,true);
+  else drive.base=drive.lake/motion.rate
+ }
 }
 let resizePending=false;
 function resizeNextFrame(){resizePending=needsDraw=true}
@@ -187,6 +209,7 @@ function stamp(t){
 }
 const ticks=[];
 function status(){
+ railReadout();
  if(endless)lineStatus();
  let v=stamp(env.hour);if($('timeValue').textContent!==v){
   $('digits').textContent=$('timeValue').textContent=v;$('timeRange').value=floor(env.hour*60);
@@ -231,8 +254,8 @@ function bind(){
  $('duskHaru').onclick=()=>{panels();setMode('free');setTimeMode(0);setWeather(0);Object.assign(cam,homeView());hrsTarget=21.6;needsDraw=true};
  $('outside').onclick=()=>aboard()?setMode('follow',0):board(0);
  $('nextScene').onclick=skipLine;
- for(let id of ['lineSpeed','trainSpeed','cabSpeed'])$(id).oninput=e=>setRailSpeed(+e.target.value);
- for(let b of $('railPresets').children)b.onclick=()=>setRailSpeed(+b.dataset.rail);
+ for(const id of railInputs)$(id).oninput=e=>adjustTrain(+e.target.value);
+ for(let b of $('railPresets').children)b.onclick=()=>adjustTrain(+b.dataset.rail);
  $('shuffleTrack').onclick=changeLine;
  $('stops').onchange=e=>{route.stops=e.target.checked;needsDraw=true};
  $('watch').onclick=()=>watchVolcano(true);
@@ -244,6 +267,7 @@ function bind(){
  $('keepSnow').onchange=e=>{env.winter=e.target.checked;if(motion.paused)setPause(false);needsDraw=true};
  $('auto').onclick=()=>setMode(motion.mode==='auto'?'free':'auto');
  $('free').onclick=()=>setMode('free');
+ $('spotTrain').onclick=watchTrain;
  $('photo').onclick=takePhoto;
  $('exchange').onclick=exchangeSeat;$('optics').onclick=useGlass;
  $('center').onclick=()=>{centerSeat();panels()};
@@ -266,7 +290,7 @@ function bind(){
  Array.from($('timeMode').children).forEach((b,i)=>b.onclick=()=>setTimeMode(i));
  Array.from($('quality').children).forEach((b,i)=>b.onclick=()=>setQuality(i));
  $('limitFps').onchange=()=>{resizeNextFrame();measured=0};
- $('speed').oninput=e=>setSpeed(+e.target.value);
+ $('speed').oninput=e=>setSpeed(+e.target.value,true);
  $('volume').oninput=e=>setVolume(+e.target.value);
  $('front').oninput=e=>{env.front=+e.target.value;env.drift=false;$('drift').checked=false;needsDraw=true};
  $('toFront').onclick=()=>{env.front=cam.x*cos(env.bearing)+cam.z*sin(env.bearing);needsDraw=true};
@@ -290,10 +314,10 @@ function bind(){
   if(!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
   drag.moved=true;hideHover();lastMove=clock;
   let dx=(e.clientX-drag.lastX)/innerWidth*2.65,dy=(e.clientY-drag.lastY)/innerHeight*1.6;
-  if(motion.mode==='auto')setMode('free');
+  if(motion.mode==='auto'||trackFromHere)setMode('free');
   if(inside()){retreat.pan=angle(retreat.pan-dx/retreat.zoom);retreat.tilt=clamp(retreat.tilt+dy/retreat.zoom,-.76,.46);roomView(0)}
   else if(aboard()){seat.pan=angle(seat.pan-dx/seat.lens);seat.tilt=clamp(seat.tilt+dy/seat.lens,-.89,.63)}
-  else if(motion.mode==='free'){cam.yaw=angle(cam.yaw-dx);cam.pitch=clamp(cam.pitch+dy,-.82,.42)}
+  else if(motion.mode==='free'){cam.yaw=angle(cam.yaw-dx);cam.pitch=flightPitch(cam.pitch+dy)}
   else{idleYaw=angle(idleYaw+dx);idlePitch=clamp(idlePitch-dy,-.25,.78)}
   drag.lastX=e.clientX;drag.lastY=e.clientY;needsDraw=true
  });
@@ -316,12 +340,19 @@ function bind(){
  scene.addEventListener('pointerleave',hideHover);
  scene.addEventListener('dblclick',()=>{if(ambient.on){stopAmbient();return}if($('ui').classList.contains('gone'))hideUI()});
  scene.addEventListener('wheel',e=>{
-  e.preventDefault();let u=Math.sign(e.deltaY);
-  if(ambient.on)return;
+  e.preventDefault();let u=Math.sign(e.deltaY||e.deltaX);
+  if(ambient.on||travelling||!u)return;
+  if(!greek&&e.shiftKey){
+   if(arriving&&endless)depart(true);
+   adjustTrain(railLimit()-5*u,true);return
+  }
   if(inside()){retreat.zoom=clamp(retreat.zoom*1.1**(-u),.94,1.72);needsDraw=true;return}
   if(aboard()){seat.zoom=clamp(seat.zoom*Math.pow(1.13,-u),seat.scope?1.4:.82,seat.scope?3.5:2.1);if(motion.paused)seat.lens=seat.zoom;needsDraw=true}
   else if(motion.mode==='follow'){zoom=clamp(zoom*Math.pow(1.13,u),.48,2.4);notify('Дистанция · '+Math.round(zoom*100)+'%')}
-  else{setSpeed(motion.rate-u*.15);notify('Скорость · '+$('speedValue').textContent)}
+  else{
+   setSpeed(motion.rate-u*.15,true);
+   notify('Темп · '+$('speedValue').textContent+(greek?'':'  ·  Поезд '+railLimit()+' км/ч'))
+  }
  },{passive:false});
  document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||travelling)return;
@@ -339,6 +370,7 @@ function bind(){
   if(inside()&&k.startsWith('Shift'))return;
   if(['KeyW','KeyS','KeyA','KeyD','KeyE','KeyQ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(k)){
    e.preventDefault();keys.add(k);
+   if(trackFromHere&&k.startsWith('Arrow'))setMode('free');
    if(!inside()&&motion.mode!=='free'&&!k.startsWith('Shift')&&!(aboard()&&k.startsWith('Arrow')))setMode('free');
    if(motion.paused)setPause(false);
    return
@@ -348,11 +380,11 @@ function bind(){
   if(k==='KeyR'){reset();if(location.hash==='#volcano')try{history.replaceState(null,'','#aegean')}catch{}}
   if(k==='BracketRight')skipLine();
   if(!greek&&['Equal','NumpadAdd','NumpadSubtract','Minus'].includes(k)){
-   e.preventDefault();setRailSpeed(railLimit()+(['Equal','NumpadAdd'].includes(k)?5:-5),true)
+   e.preventDefault();adjustTrain(railLimit()+(['Equal','NumpadAdd'].includes(k)?5:-5),true)
   }
   if(k==='KeyB'){if($('ui').classList.contains('gone'))hideUI();panels('boarding')}
   if(k==='KeyN')exchangeSeat();
-  if(k==='KeyC'&&aboard())centerSeat();
+  if(k==='KeyC'){if(aboard())centerSeat();else watchTrain()}
   if(k==='KeyV')soundSignal('key');
   if(k==='KeyL')radioSwitch();
   if(k==='KeyY')wipeOnce();
@@ -377,7 +409,10 @@ function bind(){
  document.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyV')releaseSignal('key')});
  scene.addEventListener('lostpointercapture',e=>releaseSignal(e.pointerId));
  window.addEventListener('blur',()=>{releaseSignal();keys.clear();drag=null});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseSignal();epoch=0;needsDraw=true;ambience()});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){releaseSignal();keys.clear();drag=null}
+  epoch=0;needsDraw=true;if(sound)ambience()
+ });
  window.addEventListener('resize',()=>{if(ready)resizeNextFrame()});
  window.addEventListener('hashchange',()=>{
   if(!ready||travelling)return;
@@ -446,6 +481,7 @@ function hover(e){
  n.style.left=clamp(e.clientX,116,innerWidth-116)+'px';n.style.top=max(8,e.clientY-43)+'px';n.style.opacity=1;
 }
 const down=c=>keys.has(c)?1:0;
+const flightPitch=p=>clamp(p,-.83,.72);
 function easeCamera(x,y,z,yaw,pitch,v){
  cam.x=mix(cam.x,x,v);cam.y=mix(cam.y,y,v);cam.z=mix(cam.z,z,v);
  cam.pitch=mix(cam.pitch,pitch,v);cam.yaw=angle(cam.yaw+angle(yaw-cam.yaw)*v)
@@ -496,11 +532,12 @@ function updateCamera(dt){
  else if(endless)railCamera();
  else if(motion.mode==='free'){
   cam.yaw=angle(cam.yaw+(down('ArrowRight')-down('ArrowLeft'))*dt*1.2);
-  cam.pitch=clamp(cam.pitch+(down('ArrowUp')-down('ArrowDown'))*dt*.64,-.83,.43);
+  cam.pitch=flightPitch(cam.pitch+(down('ArrowUp')-down('ArrowDown'))*dt*.64);
   let sp=36*motion.rate*(down('ShiftLeft')||down('ShiftRight')?2:1),f=sp*(down('KeyW')-down('KeyS')),s=sp*(down('KeyD')-down('KeyA')),k=1-exp(-dt*5);
   vX=mix(vX,s*cos(cam.yaw)+f*sin(cam.yaw),k);vZ=mix(vZ,f*cos(cam.yaw)-s*sin(cam.yaw),k);
   vY=mix(vY,(down('KeyE')-down('KeyQ'))*sp*.68,k);
-  cam.x+=vX*dt;cam.z+=vZ*dt;cam.y+=vY*dt;
+  cam.x+=vX*dt;cam.z+=vZ*dt;
+  cam.y+=vY*dt*(vY>0?clamp((490-cam.y)/max(10,sp*.36)):1);
  }else if(motion.mode==='follow')followCamera(motion.chosen,dt,false);
  else{
   autoT+=u;const period=227;
@@ -527,6 +564,13 @@ function updateCamera(dt){
  else if(cam.y>15)lower=max(lower,30*step(32,8,railDist(cam.x,cam.z)));
  for(let h of houses)if(abs(cam.x-h[0])<h[3]+22&&abs(cam.z-h[1])<h[3]+22)lower=max(lower,(h[2]+2)*step(h[3]+22,h[3],max(abs(cam.x-h[0]),abs(cam.z-h[1]))));
  cam.y=clamp(cam.y,lower,490);
+ }
+ if(trackFromHere){
+  // Keep the eye on the shore. Only pan and tilt, even across the yaw seam.
+  const p=subjects[0].pos,dx=p.x-cam.x,dz=p.z-cam.z;
+  const reach=hypot(dx,dz),gain=1-exp(-dt*5);
+  if(reach>1)cam.yaw=angle(cam.yaw+angle(atan2(dx,dz)-cam.yaw)*gain);
+  cam.pitch=mix(cam.pitch,flightPitch((p.y-cam.y)/max(1,reach)),gain)
  }
  if(hrsTarget!==null){
   let d=wrap((hrsTarget-env.hour)/24+.5)*24-12;
@@ -688,7 +732,8 @@ function placeLabels(){
  for(let id of ['auto','free','follow','act'])$(id).hidden=endless;
  $('ticket').hidden=$('routeBtn').hidden=!endless;
  $('trainSpeedBlock').hidden=greek;$('worldSpeed').hidden=endless;
- $('worldSpeedTitle').textContent=greek?'Скорость движения':'Полёт и другой транспорт';
+ $('flightRail').hidden=greek||endless;
+ $('worldSpeedTitle').textContent='Темп полёта и транспорта';
  setRailSpeed(railLimit());
  $('exitSeat').innerHTML=icon(endless?'focus':'flight')+(endless?'Вид снаружи · Esc':'Выйти · Esc');
  const sky=$('weatherItems').children;

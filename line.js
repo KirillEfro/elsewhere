@@ -549,28 +549,56 @@ function farm(i,kind){
  }
 }
 
-const drive={line:60,lake:20,lakeV:20/3.6,travel:0};
+const drive={line:60,lake:20,lakeV:20/3.6,travel:0,base:20};
 const railLimit=()=>drive[endless?'line':'lake'];
 const trainVelocity=()=>endless?route.v:drive.lakeV;
-function setRailSpeed(v,say=false){
+const railInputs=['lineSpeed','trainSpeed','cabSpeed','flightSpeed'];
+let railText='',speedMessage='';
+function railReadout(){
+ if(greek)return;
+ const actual=Math.round(trainVelocity()*3.6),goal=railLimit();
+ const label=(endless&&arriving||actual===goal)?(goal?goal+' км/ч':'Стоп'):
+  actual+' → '+goal+' км/ч';
+ if(label!==railText){
+  railText=label;
+  for(const id of railInputs)$(id+'Value').textContent=label
+ }
+ if(speedMessage&&$('hudMessage').textContent===speedMessage&&$('hudMessage').style.opacity!=='0'){
+  const text='Поезд · '+label;
+  if(speedMessage!==text){speedMessage=text;$('hudMessage').textContent=text}
+ }else speedMessage=''
+}
+function setRailSpeed(v,say=false,scaled=false){
  const cap=endless?120:80;
- v=clamp(Math.round(v/5)*5,0,cap);
+ v=clamp(Math.round(v),0,cap);
  drive[endless?'line':'lake']=v;
- for(let id of ['lineSpeed','trainSpeed','cabSpeed']){
-  $(id).max=cap;$(id).value=v;$(id+'Value').textContent=v?v+' км/ч':'Стоп'
+ if(!endless&&!scaled)drive.base=v/motion.rate;
+ for(const id of railInputs){
+  const control=$(id);
+  control.max=cap;control.step=endless?5:1;control.value=v;
+  control.setAttribute('aria-valuetext',v?v+' км/ч':'Стоп')
  }
  for(let b of $('railPresets').children)selectButton(b,+b.dataset.rail===v);
- if(say)notify(v?'Поезд · '+v+' км/ч':'Останавливаемся');
+ railReadout();
+ if(say){speedMessage='Поезд · '+railText;notify(speedMessage)}
  needsDraw=true
+}
+function adjustTrain(v,say=false){
+ if(greek)return;
+ if(motion.paused)setPause(false);
+ setRailSpeed(v,say)
 }
 function railResponse(current,desired,dt){
  // Brake more firmly than we accelerate, without instantaneous speed jumps.
  return current+clamp(desired-current,-dt*4.25,dt*3.06)
 }
 function lakeStep(dt){
- drive.lakeV=railResponse(drive.lakeV,drive.lake/3.6,dt);
- const d=drive.lakeV*dt;drive.travel+=d;
- railT=forwardTrain(railT,d)%TAU
+ const prev=drive.lakeV,goal=drive.lake/3.6;
+ drive.lakeV=railResponse(prev,goal,dt);
+ // Integrate only the fraction spent accelerating on the last step.
+ const ramp=min(dt,abs(goal-prev)/(goal<prev?4.25:3.06));
+ const d=drive.lakeV*dt+(prev-drive.lakeV)*ramp*.5;
+ if(d>0){drive.travel+=d;railT=forwardTrain(railT,d)%TAU}
 }
 function changeLine(){
  if(!endless||travelling)return;

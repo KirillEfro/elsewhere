@@ -39,8 +39,18 @@ let daylight=1,gold=1,dusk=0,rain=0,fogC=0,shroud=0,sunAngle=0,sunY=0,noon=0;
 let R=1,G=1,B=1,hazePower=0;
 const fogTable=new Float32Array(5000),skyRow=new Uint32Array(4000);
 const lut=new Int32Array(1024), shadeCache=new Map();
-const skyN=4096, skyH=520, skyStep=skyN/TAU, peaks=new Uint8Array(skyN*skyH);
-const clouds=new Uint8Array(1024*256),sparkle=new Uint8Array(512*256);
+const skyN=4096, skyH=520, skyStep=skyN/TAU;
+const clouds=new Uint8Array(1024*256),backdrops=[];
+let peaks,sparkle;
+// Map a ray's elevation slope to a disk, horizon on its rim and zenith
+// at its centre. No finite pitch can sample beyond the final row.
+const cloudRow=h=>255-255/(1+1.4*h);
+function cloudDensity(c1,c2,fx,h){
+ const v=cloudRow(h),k=v|0;
+ return mix(mix(clouds[c1+k],clouds[c2+k],fx),
+            mix(clouds[c1+k+1],clouds[c2+k+1],fx),v-k)/255
+}
+let cloudReady=false;
 let wetX=0,wetZ=0,wetMove=0;
 function wetFactor(x,z){
  return env.weather===4?step(-52,50,env.front-x*wetX-z*wetZ):0;
@@ -56,7 +66,8 @@ function celestial(){
  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
   const a=lightAz+i*.0108,e=lightEl+j*.0108;
   if(e<.001||e<.56&&peaks[(floor(a*skyStep)&4095)*skyH+floor(e*920)])continue;
-  const bank=clouds[((floor(a*skyStep*.25+clock*.52)&1023)<<8)+min(255,floor(e*333))]/255;
+  const u=a*skyStep*.25+clock*.52,c=(floor(u)&1023)<<8;
+  const bank=cloudDensity(c,(c+256)&262143,wrap(u),e);
   const cover=env.cloud*.077+shroud*.116;
   vis+=1-.83*step(.525-cover,.679-cover,bank)*step(.02,.21,e)
  }
@@ -109,7 +120,14 @@ function shade(color,d,light=0){
 // A panoramic far field, generated in cylindrical strips. Each ridge is
 // cut from a row of fractal erosion profiles and shaded from its slope.
 function makeBackdrop(){
- peaks.fill(0);
+ // Three immutable panoramas, with the railway sharing the Alpine ridge.
+ // Restore the generator state so a revisit has identical trees and roofs.
+ const key=japan?2:greek?1:0,cached=backdrops[key];
+ if(cached){
+  peaks=cached.peaks;sparkle=cached.sparkle;seed=cached.seed;
+  return
+ }
+ peaks=new Uint8Array(skyN*skyH);sparkle=new Uint8Array(512*256);
  const prev=new Float32Array(skyN),cover=new Int16Array(skyN);
  for(let layer=0;layer<3;layer++){
   prev.fill(0);cover.fill(0);
@@ -160,12 +178,21 @@ function makeBackdrop(){
   }
   for(let i=0;i<skyN;i++)for(let y=0;y<cover[i];y++)peaks[i*skyH+y]=layer*44+9;
  }
- for(let y=0;y<256;y++)for(let x=0;x<1024;x++){
-  let a=x/1024*TAU,u=sin(a)*14+cos(a)*4,v=cos(a)*9+y*.085;
-  let m=.49*noise(u,v)+.26*noise(2.6*u,2.6*v)+.14*noise(5.3*u,5.3*v)+.075*noise(13.6*u,13.6*v)+.035*noise(29*u,29*v);
-  clouds[(x<<8)+y]=m*255
+ if(!cloudReady){
+  // Bake one continuous field for all maps. Neighbouring azimuths converge
+  // at the pole, including the seam between the last and first columns.
+  for(let x=0;x<1024;x++){
+   const a=x/1024*TAU,dx=sin(a)*19/255,dz=cos(a)*19/255;
+   for(let y=0;y<256;y++){
+    const u=35.3+dx*(255-y),v=68.9+dz*(255-y);
+    const m=.49*noise(u,v)+.26*noise(2.6*u,2.6*v)+.14*noise(5.3*u,5.3*v)+.075*noise(13.6*u,13.6*v)+.035*noise(29*u,29*v);
+    clouds[(x<<8)+y]=m*255
+   }
+  }
+  cloudReady=true
  }
  for(let j=0;j<256;j++)for(let i=0;i<512;i++)sparkle[j*512+i]=clamp(.6*noise(i/12,j/1.82)+.30*noise(i/4,j/1.05)+random()*.10)*255;
+ backdrops[key]={peaks,sparkle,seed}
 }
 let skyTag='';
 function skyPalette(){
@@ -195,25 +222,26 @@ function skyPalette(){
 let skyPhase=0;
 function drawSky(stagger=false){
  skyPalette();
- let roundH=floor(hz),rows=max(H-roundH,roundH)+2;
+ const roundH=floor(hz);
  let moon=sunY<-.07,ay=lightEl,ax=lightAz;
  let cover=env.cloud*.077+shroud*.116,cloudShift=clock*.52;
  let light=moon?hex(0xe1f6ff):hex(0xffffdf),bloom=moon?hex(0x92b5ec):hex(0xffefb4);
  let halo=moon?.36:.92,brt=clamp(1-shroud*.95);
  const view=visibleSpan();
  if(view.right<=view.left)return;
- rows=min(rows,max(abs(view.top-roundH),abs(view.bottom-1-roundH))+1);
+ const firstRow=max(0,view.top-roundH,roundH-view.bottom+1);
+ const rows=max(abs(view.top-roundH),abs(view.bottom-1-roundH))+1;
+ const tintC=fade(fade(hex(0x344968),hex(0xfaf8f1),daylight),hex(0xffecd0),gold);
+ const bankColor=fade(hex(0x192a3d),hex(0x5d768f),daylight);
+ const cloudC=fade(tintC,hex(0x415673),shroud*.64);
  for(let x=view.left+(stagger?skyPhase++%12:0);x<view.right;x+=stagger?12:1){
   let v=(x-mid)/F,ang=cam.yaw+Math.atan(v),l=1/sqrt(1+v*v);
   let col=(floor(ang*skyStep)&4095)*skyH,dx=angle(ang-ax);
-  let d=dx*dx,inc=l/F,off=0,shine=brt*halo*exp(-2.8*d);
+  let d=dx*dx,inc=l/F,shine=brt*halo*exp(-2.8*d);
   const coord=ang*skyStep*.25+cloudShift,c1=(floor(coord)&1023)<<8,c2=(c1+256)&262143,fx=coord-floor(coord);
   const cp=clamp(.22*gold*shine-shroud*.06);
-  const tintC=fade(fade(hex(0x344968),hex(0xfaf8f1),daylight),hex(0xffecd0),gold);
   const stormMask=env.weather===4?.49*step(-210,210,env.band-510*(sin(ang)*wetX+cos(ang)*wetZ)):0;
-  const bankColor=fade(hex(0x192a3d),hex(0x5d768f),daylight);
-  const cloudC=fade(tintC,hex(0x415673),shroud*.64);
-  for(let i=0;i<rows;i++){
+  for(let i=firstRow;i<rows;i++){
    let top=roundH-i,btm=roundH+i;
    const above=top*W+x,below=btm*W+x;
    const up=top>=0&&top<H&&Z[above]===0;
@@ -232,9 +260,7 @@ function drawSky(stagger=false){
      c=composite(c,bloom,gl);
      
     }
-    const v=min(254.999,h*333),k=v|0;
-    const c0=clouds[c1+k],cx=clouds[c2+k],cY=clouds[c1+k+1],cXY=clouds[c2+k+1];
-    const cl=mix(mix(c0,cx,fx),mix(cY,cXY,fx),v-k)/255;
+    const cl=cloudDensity(c1,c2,fx,h);
     opacity=step(.525-cover,.679-cover,cl);
     let amount=opacity*step(.02,.21,h);
     if(amount>0)c=composite(c,cloudC,amount*(.62+.19*shroud));
@@ -256,7 +282,7 @@ function drawSky(stagger=false){
 // slopes break the highlight into narrow streaks near the mirror point.
 let mirrorBuffer;
 function water(){
- const h0=hz|0,eye=cam.y*F,view=visibleSpan();
+ const h0=max(-1,floor(hz)),eye=cam.y*F,view=visibleSpan();
  if(view.right<=view.left||view.bottom<=h0+1)return;
  if(!mirrorBuffer||mirrorBuffer.length!==pixels.length)mirrorBuffer=new Uint32Array(pixels.length);
  const start=min(pixels.length,max(0,h0,view.top-20)*W);

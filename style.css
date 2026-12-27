@@ -165,7 +165,10 @@ body.travel #ui *{pointer-events:none}
 @media(max-width:650px){#ticket{font-size:11px;padding:8px 11px;top:61px}#mileage{font-size:10px}}
 @media(max-height:460px){#ticket{display:none}}
 
-.railControl output{font-weight:550;min-width:76px;text-align:right}
+.railControl output{font-size:13px;font-weight:550;min-width:76px;text-align:right;white-space:nowrap}
+.railControl label{flex-wrap:wrap}
+#flightRail label{font-size:14px}
+#spotTrain.on{color:var(--cream);background:#ffdf9321}
 .railControl label{margin-bottom:3px}
 #trainSpeedBlock,.railControl+#worldSpeed{margin-top:14px}
 #routePanel .railControl input{margin-bottom:4px}

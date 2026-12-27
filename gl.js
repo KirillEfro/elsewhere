@@ -122,7 +122,9 @@ vec3 back(vec2 p,float dx,float ang,float ln){
   float d=dx*dx+(h-ay)*(h-ay);
   c=mix(c,glow,brt*halo*min(1.,.31/(1.+d*19.)+.46/(1.+d*78.)+.61/(1.+d*780.)));
   if(p.y<view.w)c=mix(c,disc,brt*(1.-smoothstep(.00062,.00076,d)));
-  float cc=texture(banks,vec2(min(.998,h*333./256.),fract(gx+time*.000508))).r;
+  // Same radial coordinates and texel centres as cloudDensity on the CPU.
+  float radius=255./(1.+1.4*h);
+  float cc=texture(banks,vec2((255.5-radius)/256.,gx+(time*.52+.5)/1024.)).r;
   float amount=smoothstep(.525-weather.y,.679-weather.y,cc)*smoothstep(.02,.21,h);
   vec3 cl=mix(mix(vec3(.204,.286,.41),vec3(.98,.973,.945),grade.r),vec3(1.,.925,.816),sun.z);
   cl=mix(cl,vec3(.25,.34,.45),fogg*.66);
@@ -166,7 +168,7 @@ void main(){
   r=sin(floor(p.y)*23.6+time*1.1);
   microslope=(fine-mid)*1.9+r*.25+cos(floor(p.y)*8.15-time*1.36)*.16;
   vec2 offset=vec2(3.*n,min(9.,t*13.+.46)*(n+.24*r+.07))*(1.+season.w*.65);
-  vec2 q=clamp(p+offset,vec2(.5,view.w+.5),view.xy-.5);
+  vec2 q=clamp(p+offset,vec2(.5,clamp(view.w+.5,.5,view.y-.5)),view.xy-.5);
   vec2 nuv=vec2(q.x/view.x,1.-q.y/view.y);
   float nd=(1.-texture(zMap,nuv).r)/.12;
   if((q.y-view.w)/view.z>eye.y*nd){p=q;uv=nuv;depth=nd;}
@@ -287,6 +289,7 @@ function makeRenderer(){
  let picture=tex(1,screen,'picture',0,0,null,true,true),zMap=tex(2,screen,'zMap',0,0,null);
  tex(3,screen,'heights',skyH,skyN,peaks);
  tex(4,screen,'banks',256,1024,clouds,false,true);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
  tex(5,screen,'noiseTex',512,256,sparkle,false,true,true);
  gl.useProgram(solid.p);gl.uniform1i(gl.getUniformLocation(solid.p,'soil'),5);
  tex(6,screen,'palette',128,1,null,true);
