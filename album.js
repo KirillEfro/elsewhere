@@ -89,6 +89,7 @@ function endAurora(){
 }
 function beginAurora(){
  if(!canGlow())return;
+ endNightRun();
  if(arriving)depart(true);
  if(!auroraOn||env.weather!==0||abs(env.hour-23)>.00001)skyBefore={hour:env.hour,mode:modeTime,sky:env.weather,target:hrsTarget};
  panels();setTimeMode(0);setWeather(0);hrsTarget=null;env.hour=23;

@@ -132,8 +132,9 @@ function refreshMode(){
  }
 }
 function setMode(mode,n=0){
- if(baikal&&[1,4].includes(n)&&['ride','follow'].includes(mode))return;
+ if(baikal&&(n===4||n===1&&mode==='ride'))return;
  if(endless&&(n!==0||!['ride','follow','room'].includes(mode)))return;
+ if(isDome()&&mode!=='ride')endNightRun();
  trackFromHere=false;
  if(mode!==motion.mode){document.body.classList.toggle('inside',mode==='room');needsDraw=true;cachedTag=null}
  releaseSignal();
@@ -165,7 +166,7 @@ function setPause(v){
  if(sound)ambience();needsDraw=true
 }
 function reset(){
- endPanorama();auroraOn=false;skyBefore=null;Object.assign(team,{u:0,stride:0,pace:1,fast:false});
+ endPanorama();sealPool.dive=-90;auroraOn=false;skyBefore=null;Object.assign(team,{u:0,stride:0,pace:1,fast:false});
  setMode(endless?'ride':'auto');autoT=0;
  if(endless){newLine();if(!travelling){mountLine();animateObjects();board(0)}}
  Object.assign(cam,homeView());motion.leg=null;blend=0;transition=null;
@@ -179,11 +180,13 @@ function reset(){
  idleYaw=idlePitch=0;zoom=1;setSpeed(1);notify($('name').textContent);needsDraw=true
 }
 function setTimeMode(n){
+ if(service.night){service.night=null;expressLabels()}
  modeTime=n;Array.from($('timeMode').children).forEach((b,i)=>selectButton(b,n===i));
  $('timeInfo').textContent=[tr('Освещение сохраняется во время полёта.'),tr('Сутки проходят за 24 минуты.'),tr('В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.')][n];
  needsDraw=true
 }
 function setWeather(n){
+ if(service.night&&n){service.night=null;expressLabels()}
  if(baikal&&[3,4].includes(n))n=5;
  if(greek)n=min(5,n);
  env.weather=n;
@@ -210,8 +213,9 @@ function resizeNextFrame(){resizePending=needsDraw=true}
 function size(){
  resizePending=false;
  const pixels=hardware?[690000,1280000,2000000]:[320000,796000,1320000];
- cap=$('limitFps').checked?min(30,quality===0?24:60):(hardware?[24,60,60]:[18,30,36])[quality];
- resizeBuffer(min(pixels[quality]*res,ambient.on?(hardware?925000:525000):Infinity));needsDraw=true;
+ const normal=(hardware?[24,60,60]:[18,30,36])[quality];
+ cap=min($('limitFps').checked?30:60,ambient.on&&quality!==0?ambient.fps:normal);
+ resizeBuffer(min(pixels[quality],ambient.on&&quality!==2?(hardware?1080000:640000):Infinity)*res);needsDraw=true;
 }
 function setQuality(q){
  quality=q;res=1;
@@ -264,7 +268,7 @@ function bind(){
  });
  $('alps').onclick=()=>switchPlace(false);$('aegean').onclick=()=>switchPlace(true);
  $('line').onclick=()=>switchPlace('line');$('japan').onclick=()=>switchPlace('japan');
- bindArrivals();bindLiving();bindExpress();
+ bindArrivals();bindLiving();bindExpress();bindDiscoveries();
  $('duskHaru').onclick=()=>{panels();setMode('free');setTimeMode(0);setWeather(0);Object.assign(cam,homeView());hrsTarget=21.6;needsDraw=true};
  $('outside').onclick=()=>aboard()?setMode('follow',0):board(0);
  $('nextScene').onclick=skipLine;
@@ -343,6 +347,7 @@ function bind(){
    const i=hit(e);
    if(i===7)soundSignal();
    else if(i===8)radioSwitch();
+   else if(i===12)freshDrink();
    else if(i===9||i===11)performAction(0);
    else if(i===10)enterRoom();
    else if(i===-1)tapWater(e);
@@ -410,7 +415,8 @@ function bind(){
   if(k==='KeyY')wipeOnce();
   if(k==='KeyZ'&&aboard())useGlass();
   if(k==='KeyJ')takePhoto();
-  if(/^Digit[6-8]$/.test(k))board(Number(k.slice(-1))-6);
+  if(k==='Digit7'&&baikal)flyToIce();
+  else if(/^Digit[6-8]$/.test(k))board(Number(k.slice(-1))-6);
   if(k==='KeyG'){if($('ui').classList.contains('gone'))hideUI();panels('places')}
   if(k==='KeyX'){
    if(aboard()||motion.mode==='follow')performAction(motion.chosen);
@@ -452,6 +458,8 @@ function bind(){
 function hit(e){
  let closest=1,best=-1;
  if(isDome()){
+  const cup=windowPoint(-2.09,2.29,1.293);
+  if(cup.d>.12&&hypot(sceneX(e)*W/playWidth()-cup.x,sceneY(e)*H/playHeight()-cup.y)<.178*F/cup.d)return 12;
   for(const s of [-1,1]){
    const p=windowPoint(-7.31,2.4,s*1.48);
    if(p.d>.12&&hypot(sceneX(e)*W/playWidth()-p.x,sceneY(e)*H/playHeight()-p.y)<.245*F/p.d)return 9
@@ -508,7 +516,7 @@ function hover(e){
  if(!ready||$('ui').classList.contains('gone')||document.querySelector('.panel.show'))return hideHover();
  if(inside())return roomHover(e);
  selected=hit(e);if(selected<0)return hideHover();
- scene.classList.add('linked');let n=$('hover');n.textContent=selected===11?actionLabel(0):selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
+ scene.classList.add('linked');let n=$('hover');n.textContent=selected===12?words('Заказать ','Order ')+serviceName(!service.drink).toLowerCase():selected===11?actionLabel(0):selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
  n.style.left=clamp(e.clientX,116,innerWidth-116)+'px';n.style.top=max(8,e.clientY-43)+'px';n.style.opacity=1;
 }
 const down=c=>keys.has(c)?1:0;
@@ -536,6 +544,7 @@ function travelTo(x,y,z,a,pitch,dt,automatic){
  }
 }
 function followCamera(id,dt,isAuto){
+ if(baikal&&id===1){sealView();return}
  let p=subjects[id].pos;
  let range=[102,89,101,49,66][id]*zoom,dy=[36,23,9,10,19][id]*zoom;
  let a=p.a;
@@ -551,7 +560,7 @@ function followCamera(id,dt,isAuto){
  if(!id&&baikal)y=max(2.5,p.y+dy+range*idlePitch);
  if(greek)y=max(y,volcanicFloor(x,z)+7);
  for(let i=1;i<=5;i++){
-  const s=i/6;y=max(y,p.y+(max(ground(mix(px,x,s),mix(pz,z,s)),greek?volcanicFloor(mix(px,x,s),mix(pz,z,s)):0)+4-p.y)/s);
+  const s=i/6;y=max(y,p.y+(max(ground(mix(px,x,s),mix(pz,z,s)),greek?volcanicFloor(mix(px,x,s),mix(pz,z,s)):0)+(!id&&baikal?.45:4)-p.y)/s);
  }
  let pitch=clamp((p.y-y)/range+(isAuto?.06:.025),-.80,.26);
  travelTo(x,y,z,a,pitch,dt,isAuto)
@@ -594,6 +603,8 @@ function updateCamera(dt){
  const border=max(abs(cam.x)/860,abs(cam.z-55)/1120);
  if(border>1){cam.x/=border;cam.z=55+(cam.z-55)/border}
  let lower=ground(cam.x,cam.z)+4;
+ if(baikal&&motion.mode==='follow'&&motion.chosen===1)lower=.51;
+ if(baikal&&cam.z>-243&&cam.z<-162&&abs(cam.x+56+.34*(cam.z+202))<25)lower=max(lower,19*step(25,17,abs(cam.x+56+.34*(cam.z+202)))*step(-243,-231,cam.z)*step(-162,-175,cam.z));
  if(greek)lower=max(lower,volcanicFloor(cam.x,cam.z)+4,(38+env.tide*14)*step(98,57,hypot(cam.x-temple.x,cam.z-temple.z)));
  else if(!baikal&&cam.y>15)lower=max(lower,30*step(32,8,railDist(cam.x,cam.z)));
  for(let h of houses)if(abs(cam.x-h[0])<h[3]+22&&abs(cam.z-h[1])<h[3]+22)lower=max(lower,(h[2]+2)*step(h[3]+22,h[3],max(abs(cam.x-h[0]),abs(cam.z-h[1]))));
@@ -642,7 +653,8 @@ function tick(now){
  if(document.hidden||motion.paused&&!needsDraw){setTimeout(()=>tick(performance.now()),document.hidden?600:90)}else if(!hardware&&ready){
   // Leave some idle time between software frames. Eco favours CPU headroom.
   const minTime=1000/(ambient.on?min(cap,ambient.fps):cap);
-  setTimeout(()=>tick(performance.now()),clamp(max(minTime,frameCost*(quality===0?1.87:1.24)),minTime,185));
+  const pace=ambient.on&&quality!==0&&nextFrame>=now-1.05?clamp(nextFrame+minTime-now,minTime*.5,minTime+1):minTime;
+  setTimeout(()=>tick(performance.now()),min(185,max(pace,frameCost*(quality===0?1.87:ambient.on?1.13:1.24))));
  }else requestAnimationFrame(tick);
  if(!ready||travelling)return;
  if(ambient.on)checkSleep();
@@ -653,7 +665,7 @@ function tick(now){
  const elapsed=epoch?now-epoch:0;
  const target=ambient.on?min(cap,ambient.fps):arriving?min(30,cap):cap;
  const period=1000/target;
- if(hardware){
+ if(hardware||ambient.on&&quality!==0){
   if(epoch&&!needsDraw&&now<nextFrame-1.05)return;
   // Keep the cadence on 60, 120 and 144 Hz screens, even at 24 fps.
   nextFrame=epoch&&!needsDraw&&abs(nextFrame-now)<period*.94?nextFrame+period:now+period
@@ -682,13 +694,13 @@ function tick(now){
   hideTimer=setTimeout(()=>{seenHint=true;if(motion.mode==='auto')$('hint').style.opacity=0},9300);
  }
  totalCost+=performance.now()-started;countFrames++;
- if(!measured)measured=now;
+ if(!measured){measured=now;countFrames=totalCost=healthyFrames=slow=0}
  if(now-measured>1600){
   frameRate=Math.round(countFrames*1000/(now-measured));frameCost=totalCost/countFrames;countFrames=totalCost=0;measured=now;
   const overloaded=frameCost>1000/target*.85||frameRate<target*.62;
   slow=overloaded?slow+1:0;
-  if(slow>=2&&res>.44&&quality!==2&&W*H>277000){res=max(.44,res*.78);slow=0;resizeNextFrame()}
-  healthyFrames=!ambient.on&&!arriving&&!overloaded&&frameCost<period*.48&&frameRate>target*.88?healthyFrames+1:0;
+  if(slow>=2&&res>.36&&quality!==2&&W*H>277000){res=max(.36,res*max(.76,262000/(W*H)));slow=0;resizeNextFrame()}
+  healthyFrames=!arriving&&!overloaded&&frameCost<period*.48&&frameRate>target*.88?healthyFrames+1:0;
   if(healthyFrames>=7&&res<1&&quality!==2){res=min(1,res*1.14);healthyFrames=0;resizeNextFrame()}
  }
 }
@@ -717,6 +729,7 @@ bootGame();
 let travelling=false;
 const actionTimes=new Float64Array(6).fill(-5);
 function actionLabel(i){
+ if(baikal&&i===1)return words('Наблюдать за нырком','Watch a seal dive');
  if(baikal&&i===0)return team.fast?words('Перейти на рысь','Slow to a trot'):words('Ускорить упряжку','Run faster');
  return [
   greek?(actions.red?tr('Спустить алые паруса'):tr('Поднять алые паруса')):(actions.train?tr('Погасить свет в поезде'):tr('Зажечь свет в поезде')),
@@ -729,7 +742,7 @@ function actionLabel(i){
 }
 function refreshActions(){
  $('actItems').replaceChildren();
- for(let i of (baikal?[0,2,3]:[5,0,1,2,3,4])){
+ for(let i of (baikal?[0,1,2,3]:[5,0,1,2,3,4])){
   const b=document.createElement('button');
   b.innerHTML=icon(i===5?(greek?'ruins':'bell'):subjects[i].icon)+actionLabel(i);
   b.onclick=()=>performAction(i,true);$('actItems').append(b)
@@ -744,6 +757,7 @@ function performAction(i,fromMenu=false){
   setMode('free');Object.assign(cam,homeView());vX=vZ=vY=0
  }
  if(i!==5&&fromMenu&&!aboard())setMode('follow',i);
+ if(baikal&&i===1){if(motion.mode!=='follow'||motion.chosen!==1)visitSeals();sealDive();return}
  if(baikal&&!i){
   team.fast=!team.fast;notify(team.fast?words('Упряжка · галоп','Dogs · gallop'):words('Упряжка · рысь','Dogs · trot'));
   if(sound&&+$('volume').value)sound.event(12,0,.4);
@@ -789,7 +803,7 @@ function placeLabels(){
  for(const i of (endless?[0]:[0,1,2])){
   const b=document.createElement('button');b.innerHTML=icon(subjects[i].icon)+onboardName(i)+'<span>'+(i+6)+'</span>';b.hidden=baikal&&i===1;b.onclick=()=>board(i);$('rideItems').append(b)
  }
- Array.from($('subjectItems').children).forEach((b,i)=>{b.hidden=baikal&&(i===1||i===4);b.innerHTML=icon(subjects[i].icon)+subjects[i].name+'<span>'+(i+1)+'</span>'});
+ Array.from($('subjectItems').children).forEach((b,i)=>{b.hidden=baikal&&i===4;b.innerHTML=icon(subjects[i].icon)+subjects[i].name+'<span>'+(i+1)+'</span>'});
  refreshActions()
 }
 function nightAtVolcano(){

@@ -18,7 +18,8 @@ function updateActions(dt){
 function chooseSubjects(){
  Object.assign(subjects[0],greek?{name:tr('Алые паруса'),icon:'sail',size:14}:{name:japan?tr('Экспресс «Хару»'):tr('Альпийский экспресс'),icon:'train',size:10});
  if(baikal)Object.assign(subjects[0],{name:words('Собачья упряжка','Dog sled'),icon:'sled',size:5});
- subjects[1].name=greek?tr('Морской паром'):tr('Озёрный паром');
+ subjects[1].icon=baikal?'focus':'boat';subjects[1].size=baikal?2.45:16;
+ subjects[1].name=baikal?words('Байкальские нерпы','Baikal seals'):greek?tr('Морской паром'):tr('Озёрный паром');
  subjects[3].name=greek?tr('Морские чайки'):tr('Стая птиц')
 }
 let railT=-.026;
@@ -29,6 +30,15 @@ function forwardTrain(t,distance){
  t+=distance/(4*hypot(dx,dz))
  }
  return t
+}
+// One bounded buffer per car. Rebuild only on changes in livery, lights or detail.
+const coachBuffers=[];
+function positionCoach(m){
+ const {v,p}=m;
+ for(let j=0;j<v.length;j+=3){
+  p[j]=ox+rotX*v[j]-rotZ*v[j+2];p[j+1]=oy+v[j+1];p[j+2]=oz+rotZ*v[j]+rotX*v[j+2]
+ }
+ current.vert=p;current.tint=m.colors;current.lamp=m.light;origin()
 }
 function train(index,t){
  const [x,z]=endless?lineRail(t):railPos(t),[x2,z2]=endless?lineRail(t+.02):railPos(t+.002),a=atan2(z2-z,x2-x);
@@ -44,6 +54,11 @@ function train(index,t){
  const l=7.73,w=1.875;
  const dist=hypot(x-cam.x,z-cam.z),detail=dist<124;
  const lit=actions.train;
+ const blendLevel=Math.round(32*step(125,370,dist));
+ const key=blendLevel+64*detail+128*lit+256*japan;
+ const cached=coachBuffers[index];
+ if(cached&&key===cached.key){positionCoach(cached);return}
+ origin();
  const panel=(a,b,h,H,d,col,lamp=0)=>quad([a,h,d],[b,h,d],[b,H,d],[a,H,d],col,lamp);
  // The entire window belt is an actual cut in the side of each coach.
  // No window sits a fraction of a depth-buffer unit in front of a wall.
@@ -56,7 +71,7 @@ function train(index,t){
   panel(-l,l,3.99,4.43,s,paint);
   panel(-l,-7.12,2.27,3.99,s,paint);
   const glass=lit?hex(0xffbf5b):hex(0x223946);
-  let frame=fade(paint,lit?hex(0xf6b766):hex(0x47535a),step(125,370,dist)*.75);
+  let frame=fade(paint,lit?hex(0xf6b766):hex(0x47535a),blendLevel*(.75/32));
   for(let j=0;j<8;j++){
    let x0=-7.12+j*1.78;
    panel(x0,x0+.26,2.27,3.99,s,frame);
@@ -82,7 +97,9 @@ function train(index,t){
   for(let s of [-1.81,1.81])face([8.31*k,2.32,s],[7.73*k,2.32,s],[7.73*k,4.43,s],red);
   for(let s of [-1.23,1.23])box(8.35*k,1.21,s,.10,.53,.58,ivory,1)
  }
- origin()
+ const saved=coachBuffers[index]={key,v:new Float32Array(current.vert),p:new Float32Array(current.vert.length),
+  colors:new Uint32Array(current.tint),light:new Uint8Array(current.lamp)};
+ origin(x,z,a,21.64);positionCoach(saved)
 }
 function craft(x,z,a,sail=false,red=false){
  const h=.12*sin(clock*1.08+z*.01);
@@ -168,7 +185,7 @@ function activeObjects(){
  if(japan)lanterns();
  let t=railT;
  let x,z,a;
- if(baikal){subjects[1].pos=subjects[4].pos=null;dogTeam()}
+ if(baikal){subjects[4].pos=null;drawSeals();dogTeam()}
  else{
  if(greek){
   magma();

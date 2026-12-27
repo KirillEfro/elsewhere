@@ -51,6 +51,7 @@ function bakeIce(){
 }
 function buildBaikal(){
  bakeIce();
+ frozenArch();
  // Faceted granite stacks. Shared rings keep the silhouette jagged without gaps.
  function spire(x,z,w,d,h,tilt,stone){
   group(x,z,w+abs(tilt)+9);origin(x,z);

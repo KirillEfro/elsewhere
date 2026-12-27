@@ -115,7 +115,7 @@ const enText={
  "Направление ветра": "Wind direction",
  "Движение фронта": "Moving front",
  "Подвести дождь к камере": "Bring rain to the camera",
- "Elsewhere 0.9.1 · Панорамный экспресс": "Elsewhere 0.9.1 · Panoramic Express",
+ "Elsewhere 0.9.2 · Звёздный рейс": "Elsewhere 0.9.2 · Starlight Run",
  "Байкал": "Baikal",
  "Фильтры вне дома": "Filters outside retreats",
  "Сани на Байкале": "Baikal sled",

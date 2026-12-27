@@ -8,6 +8,7 @@ function precipitation(){
  nDrops=0;
  if(endless&&route.dark>.9)return;
  localAir();
+ if(isDome())nightAir();
  if(japan)blossomWind();
  if(greek)volcanicAir();
  if(env.flakes>.006)fallField(true);
@@ -42,6 +43,7 @@ function fallField(snow){
    if(Y< -23||Y>=H+6||y+cam.y<.03)continue;
    let rr=(x*x+y*y+z*z)*k*k;
    if(rr>=.247||level&&rr<.011)continue;
+   if(baikal&&abs(cam.z+z+202)<31&&abs(cam.x+x+56+.34*(cam.z+z+202))<11&&y+cam.y<11)continue;
    if(cab&&abs(x*ca+z*sa+(isDome()?domeSeats[glassTail.index][0]:seat.other?1.134:6.25))<8.18&&abs(z*ca-x*sa+(isDome()?domeSeats[glassTail.index][1]:seat.other?.733:0))<1.9)continue;
    if(endless){strength*=1-route.dark;let s=cam.z+route.base+z;if(landmark(floor(s/span))===2&&abs(wrap(s/span)-.5)<.35)continue}
    if(front)strength*=step(-54,56,env.band-x*wetX-z*wetZ);

@@ -376,8 +376,8 @@ body:has(#photoGoal:not([hidden])) #hudMessage{top:26%}
 .reward{background:var(--cream);color:#10313b;padding:12px 8px;width:100%;border-radius:12px;font-weight:500;white-space:normal}
 .reward:hover,.reward:focus-visible{background:#fffaf0}
 #passCancel{justify-content:center;margin-top:8px}
-#vistaDome{font-size:15px;position:relative;padding:10px 17px;border-radius:22px;border:1px solid #ffe6af99;background:#13293293;margin:-5px 0 15px}
-#vistaDome:hover{background:#132932c9}
+#lakeTrips{display:flex;gap:10px}#lakeTrips button,#vistaDome{font-size:15px;position:relative;padding:10px 17px;border-radius:22px;border:1px solid #ffe6af99;background:#13293293;margin:-5px 0 15px}
+#lakeTrips button{color:var(--cream)}#lakeTrips button:hover,#vistaDome:hover{background:#132932c9}
 #domePlaces{grid-template-columns:1fr 1fr;gap:6px;margin:3px 0}
 #domePlaces button{font-size:13px;padding:9px 5px;background:#ffffff0d;border-radius:9px;border:1px solid #ffffff18}
 #domePlaces button:hover{background:#ffffff24}
@@ -398,15 +398,18 @@ body:has(#photoGoal:not([hidden])) #hudMessage{top:26%}
 @media(max-width:861px){
  #atlas button{min-width:0}#atlas{gap:9px}
  body:not(.arriving) #quick #keys{display:none}
- #vistaDome{font-size:13px;padding:8px 11px;margin:0 0 10px}
+ #lakeTrips button,#vistaDome{font-size:13px;padding:8px 11px;margin:0 0 10px}
 }
 @media(max-width:690px){body:not(.arriving) #brand{display:none}}
 @media(max-width:520px){body.arriving #brand{display:none}#atlas button{font-size:12px}}
 @media(max-height:500px){
  #atlas .hasAd:after{display:none}
- #vistaDome{font-size:12px;padding:5px 10px;margin-bottom:7px}
+ #lakeTrips button,#vistaDome{font-size:12px;padding:5px 10px;margin-bottom:7px}
 }
 @media(max-width:380px){#quick{gap:2px}body:not(.arriving) #quick #backgroundKey{display:none}}
+#domePlaces button:nth-child(5){grid-column:span 2}
+#nightRun,#coffeeOrder,#iceTools button{color:var(--cream);font-size:14px}
+#lakeTrips button{background:#102b3c9c}
 </style><!--
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -643,6 +646,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="introText">
   <div id="introRegion"></div>
   <h1 id="introName"></h1>
+  <div id="lakeTrips" hidden><button id="archTrip"></button><button id="sealTrip"></button></div>
   <button id="vistaDome" hidden></button>
   <div class="depart"><button id="leave"><i data-i="play"></i><span id="leaveText">В путь</span></button>
   <button id="linger"><i data-i="vista"></i><span id="lingerText">Общий вид</span></button>
@@ -693,7 +697,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label>Переменная погода<input id="changing" type="checkbox" checked></label>
 <label>Случайные события<input id="encounters" type="checkbox" checked></label>
 <label>Сохранять настройки и место<input id="keep" type="checkbox" checked></label>
-<label>Кадров в секунду<select id="pace"><option>15</option><option selected>24</option><option>30</option></select></label>
+<label>Кадров в секунду<select id="pace"><option>15</option><option>24</option><option>30</option><option>45</option><option selected>60</option></select></label>
 <label>Таймер сна<select id="nap"><option value="0">Без таймера</option><option value="5">5 мин</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="60">1 час</option><option value="120">2 часа</option></select></label>
 <p id="ambientNote">Для выхода нажми I или дважды щёлкни по пейзажу. В скрытой вкладке отрисовка приостанавливается.</p>
 <button class="tool" id="startAmbient"><i data-i="ambient08"></i>Включить фон</button></section>
@@ -729,7 +733,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div></section>
 <section class="panel lower" id="boarding"><h3>От первого лица</h3>
 <div id="rideItems" class="items"></div>
-<div id="glassControls" hidden><button class="tool" id="domeBtn"></button><div id="domePlaces"></div></div>
+<div id="iceTools" hidden><button class="tool" id="archTool"></button><button class="tool" id="sealTool"></button></div>
+<div id="glassControls" hidden><button class="tool" id="domeBtn"></button><div id="domePlaces"></div><button class="tool" id="nightRun"></button><button class="tool" id="coffeeOrder"></button></div>
 <div class="rule" id="rideTools" hidden>
 <div id="cabSpeedBlock" class="railControl"><label for="cabSpeed">Скорость поезда <output id="cabSpeedValue">60 км/ч</output></label>
 <input id="cabSpeed" type="range" min="0" max="120" step="5" value="60"></div>
@@ -773,7 +778,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label>Движение фронта<input type="checkbox" id="drift" checked></label>
 <button class="tool" id="toFront"><i data-i="focus"></i>Подвести дождь к камере</button></div>
 </section>
-<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.9.1 · Панорамный экспресс</div>
+<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.9.2 · Звёздный рейс</div>
 <button class="tool" data-panel="backgroundPanel"><i data-i="ambient08"></i>Фоновый режим · I</button>
 <label><span id="languageLabel"></span><select id="language"><option value="ru">Русский</option><option value="en">English</option></select></label>
 <div class="row">Качество графики</div>
@@ -954,7 +959,7 @@ const enText={
  "Направление ветра": "Wind direction",
  "Движение фронта": "Moving front",
  "Подвести дождь к камере": "Bring rain to the camera",
- "Elsewhere 0.9.1 · Панорамный экспресс": "Elsewhere 0.9.1 · Panoramic Express",
+ "Elsewhere 0.9.2 · Звёздный рейс": "Elsewhere 0.9.2 · Starlight Run",
  "Байкал": "Baikal",
  "Фильтры вне дома": "Filters outside retreats",
  "Сани на Байкале": "Baikal sled",
@@ -2054,7 +2059,7 @@ function drawScene(){
  const stillRoom=inside()&&!drag?.moved&&!down('ArrowLeft')&&!down('ArrowRight')&&!down('ArrowUp')&&!down('ArrowDown')&&!(ambient.on&&(retreat.pan!==ambient.offset||retreat.tilt!==ambient.tilt));
  // The bridge vista and a train at a standstill can share the shore cache.
  const railStill=endless&&!inside()&&(arriving||route.v===0&&route.dark===0);
- let stationary=(!endless||railStill)&&(stillRoom||!inside()&&(arriving||motion.mode==='free'||railStill)&&!drag&&keys.size===0)&&abs(vX)+abs(vZ)+abs(vY)<.005&&modeTime===0&&hrsTarget===null&&env.weather!==4&&abs(env.rain-lastRain)<.001&&abs(env.mist-lastMist)<.001&&abs(env.cloud-lastCloud)<.001;
+ let stationary=(!endless||railStill)&&(stillRoom||!inside()&&(arriving||motion.mode==='free'||baikal&&motion.mode==='follow'&&motion.chosen===1||railStill)&&!drag&&keys.size===0)&&abs(vX)+abs(vZ)+abs(vY)<.005&&modeTime===0&&hrsTarget===null&&env.weather!==4&&abs(env.rain-lastRain)<.001&&abs(env.mist-lastMist)<.001&&abs(env.cloud-lastCloud)<.001;
  let tag=stationary?[endless?route.s:null,cam.yaw,cam.pitch,cam.x,cam.y,cam.z,env.hour,W,H,F,env.weather,env.snow,env.tide,Math.round(env.wet*24),Math.round(env.rain*80),Math.round(env.cloud*80),Math.round(env.mist*80),ambient.enabled,floor(clock/28)].join(','):null;
  lastRain=env.rain;lastMist=env.mist;lastCloud=env.cloud;
  if(hardware){hardware.paint(tag);return}
@@ -2590,7 +2595,8 @@ function updateActions(dt){
 function chooseSubjects(){
  Object.assign(subjects[0],greek?{name:tr('Алые паруса'),icon:'sail',size:14}:{name:japan?tr('Экспресс «Хару»'):tr('Альпийский экспресс'),icon:'train',size:10});
  if(baikal)Object.assign(subjects[0],{name:words('Собачья упряжка','Dog sled'),icon:'sled',size:5});
- subjects[1].name=greek?tr('Морской паром'):tr('Озёрный паром');
+ subjects[1].icon=baikal?'focus':'boat';subjects[1].size=baikal?2.45:16;
+ subjects[1].name=baikal?words('Байкальские нерпы','Baikal seals'):greek?tr('Морской паром'):tr('Озёрный паром');
  subjects[3].name=greek?tr('Морские чайки'):tr('Стая птиц')
 }
 let railT=-.026;
@@ -2601,6 +2607,15 @@ function forwardTrain(t,distance){
  t+=distance/(4*hypot(dx,dz))
  }
  return t
+}
+// One bounded buffer per car. Rebuild only on changes in livery, lights or detail.
+const coachBuffers=[];
+function positionCoach(m){
+ const {v,p}=m;
+ for(let j=0;j<v.length;j+=3){
+  p[j]=ox+rotX*v[j]-rotZ*v[j+2];p[j+1]=oy+v[j+1];p[j+2]=oz+rotZ*v[j]+rotX*v[j+2]
+ }
+ current.vert=p;current.tint=m.colors;current.lamp=m.light;origin()
 }
 function train(index,t){
  const [x,z]=endless?lineRail(t):railPos(t),[x2,z2]=endless?lineRail(t+.02):railPos(t+.002),a=atan2(z2-z,x2-x);
@@ -2616,6 +2631,11 @@ function train(index,t){
  const l=7.73,w=1.875;
  const dist=hypot(x-cam.x,z-cam.z),detail=dist<124;
  const lit=actions.train;
+ const blendLevel=Math.round(32*step(125,370,dist));
+ const key=blendLevel+64*detail+128*lit+256*japan;
+ const cached=coachBuffers[index];
+ if(cached&&key===cached.key){positionCoach(cached);return}
+ origin();
  const panel=(a,b,h,H,d,col,lamp=0)=>quad([a,h,d],[b,h,d],[b,H,d],[a,H,d],col,lamp);
  // The entire window belt is an actual cut in the side of each coach.
  // No window sits a fraction of a depth-buffer unit in front of a wall.
@@ -2628,7 +2648,7 @@ function train(index,t){
   panel(-l,l,3.99,4.43,s,paint);
   panel(-l,-7.12,2.27,3.99,s,paint);
   const glass=lit?hex(0xffbf5b):hex(0x223946);
-  let frame=fade(paint,lit?hex(0xf6b766):hex(0x47535a),step(125,370,dist)*.75);
+  let frame=fade(paint,lit?hex(0xf6b766):hex(0x47535a),blendLevel*(.75/32));
   for(let j=0;j<8;j++){
    let x0=-7.12+j*1.78;
    panel(x0,x0+.26,2.27,3.99,s,frame);
@@ -2654,7 +2674,9 @@ function train(index,t){
   for(let s of [-1.81,1.81])face([8.31*k,2.32,s],[7.73*k,2.32,s],[7.73*k,4.43,s],red);
   for(let s of [-1.23,1.23])box(8.35*k,1.21,s,.10,.53,.58,ivory,1)
  }
- origin()
+ const saved=coachBuffers[index]={key,v:new Float32Array(current.vert),p:new Float32Array(current.vert.length),
+  colors:new Uint32Array(current.tint),light:new Uint8Array(current.lamp)};
+ origin(x,z,a,21.64);positionCoach(saved)
 }
 function craft(x,z,a,sail=false,red=false){
  const h=.12*sin(clock*1.08+z*.01);
@@ -2740,7 +2762,7 @@ function activeObjects(){
  if(japan)lanterns();
  let t=railT;
  let x,z,a;
- if(baikal){subjects[1].pos=subjects[4].pos=null;dogTeam()}
+ if(baikal){subjects[4].pos=null;drawSeals();dogTeam()}
  else{
  if(greek){
   magma();
@@ -2813,7 +2835,7 @@ const inCab=()=>aboard(0)&&!greek&&!baikal;
 const onboardName=i=>baikal&&i===0?words("Сани","Dog sled"):i===2?tr('Корзина шара'):i===1?tr('Палуба парома'):greek?tr('Алые паруса'):tr('Кабина поезда');
 const ridePitch=()=>isDome()?domeSeats[glassTail.index][3]:baikal&&aboard(0)?(seat.other?-.16:-.205):inCab()?(seat.other?-.205:-.073):aboard(2)?(seat.other?-.331:-.148):aboard(1)?[-.125,-.171,-.168][seat.deck]:seat.other?-.307:-.188;
 const movableSeat=()=>aboard();
-const exchangeName=()=>isDome()?domeName((glassTail.index+1)%4):baikal&&aboard(0)?(seat.other?words("В сани","Passenger"):words("На полозья","Musher")):inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
+const exchangeName=()=>isDome()?domeName((glassTail.index+1)%domeSeats.length):baikal&&aboard(0)?(seat.other?words("В сани","Passenger"):words("На полозья","Musher")):inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
 function useGlass(){
  seat.scope=!seat.scope;
  seat.zoom=seat.scope?2.45:1;
@@ -2823,7 +2845,7 @@ function useGlass(){
 }
 function exchangeSeat(){
  if(!movableSeat())return;
- if(isDome()){openDome((glassTail.index+1)%4);return}
+ if(isDome()){openDome((glassTail.index+1)%domeSeats.length);return}
  releaseSignal();
  seat.deck=aboard(1)?(seat.deck+1)%3:0;
  seat.other=aboard(1)?seat.deck!==0:!seat.other;
@@ -2856,7 +2878,7 @@ function centerSeat(){
 }
 function board(i){
  if(!ready||travelling||endless&&i!==0||baikal&&i===1)return;
- if(endless)glassTail.chosen=false;
+ if(endless){endNightRun();glassTail.chosen=false}
  keys.clear();drag=null;
  seat.other=seat.scope=false;seat.deck=0;setMode('ride',i);centerSeat();seat.lastRail=floor((endless?route.metres:drive.travel)/13);
  if(sound)ambience()
@@ -3377,6 +3399,7 @@ function precipitation(){
  nDrops=0;
  if(endless&&route.dark>.9)return;
  localAir();
+ if(isDome())nightAir();
  if(japan)blossomWind();
  if(greek)volcanicAir();
  if(env.flakes>.006)fallField(true);
@@ -3411,6 +3434,7 @@ function fallField(snow){
    if(Y< -23||Y>=H+6||y+cam.y<.03)continue;
    let rr=(x*x+y*y+z*z)*k*k;
    if(rr>=.247||level&&rr<.011)continue;
+   if(baikal&&abs(cam.z+z+202)<31&&abs(cam.x+x+56+.34*(cam.z+z+202))<11&&y+cam.y<11)continue;
    if(cab&&abs(x*ca+z*sa+(isDome()?domeSeats[glassTail.index][0]:seat.other?1.134:6.25))<8.18&&abs(z*ca-x*sa+(isDome()?domeSeats[glassTail.index][1]:seat.other?.733:0))<1.9)continue;
    if(endless){strength*=1-route.dark;let s=cam.z+route.base+z;if(landmark(floor(s/span))===2&&abs(wrap(s/span)-.5)<.35)continue}
    if(front)strength*=step(-54,56,env.band-x*wetX-z*wetZ);
@@ -6793,7 +6817,7 @@ function stirMatcha(g,stage,lit){
  meshes.push(g)
 }
 </script><script>'use strict';
-const ambient={on:false,fps:24,until:0,gain:1,angles:0,turn:0,weather:0,timer:null,enabled:true,next:0,offset:0};
+const ambient={on:false,fps:60,until:0,gain:1,angles:0,turn:0,weather:0,timer:null,enabled:true,next:0,offset:0};
 const mixLevels={forestMix:.85,carsMix:.82,rainMix:.86,musicMix:.78};
 const savedKey='elsewhere.quiet.08';
 const optionIds=['localTime','wander','changing','encounters','keep','limitFps','sway','wiper','stops'];
@@ -6804,7 +6828,7 @@ function readPrefs(){
  if(f&&f.rev===8){
   for(const id of optionIds)if(typeof f[id]==='boolean')$(id).checked=f[id];
   for(const key in mixLevels){if(Number.isFinite(f[key])){mixLevels[key]=clamp(f[key]);$(key).value=Math.round(mixLevels[key]*100)}}
-  if([15,24,30].includes(f.pace))$('pace').value=f.pace;
+  if([15,24,30,45,60].includes(f.pace)&&(f.smooth||f.pace!==24))$('pace').value=f.pace;
   if([0,5,15,30,60,120].includes(f.nap))$('nap').value=f.nap;
   setQuality(clamp(f.quality|0,0,2));storedVolume=clamp(f.volume||35,1,100);
   seat.sway=$('sway').checked;seat.wipers=$('wiper').checked;route.stops=$('stops').checked;
@@ -6836,7 +6860,7 @@ function rememberPrefs(){
  if(!prefsReady||travelling)return;
  try{
   if(!$('keep').checked){localStorage.removeItem(savedKey);return}
-  let f={rev:8,place:tripKey(),room:inside(),pan:retreat.pan,tilt:retreat.tilt,open:retreat.open,lamp:retreat.lamp,fire:retreat.hearth,sky:env.weather,lava:vent.stage,seed:route.seed,quality,volume:storedVolume,pace:+$('pace').value,nap:+$('nap').value,time:modeTime,hour:env.hour,winter:env.winter,lake:drive.lake,line:drive.line,...mixLevels};
+  let f={rev:8,smooth:1,place:tripKey(),room:inside(),pan:retreat.pan,tilt:retreat.tilt,open:retreat.open,lamp:retreat.lamp,fire:retreat.hearth,sky:env.weather,lava:vent.stage,seed:route.seed,quality,volume:storedVolume,pace:+$('pace').value,nap:+$('nap').value,time:modeTime,hour:env.hour,winter:env.winter,lake:drive.lake,line:drive.line,...mixLevels};
   for(let id of optionIds)f[id]=!!$(id).checked;
   localStorage.setItem(savedKey,JSON.stringify(f))
  }catch{$('ambientNote').textContent=tr('Браузер ограничил сохранение. Настройки действуют в этой вкладке.')}
@@ -6868,9 +6892,9 @@ function startAmbient(){
  if(arriving)depart(true);
  panels();hideHover();if(motion.paused)setPause(false);
  const delay=+$('nap').value;
- Object.assign(ambient,{on:true,angles:clock,turn:clock+38,weather:clock+36,fps:+$('pace').value||24,
+ Object.assign(ambient,{on:true,angles:clock,turn:clock+38,weather:clock+36,fps:+$('pace').value||60,
   until:delay?Date.now()+delay*60000:0,gain:1,offset:inside()?retreat.pan:0,tilt:inside()?retreat.tilt:0,base:!endless&&!inside()?{...cam}:null});
- if($('localTime').checked)setTimeMode(0);
+ if($('localTime').checked){if(service.night)endNightRun();setTimeMode(0)}
  if(!$('ui').classList.contains('gone'))hideUI();
  document.body.classList.add('screening');
  if(delay)ambient.timer=setInterval(checkSleep,1000);
@@ -6891,7 +6915,7 @@ function livingStep(dt){
   if($('localTime').checked){
    const date=new Date();env.hour=date.getHours()+date.getMinutes()/60+floor(date.getSeconds()/10)/360;hrsTarget=null
   }
-  if($('changing').checked&&clock>a.weather){
+  if(!service.night&&$('changing').checked&&clock>a.weather){
    let choices=baikal?[0,1,2,5,6]:greek?[0,1,2,3,4]:env.winter?[1,2,5,6]:[0,1,2,3,4,0,1];
    if(env.weather===4||env.weather===3)choices=[0,1];
    let options=choices.filter(x=>x!==env.weather);
@@ -6906,7 +6930,7 @@ function livingStep(dt){
     }else if(aboard()){exchangeSeat();panels()}
     else if(endless){idleYaw=(a.next++%3-1)*.92}
     else if(motion.mode==='free'){setMode('auto');autoT=0}
-    else if(motion.mode==='follow')setMode('follow',baikal?({0:2,2:3,3:0})[motion.chosen]:(motion.chosen+1)%5)
+    else if(motion.mode==='follow')setMode('follow',baikal?({0:1,1:2,2:3,3:0})[motion.chosen]:(motion.chosen+1)%5)
    }
    if(inside()){
     const k=1-exp(-dt*.38);
@@ -7198,7 +7222,7 @@ function localAir(){
    mote(x+age*age*2.35+.083*sin(8*age+t),lodge.y+3.81+age*3.92,z+age*.71,.196+age*.761,0xd1c9bd,.214*(1-age)*(.48+.52*daylight),0,56)
   }
  }
- if(alpine()&&env.rain<.26)for(let k=0;k<min(houses.length,40);k+=5){
+ if(!baikal&&alpine()&&env.rain<.26)for(let k=0;k<min(houses.length,40);k+=5){
   const [x,z,y]=houses[k];
   if(x===lodge.x&&z===lodge.z)continue;
   for(let j=0;j<6;j++){
@@ -7389,6 +7413,7 @@ function endAurora(){
 }
 function beginAurora(){
  if(!canGlow())return;
+ endNightRun();
  if(arriving)depart(true);
  if(!auroraOn||env.weather!==0||abs(env.hour-23)>.00001)skyBefore={hour:env.hour,mode:modeTime,sky:env.weather,target:hrsTarget};
  panels();setTimeMode(0);setWeather(0);hrsTarget=null;env.hour=23;
@@ -7661,6 +7686,7 @@ function bakeIce(){
 }
 function buildBaikal(){
  bakeIce();
+ frozenArch();
  // Faceted granite stacks. Shared rings keep the silhouette jagged without gaps.
  function spire(x,z,w,d,h,tilt,stone){
   group(x,z,w+abs(tilt)+9);origin(x,z);
@@ -7789,13 +7815,14 @@ function dogTeam(){
 // A single trip survives switching camera, stopping at stations and taking a break.
 const glassTail={ticket:false,chosen:false,index:0,pose:null,mesh:null};
 const isDome=()=>endless&&glassTail.chosen&&aboard(0);
-const domeSeats=[[-4.82,0,PI,.058],[-4.07,.82,-1.78,.036],[-4.07,-.82,1.78,.036],[-2.8,0,PI,.52]];
-const domeName=i=>[words('Заднее окно','Rear window'),words('Слева','Left'),words('Справа','Right'),words('Под куполом','Glass roof')][i];
+const domeSeats=[[-4.82,0,PI,.058],[-4.07,.82,-1.78,.036],[-4.07,-.82,1.78,.036],[-2.8,0,PI,.52],[-2.15,-.024,-1.59,-.283]];
+const domeName=i=>[words('Заднее окно','Rear window'),words('Слева','Left'),words('Справа','Right'),words('Под куполом','Glass roof'),words('Столик у окна','Café window')][i];
 const domeTitle=()=>words('Панорамный вагон','Panoramic coach');
-const endPanorama=()=>{glassTail.chosen=glassTail.ticket=false;glassTail.index=0};
+const endPanorama=()=>{endNightRun();glassTail.chosen=glassTail.ticket=false;glassTail.index=0};
 function openDome(i=0){
  if(!endless||travelling||isPortal&&!glassTail.ticket)return;
  if(arriving)depart(true);
+ if(i===teaSeat&&glassTail.index!==teaSeat)service.poured=clock;
  glassTail.chosen=true;glassTail.index=i;seat.other=false;seat.scope=false;
  setMode('ride',0);lineStep(0);animateObjects();centerSeat();refreshMode();
  notify(domeTitle()+' · '+domeName(i))
@@ -7854,6 +7881,7 @@ function domeShell(){
   rod(-7.561,1.913,0,.152,.022,3.756,gold);
   rod(7.61,1.1,0,.121,2.81,3.78,wood);rod(7.51,1.115,0,.083,2.62,1.086,green);
   rod(7.45,2.26,0,.027,1.286,.832,0x384551);
+  coffeeTable();
   glassTail.mesh={v:new Float32Array(current.vert),p:new Float32Array(current.vert.length),colors:new Uint32Array(current.tint),light:new Uint8Array(current.lamp)};
   current=dst;origin(...world)
  }
@@ -7920,8 +7948,8 @@ function requestFeature(k){
  $('passTitle').textContent=train?domeTitle():words('Озеро Байкал','Lake Baikal');
  $('passImage').src=train?thumbnails.dome:thumbnails.sled;
  $('passInfo').textContent=ad?(train?
-  words('Четыре места в хвосте поезда. Билет действует до возврата на главный экран, смены карты, перезапуска или нового маршрута.','Four seats at the back of the train. Your ticket lasts until you return to the start screen, switch maps, restart or begin a new route.'):
-  words('Сани с шестёркой собак, зимовье и полёт над прозрачным льдом. Возвращайся на карту сколько угодно в течение 24 часов.','Ride a six-dog sled, warm up in a winter cabin or fly over the frozen lake. Revisit as often as you like for 24 hours.')):
+  words('Пять мест, столик с кофе и звёздный рейс под куполом. Билет действует до возврата на главный экран, смены карты, перезапуска или нового маршрута.','Five seats, a café table and a starlight run under glass. Your ticket lasts until you return to the start screen, switch maps, restart or begin a new route.'):
+  words('Прокатись на упряжке по ледяному гроту и понаблюдай за нерпами. Возвращайся на карту сколько угодно в течение 24 часов.','Ride a dog sled through the ice grotto and watch the seals. Revisit as often as you like for 24 hours.')):
   words('Сейчас просмотр недоступен. Попробуй позже.','Video unavailable right now. Try again later.');
  $('passWatch').hidden=!ad;
  $('passWatch').textContent=train?words('Смотреть рекламу · 1 поездка','Watch ad · 1 trip'):words('Смотреть рекламу · Байкал на 24 ч','Watch ad · Baikal for 24h');
@@ -7943,6 +7971,7 @@ function bindExpress(){
 }
 function expressLabels(){
  if(!document.documentElement)return;
+ discoveryLabels();
  const ad=words('Реклама','Ad'),open=passValid('looks'),ice=passValid('baikal');
  const badge=words('Байкал','Baikal');
  $('baikal').innerHTML=icon('winter')+badge+'<span>'+(ice?words('Сибирь','Siberia'):ad+' · 24 '+words('ч','h'))+'</span>';
@@ -7955,7 +7984,7 @@ function expressLabels(){
   const caption=icon('dome')+domeTitle()+(passValid('dome')?'':' · '+ad);
   $('domeBtn').innerHTML=$('vistaDome').innerHTML=caption;
   $('domePlaces').replaceChildren();$('domePlaces').hidden=!passValid('dome');
-  if(passValid('dome'))for(let i=0;i<4;i++){
+  if(passValid('dome'))for(let i=0;i<domeSeats.length;i++){
    const btn=bookButton($('domePlaces'),domeName(i),()=>openDome(i));
    selectButton(btn,isDome()&&glassTail.index===i)
   }
@@ -7980,6 +8009,280 @@ function expressLabels(){
    b.disabled=!open&&i!==0;selectButton(b,lensId===i)
   })
  }
+}
+</script><script>'use strict';
+// Ice caves grow in the local frame of the trail, not in camera space.
+const sealPool={x:-22.8,z:-330.6,dive:-90};
+const iceCave={entry:1.215,start:1.39,end:1.74};
+function tunnelFrame(u){
+ const [x,z]=trailAt(u),[X,Z]=trailAt(u+.0003),yaw=atan2(X-x,Z-z);
+ const c=cos(yaw),s=sin(yaw);
+ return (d,y,v=0)=>[x+c*d+s*v,y,z-s*d+c*v]
+}
+function frozenArch(){
+ const {start,end}=iceCave;
+ const faceIce=(a,b,c,d,hue)=>{
+  const col=hex(hue);
+  face(a,b,c,tint(col,rand(.88,1.08)));
+  face(a,c,d,tint(col,rand(.84,1.06)))
+ };
+ const facets=14;
+ let previous;
+ for(let j=0;j<=18;j++){
+  const at=tunnelFrame(mix(start,end,j/18)),center=at(0,0);
+  group(center[0],center[2],28);
+  const inner=[],outer=[];
+  for(let i=0;i<=facets;i++){
+   const a=PI*i/facets,t=cos(a),h=sin(a);
+   inner.push(at(t*(8.7+rand(-.65,.85)),h*rand(7.7,9.3),rand(-.75,.75)));
+   outer.push(at(t*(rand(14,18)+5*(1-h)),h*rand(13,17),rand(-1.6,1.6)))
+  }
+  for(let i=0;i<facets;i++){
+   const side=i<3||i>10;
+   if(previous){
+    faceIce(inner[i],inner[i+1],previous.inner[i+1],previous.inner[i],side?0x4090ad:i%3===0?0x346d92:0x6199b2);
+    faceIce(outer[i],outer[i+1],previous.outer[i+1],previous.outer[i],side?0x7ab5cd:0xd9f4fa)
+   }
+   if(!j||j===18)faceIce(outer[i],outer[i+1],inner[i+1],inner[i],i%3?0xb7e6f4:0x86c8dd)
+  }
+  // Tapered, asymmetric icicles stop well above the driver.
+  for(let n=0;n<17;n++){
+   const u=rand(-7.65,7.65),y=8.95*sqrt(1-(u/8.9)**2);
+   const length=min(y-3.68,rand(1.05,4.52)),w=rand(.09,.34),v=rand(-1.55,1.55);
+   const tip=at(u+.093,y-length,v);
+   for(let k=0;k<4;k++){
+    const A=k*PI*.5,B=A+PI*.5;
+    face(at(u+cos(A)*w,y+1.12,v+sin(A)*w),at(u+cos(B)*w,y+1.12,v+sin(B)*w),tip,hex([0x99d7eb,0xbce7f1,0x68abc9,0xd3f7fc][k]))
+   }
+  }
+  for(let s of [-1,1])for(let n=0;n<7;n++){
+   let x=s*rand(6.6,9.35),v=rand(-1.76,1.76),h=rand(.4,2.77),d=rand(.25,1.52);
+   const a=at(x-d,.003,v),b=at(x+d,.003,v+.28),c=at(x,.003,v+1.13),top=at(x+s*d,h,v-.39);
+   face(a,b,top,hex(0x9fe5f6));face(a,c,top,hex(0x68c3dc));face(c,b,top,hex(0x548fb8))
+  }
+  previous={inner,outer}
+ }
+ group(sealPool.x,sealPool.z,6);origin(sealPool.x,sealPool.z);
+ for(let i=0;i<28;i++){
+  const edge=(j,r,y)=>[cos(j*TAU/28)*r,y,sin(j*TAU/28)*r*.77];
+  face([0,.021,0],edge(i,1.12,.021),edge(i+1,1.12,.021),hex(0x194462));
+  const pad=j=>edge(j,1.21+.047*sin(7*j),.063);
+  quad(edge(i,1.12,.021),edge(i+1,1.12,.021),pad(i+1),pad(i),hex(i%2?0xa9dce6:0xdff6fc))
+ }
+ origin()
+}
+function flyToIce(){
+ if(!baikal||travelling)return;
+ if(arriving)depart(true);
+ team.u=iceCave.entry;team.pace=1;team.fast=false;
+ animateObjects();board(0);seat.tilt=-.075;rideView(0);
+ notify(words('Ледяной грот · X — темп','Ice grotto · X to change pace'))
+}
+function visitSeals(){
+ if(!baikal||travelling)return;
+ if(arriving)depart(true);
+ setMode('follow',1);idleYaw=idlePitch=0;zoom=1;
+ sealView();animateObjects();needsDraw=true
+}
+function sealView(){
+ const d=4.2*clamp(zoom,.77,2.65),a=idleYaw+(hardware?.056*sin(clock*.112):0);
+ cam.x=sealPool.x-d*sin(a);cam.z=sealPool.z-d*cos(a);cam.y=max(.64,.42+d*(.213+idlePitch));
+ cam.yaw=a;cam.pitch=(.56-cam.y)/d
+}
+function sealDive(){
+ if(clock-sealPool.dive<4.2)return;
+ sealPool.dive=clock;
+ if(sound&&+$('volume').value)sound.event(6,0,.49);
+ needsDraw=true
+}
+// Shared rings keep the close-up smooth. Parts are defined in metres.
+const roundBands=Array.from({length:11},(_,i)=>[cos(i*TAU/10),sin(i*TAU/10)]);
+function ovalPart(x,y,z,w,h,d,c,lit=0,n=4){
+ let prev;
+ for(let j=0;j<=n;j++){
+  const v=PI*(j/n-.5),r=cos(v);
+  const ring=roundBands.map(([a,b])=>[x+a*r*w,y+h*sin(v),z+b*r*d]);
+  if(prev)for(let i=0;i<10;i++){
+   const color=tint(hex(c),.806+.195*sin(v)+.103*roundBands[i][0]-.063*roundBands[i][1]);
+   if(j>1)face(prev[i],prev[i+1],ring[i],color,lit);
+   if(j<n)face(ring[i],ring[i+1],prev[i+1],color,lit)
+  }
+  prev=ring
+ }
+}
+function drawSeals(){
+ const {x,z,dive}=sealPool;
+ subjects[1].pos={x,y:.46,z,a:0};
+ const dist=hypot(cam.x-x,cam.z-z);
+ if(dist>112)return;
+ const near=dist<15,age=clock-dive;
+ const t=clock%23,duck=max(step(.08,.72,age)*step(4.0,2.79,age),age>5?step(14,14.74,t)*step(18,16.9,t):0);
+ group(x,z,5);
+ for(let i=0;i<3;i++){
+  const pup=i===1,k=pup?.72:1,body=pup?0xf9f3dc:0x74828a,light=pup?0xfff9eb:0xbac7c7;
+  const h=i===0?.296-duck*1.14+.034*sin(clock*2):.342*k+.008*sin(clock*2+i);
+  if(h<-.74)continue;
+  const dx=[0,-1.62,1.84][i],dz=[0,-.165,.32][i],a=[-.18,.34,-.6][i]+sin(clock*.79+i*3)*.07;
+  origin(x+dx,z+dz,a,h);
+  const obj=(u,v,r,W,H,D,c,n=4)=>ovalPart(u*k,v*k,r*k,W*k,H*k,D*k,c,0,near?n:3);
+  if(i){
+   obj(0,-.298,.26,.56,.052,1.02,0x4e7384);
+   obj(0,.045,.276,.461,.361,.956,body,6);
+   for(let s of [-1,1]){
+    obj(s*.396,-.205,-.042,.17,.086,.36,body);
+    obj(s*.146,-.079,1.108,.182,.097,.325,body)
+   }
+  }else if(h>.06)obj(0,-.105,0,.443,.443,.471,body);
+  const faceZ=i?-.343:-.067;
+  const lift=(i?.384:.208)+.036*sin(clock*1.6+i)+.072*step(.06,.68,age)*step(5.42,4,age);
+  if(h+lift*k<.043)continue;
+  obj(0,lift,faceZ,.357,.33,.33,body,6);
+  if(!near)continue;
+  obj(0,lift-.136,faceZ-.136,.263,.165,.197,light);
+  obj(0,lift-.043,faceZ-.365,.066,.037,.036,0x212933,3);
+  const blink=wrap(clock*.206+i*.3)<.026;
+  for(let s of [-1,1]){
+   obj(.155*s,lift+.042,faceZ-.284,.052,blink?.009:.06,.042,0x12212c);
+   if(!blink)obj(.148*s,lift+.063,faceZ-.321,.016,.018,.009,0xf6f6ec,3);
+   obj(.075*s,lift-.091,faceZ-.299,.101,.063,.071,light);
+   for(let j=0;j<3;j++)beam([s*.092*k,(lift-.085-.013*j)*k,(faceZ-.37)*k],[s*(.274+.035*j)*k,(lift-.045-j*.071)*k,(faceZ-.4)*k],.0029,0xc0caca)
+  }
+ }
+ if(age<4.71){
+  origin(x,z);
+  for(let j=0;j<2;j++){
+   const r=.26+wrap(age*.65+j*.49)*.784;
+   for(let n=0;n<24;n++){
+    const p=(u,w)=>[w*cos(u*TAU/24),.036,w*.753*sin(u*TAU/24)];
+    face(p(n,r),p(n+1,r),p(n+.5,r+.021),hex(0xa6e9fa))
+   }
+  }
+ }
+ origin()
+}
+
+const teaSeat=4;
+const service={drink:0,poured:-150,night:null};
+const serviceName=(drink=service.drink)=>drink?words('Капучино','Cappuccino'):words('Какао','Cocoa');
+function freshDrink(){
+ if(!isDome())return;
+ if(motion.paused)setPause(false);
+ service.drink^=1;service.poured=clock;glassTail.mesh=null;
+ if(sound&&+$('volume').value)sound.event(10,.2);
+ animateObjects();needsDraw=true;notify(serviceName());expressLabels()
+}
+function coffeeTable(){
+ const x=-2.09,z=1.293;
+ const plate=(x,y,z,r,c,n=22)=>{
+  for(let i=0;i<n;i++){
+   const pt=i=>[x+cos(i*TAU/n)*r,y,z+sin(i*TAU/n)*r];
+   face([x,y,z],pt(i),pt(i+1),hex(c))
+  }
+ };
+ rod(-2.16,1.1,1.22,.1,.97,.149,0x523b2a);
+ rod(-2.16,2.053,1.22,1.66,.08,1.207,0x633522);
+ rod(-2.16,2.134,1.22,1.67,.022,1.21,0xc38c57);
+ for(let i=0;i<8;i++)rod(-2.16,2.156,1.24+(i-4)*.141,1.636,.002,.003,0x774731);
+ // Linen placemat with woven edge. Brass rim, enamel cup, and foam.
+ rod(-2.06,2.16,1.232,.68,.007,.739,0x294e55);
+ for(let t of [1,-1])for(let s of [.29,.312])rod(-2.06+t*s,2.168,1.232,.007,.003,.727,0xecc88e);
+ plate(x,2.169,z,.216,0x173138);
+ frustum(x,2.17,z,.136,.195,.026,hex(0xffe6be),24);plate(x,2.196,z,.195,0xfffcde);
+ plate(x,2.197,z,.145,0xcc9650);plate(x,2.198,z,.137,0xf6e6c6);
+ frustum(x,2.199,z,.087,.134,.15,hex(service.drink?0x216069:0xc85338),24);
+ frustum(x,2.348,z,.134,.133,.009,hex(0xffde9d),24);
+ plate(x,2.357,z,.133,0xffefc9);plate(x,2.358,z,.122,service.drink?0xc37840:0x643324);
+ for(let j=0;j<8;j++){
+  const handle=t=>[x-.098-.104*sin(t*PI/8),2.277+.055*cos(t*PI/8),z];
+  beam(handle(j),handle(j+1),.012,0xf7deaf)
+ }
+ if(service.drink){
+  const pt=i=>{
+   const a=TAU*i/32;
+   return [x+.004*sin(a)**3*16,2.359,z+.004*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))]
+  };
+  for(let j=0;j<32;j++)face([x,2.359,z],pt(j),pt(j+1),hex(0xfff0cc))
+ }else for(let j=0;j<4;j++)ovalPart(x+.064*sin(j*1.72),2.362,z+.06*cos(j*1.72),.032,.021,.027,0xfff3dd,0,3);
+ // A leather journal, stamped travel ticket and two butter biscuits.
+ rod(-1.56,2.16,1.28,.364,.047,.542,0x693832);
+ rod(-1.559,2.172,1.279,.351,.026,.55,0xf4d9ae);
+ rod(-1.57,2.207,1.29,.22,.006,.42,0xf6d79e);
+ for(let j of [-1,1])rod(-1.57,2.214,1.29+j*.133,.211,.003,.009,0xc8553b);
+ for(let i=0;i<7;i++)rod(-1.57,2.214,1.239+i*.018,.137-.036*(i%3),.002,.007,0x654333);
+ for(let i=0;i<2;i++){
+  const X=-2.692+i*.1,Z=1.26+i*.109,Y=2.16+i*.043;
+  frustum(X,Y,Z,.106,.102,.042,hex(0xb46731),12);
+  plate(X,Y+.042,Z,.102,0xedb266,12);
+  for(let j=0;j<6;j++)plate(X+.062*sin(j*1.38),Y+.043,Z+.062*cos(j*1.38),.012,0x703322,6)
+ }
+}
+function endNightRun(){
+ const old=service.night;
+ if(!old)return;
+ service.night=null;
+ if(abs(env.hour-23.48)<.001&&env.weather===0&&!modeTime&&hrsTarget===null){
+  const paused=motion.paused;
+  setTimeMode(old.mode);setWeather(old.sky);env.hour=old.hour;hrsTarget=old.target;
+  if(paused)setPause(true);status()
+ }
+ cachedTag=null;needsDraw=true
+}
+function starRun(){
+ if(!endless||!passValid('dome')||travelling)return;
+ if(service.night){endNightRun();expressLabels();panels();return}
+ if(auroraOn)endAurora();
+ openDome(3);
+ const saved={hour:env.hour,sky:env.weather,mode:modeTime,target:hrsTarget,epoch:clock};
+ setWeather(0);setTimeMode(0);service.night=saved;hrsTarget=null;env.hour=23.48;
+ expressLabels();status();notify(words('Звёздный рейс · смотри в купол','Starlight run · look through the roof'))
+}
+function nightAir(){
+ if(!isDome())return;
+ const p=glassTail.pose;
+ const age=clock-service.poured;
+ if(age>=0&&age<90&&glassTail.index===teaSeat){
+  for(let i=0;i<15;i++){
+   const t=wrap(age*.318+i/15),x=-2.09+.057*sin(t*13+i%2+clock*2)*t,z=1.293+.028*cos(t*9);
+   mote(p.x+x*cos(p.a)-z*sin(p.a),24.01+t*.32,p.z+x*sin(p.a)+z*cos(p.a),.019+.039*t,0xfffcdd,.144*step(1,.24,t)*step(90,63,age),1,38)
+  }
+ }
+ if(!service.night)return;
+ const t=clock-service.night.epoch,power=clamp(1-shroud*1.6)*dusk*(1-route.dark);
+ if(power<.045)return;
+ // World azimuth, with real depth tests against mountains and roof ribs.
+ const sky=(a,h,r,c,v,small,limit)=>mote(cam.x+2400*sin(a),cam.y+2400*h,cam.z+2400*cos(a),r,c,v*power,small,limit);
+ const N=quality===0?94:210;
+ for(let i=0;i<N;i++){
+  const a=PI+(grid[5200+i]-.5)*2.59,shape=.618+.334*sin(1.86*a-.26)+.056*sin(7*a),k=grid[183+i];
+  const h=shape+(grid[4891+i]-.5)*(.17+.326*k);
+  if(h<.27||abs(angle(a-cam.yaw))>1.16)continue;
+  if(i<32)sky(a,h,221+125*k,i%3?0xb881f8:0x5cbdff,.128,10,122);
+  sky(a,h,3.8+6*k,i%4?0xcbecff:0xffcea5,.49+.35*sin(t*.71+i*4),1.06,3.6)
+ }
+ for(let i=0;i<4;i++){
+  const u=wrap(t*.119+i*.25);
+  if(u>.172)continue;
+  const phase=u/.172,cycle=floor(t*.119+i*.25),r=grid[(238+i+cycle*11)&65535];
+  for(let n=0;n<28;n++){
+   const v=phase-.008*n;
+   if(v<0)break;
+   sky(PI-.56+r*.64+v*.49,.83+.14*sin(i*8+cycle)-.406*v,n===0?29:9-n*.19,0xc8eeff,(1-n/28)*step(1,.67,phase),1.01,n?3.5:9)
+  }
+ }
+}
+function bindDiscoveries(){
+ $('sealTrip').onclick=$('sealTool').onclick=visitSeals;
+ $('archTrip').onclick=$('archTool').onclick=flyToIce;
+ $('nightRun').onclick=starRun;
+ $('coffeeOrder').onclick=()=>{if(!isDome()||glassTail.index!==teaSeat)openDome(teaSeat);freshDrink();panels()}
+}
+function discoveryLabels(){
+ $('lakeTrips').hidden=$('iceTools').hidden=!baikal;
+ $('sealTrip').innerHTML=$('sealTool').innerHTML=icon('focus')+words('Нерпы','Baikal seals');
+ $('archTrip').innerHTML=$('archTool').innerHTML=icon('winter')+words('Ледяной грот','Ice grotto');
+ $('nightRun').hidden=$('coffeeOrder').hidden=!endless||!passValid('dome');
+ $('nightRun').innerHTML=icon('moon')+(service.night?words('Завершить звёздный рейс','End starlight run'):words('Звёздный рейс','Starlight run'));
+ $('coffeeOrder').innerHTML=icon('tea08')+words('Заказать ','Order ')+serviceName(!service.drink).toLowerCase()
 }
 </script><script>'use strict';
 const $=id=>document.getElementById(id);
@@ -8115,8 +8418,9 @@ function refreshMode(){
  }
 }
 function setMode(mode,n=0){
- if(baikal&&[1,4].includes(n)&&['ride','follow'].includes(mode))return;
+ if(baikal&&(n===4||n===1&&mode==='ride'))return;
  if(endless&&(n!==0||!['ride','follow','room'].includes(mode)))return;
+ if(isDome()&&mode!=='ride')endNightRun();
  trackFromHere=false;
  if(mode!==motion.mode){document.body.classList.toggle('inside',mode==='room');needsDraw=true;cachedTag=null}
  releaseSignal();
@@ -8148,7 +8452,7 @@ function setPause(v){
  if(sound)ambience();needsDraw=true
 }
 function reset(){
- endPanorama();auroraOn=false;skyBefore=null;Object.assign(team,{u:0,stride:0,pace:1,fast:false});
+ endPanorama();sealPool.dive=-90;auroraOn=false;skyBefore=null;Object.assign(team,{u:0,stride:0,pace:1,fast:false});
  setMode(endless?'ride':'auto');autoT=0;
  if(endless){newLine();if(!travelling){mountLine();animateObjects();board(0)}}
  Object.assign(cam,homeView());motion.leg=null;blend=0;transition=null;
@@ -8162,11 +8466,13 @@ function reset(){
  idleYaw=idlePitch=0;zoom=1;setSpeed(1);notify($('name').textContent);needsDraw=true
 }
 function setTimeMode(n){
+ if(service.night){service.night=null;expressLabels()}
  modeTime=n;Array.from($('timeMode').children).forEach((b,i)=>selectButton(b,n===i));
  $('timeInfo').textContent=[tr('Освещение сохраняется во время полёта.'),tr('Сутки проходят за 24 минуты.'),tr('В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.')][n];
  needsDraw=true
 }
 function setWeather(n){
+ if(service.night&&n){service.night=null;expressLabels()}
  if(baikal&&[3,4].includes(n))n=5;
  if(greek)n=min(5,n);
  env.weather=n;
@@ -8193,8 +8499,9 @@ function resizeNextFrame(){resizePending=needsDraw=true}
 function size(){
  resizePending=false;
  const pixels=hardware?[690000,1280000,2000000]:[320000,796000,1320000];
- cap=$('limitFps').checked?min(30,quality===0?24:60):(hardware?[24,60,60]:[18,30,36])[quality];
- resizeBuffer(min(pixels[quality]*res,ambient.on?(hardware?925000:525000):Infinity));needsDraw=true;
+ const normal=(hardware?[24,60,60]:[18,30,36])[quality];
+ cap=min($('limitFps').checked?30:60,ambient.on&&quality!==0?ambient.fps:normal);
+ resizeBuffer(min(pixels[quality],ambient.on&&quality!==2?(hardware?1080000:640000):Infinity)*res);needsDraw=true;
 }
 function setQuality(q){
  quality=q;res=1;
@@ -8247,7 +8554,7 @@ function bind(){
  });
  $('alps').onclick=()=>switchPlace(false);$('aegean').onclick=()=>switchPlace(true);
  $('line').onclick=()=>switchPlace('line');$('japan').onclick=()=>switchPlace('japan');
- bindArrivals();bindLiving();bindExpress();
+ bindArrivals();bindLiving();bindExpress();bindDiscoveries();
  $('duskHaru').onclick=()=>{panels();setMode('free');setTimeMode(0);setWeather(0);Object.assign(cam,homeView());hrsTarget=21.6;needsDraw=true};
  $('outside').onclick=()=>aboard()?setMode('follow',0):board(0);
  $('nextScene').onclick=skipLine;
@@ -8326,6 +8633,7 @@ function bind(){
    const i=hit(e);
    if(i===7)soundSignal();
    else if(i===8)radioSwitch();
+   else if(i===12)freshDrink();
    else if(i===9||i===11)performAction(0);
    else if(i===10)enterRoom();
    else if(i===-1)tapWater(e);
@@ -8393,7 +8701,8 @@ function bind(){
   if(k==='KeyY')wipeOnce();
   if(k==='KeyZ'&&aboard())useGlass();
   if(k==='KeyJ')takePhoto();
-  if(/^Digit[6-8]$/.test(k))board(Number(k.slice(-1))-6);
+  if(k==='Digit7'&&baikal)flyToIce();
+  else if(/^Digit[6-8]$/.test(k))board(Number(k.slice(-1))-6);
   if(k==='KeyG'){if($('ui').classList.contains('gone'))hideUI();panels('places')}
   if(k==='KeyX'){
    if(aboard()||motion.mode==='follow')performAction(motion.chosen);
@@ -8435,6 +8744,8 @@ function bind(){
 function hit(e){
  let closest=1,best=-1;
  if(isDome()){
+  const cup=windowPoint(-2.09,2.29,1.293);
+  if(cup.d>.12&&hypot(sceneX(e)*W/playWidth()-cup.x,sceneY(e)*H/playHeight()-cup.y)<.178*F/cup.d)return 12;
   for(const s of [-1,1]){
    const p=windowPoint(-7.31,2.4,s*1.48);
    if(p.d>.12&&hypot(sceneX(e)*W/playWidth()-p.x,sceneY(e)*H/playHeight()-p.y)<.245*F/p.d)return 9
@@ -8491,7 +8802,7 @@ function hover(e){
  if(!ready||$('ui').classList.contains('gone')||document.querySelector('.panel.show'))return hideHover();
  if(inside())return roomHover(e);
  selected=hit(e);if(selected<0)return hideHover();
- scene.classList.add('linked');let n=$('hover');n.textContent=selected===11?actionLabel(0):selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
+ scene.classList.add('linked');let n=$('hover');n.textContent=selected===12?words('Заказать ','Order ')+serviceName(!service.drink).toLowerCase():selected===11?actionLabel(0):selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
  n.style.left=clamp(e.clientX,116,innerWidth-116)+'px';n.style.top=max(8,e.clientY-43)+'px';n.style.opacity=1;
 }
 const down=c=>keys.has(c)?1:0;
@@ -8519,6 +8830,7 @@ function travelTo(x,y,z,a,pitch,dt,automatic){
  }
 }
 function followCamera(id,dt,isAuto){
+ if(baikal&&id===1){sealView();return}
  let p=subjects[id].pos;
  let range=[102,89,101,49,66][id]*zoom,dy=[36,23,9,10,19][id]*zoom;
  let a=p.a;
@@ -8534,7 +8846,7 @@ function followCamera(id,dt,isAuto){
  if(!id&&baikal)y=max(2.5,p.y+dy+range*idlePitch);
  if(greek)y=max(y,volcanicFloor(x,z)+7);
  for(let i=1;i<=5;i++){
-  const s=i/6;y=max(y,p.y+(max(ground(mix(px,x,s),mix(pz,z,s)),greek?volcanicFloor(mix(px,x,s),mix(pz,z,s)):0)+4-p.y)/s);
+  const s=i/6;y=max(y,p.y+(max(ground(mix(px,x,s),mix(pz,z,s)),greek?volcanicFloor(mix(px,x,s),mix(pz,z,s)):0)+(!id&&baikal?.45:4)-p.y)/s);
  }
  let pitch=clamp((p.y-y)/range+(isAuto?.06:.025),-.80,.26);
  travelTo(x,y,z,a,pitch,dt,isAuto)
@@ -8577,6 +8889,8 @@ function updateCamera(dt){
  const border=max(abs(cam.x)/860,abs(cam.z-55)/1120);
  if(border>1){cam.x/=border;cam.z=55+(cam.z-55)/border}
  let lower=ground(cam.x,cam.z)+4;
+ if(baikal&&motion.mode==='follow'&&motion.chosen===1)lower=.51;
+ if(baikal&&cam.z>-243&&cam.z<-162&&abs(cam.x+56+.34*(cam.z+202))<25)lower=max(lower,19*step(25,17,abs(cam.x+56+.34*(cam.z+202)))*step(-243,-231,cam.z)*step(-162,-175,cam.z));
  if(greek)lower=max(lower,volcanicFloor(cam.x,cam.z)+4,(38+env.tide*14)*step(98,57,hypot(cam.x-temple.x,cam.z-temple.z)));
  else if(!baikal&&cam.y>15)lower=max(lower,30*step(32,8,railDist(cam.x,cam.z)));
  for(let h of houses)if(abs(cam.x-h[0])<h[3]+22&&abs(cam.z-h[1])<h[3]+22)lower=max(lower,(h[2]+2)*step(h[3]+22,h[3],max(abs(cam.x-h[0]),abs(cam.z-h[1]))));
@@ -8625,7 +8939,8 @@ function tick(now){
  if(document.hidden||motion.paused&&!needsDraw){setTimeout(()=>tick(performance.now()),document.hidden?600:90)}else if(!hardware&&ready){
   // Leave some idle time between software frames. Eco favours CPU headroom.
   const minTime=1000/(ambient.on?min(cap,ambient.fps):cap);
-  setTimeout(()=>tick(performance.now()),clamp(max(minTime,frameCost*(quality===0?1.87:1.24)),minTime,185));
+  const pace=ambient.on&&quality!==0&&nextFrame>=now-1.05?clamp(nextFrame+minTime-now,minTime*.5,minTime+1):minTime;
+  setTimeout(()=>tick(performance.now()),min(185,max(pace,frameCost*(quality===0?1.87:ambient.on?1.13:1.24))));
  }else requestAnimationFrame(tick);
  if(!ready||travelling)return;
  if(ambient.on)checkSleep();
@@ -8636,7 +8951,7 @@ function tick(now){
  const elapsed=epoch?now-epoch:0;
  const target=ambient.on?min(cap,ambient.fps):arriving?min(30,cap):cap;
  const period=1000/target;
- if(hardware){
+ if(hardware||ambient.on&&quality!==0){
   if(epoch&&!needsDraw&&now<nextFrame-1.05)return;
   // Keep the cadence on 60, 120 and 144 Hz screens, even at 24 fps.
   nextFrame=epoch&&!needsDraw&&abs(nextFrame-now)<period*.94?nextFrame+period:now+period
@@ -8665,13 +8980,13 @@ function tick(now){
   hideTimer=setTimeout(()=>{seenHint=true;if(motion.mode==='auto')$('hint').style.opacity=0},9300);
  }
  totalCost+=performance.now()-started;countFrames++;
- if(!measured)measured=now;
+ if(!measured){measured=now;countFrames=totalCost=healthyFrames=slow=0}
  if(now-measured>1600){
   frameRate=Math.round(countFrames*1000/(now-measured));frameCost=totalCost/countFrames;countFrames=totalCost=0;measured=now;
   const overloaded=frameCost>1000/target*.85||frameRate<target*.62;
   slow=overloaded?slow+1:0;
-  if(slow>=2&&res>.44&&quality!==2&&W*H>277000){res=max(.44,res*.78);slow=0;resizeNextFrame()}
-  healthyFrames=!ambient.on&&!arriving&&!overloaded&&frameCost<period*.48&&frameRate>target*.88?healthyFrames+1:0;
+  if(slow>=2&&res>.36&&quality!==2&&W*H>277000){res=max(.36,res*max(.76,262000/(W*H)));slow=0;resizeNextFrame()}
+  healthyFrames=!arriving&&!overloaded&&frameCost<period*.48&&frameRate>target*.88?healthyFrames+1:0;
   if(healthyFrames>=7&&res<1&&quality!==2){res=min(1,res*1.14);healthyFrames=0;resizeNextFrame()}
  }
 }
@@ -8700,6 +9015,7 @@ bootGame();
 let travelling=false;
 const actionTimes=new Float64Array(6).fill(-5);
 function actionLabel(i){
+ if(baikal&&i===1)return words('Наблюдать за нырком','Watch a seal dive');
  if(baikal&&i===0)return team.fast?words('Перейти на рысь','Slow to a trot'):words('Ускорить упряжку','Run faster');
  return [
   greek?(actions.red?tr('Спустить алые паруса'):tr('Поднять алые паруса')):(actions.train?tr('Погасить свет в поезде'):tr('Зажечь свет в поезде')),
@@ -8712,7 +9028,7 @@ function actionLabel(i){
 }
 function refreshActions(){
  $('actItems').replaceChildren();
- for(let i of (baikal?[0,2,3]:[5,0,1,2,3,4])){
+ for(let i of (baikal?[0,1,2,3]:[5,0,1,2,3,4])){
   const b=document.createElement('button');
   b.innerHTML=icon(i===5?(greek?'ruins':'bell'):subjects[i].icon)+actionLabel(i);
   b.onclick=()=>performAction(i,true);$('actItems').append(b)
@@ -8727,6 +9043,7 @@ function performAction(i,fromMenu=false){
   setMode('free');Object.assign(cam,homeView());vX=vZ=vY=0
  }
  if(i!==5&&fromMenu&&!aboard())setMode('follow',i);
+ if(baikal&&i===1){if(motion.mode!=='follow'||motion.chosen!==1)visitSeals();sealDive();return}
  if(baikal&&!i){
   team.fast=!team.fast;notify(team.fast?words('Упряжка · галоп','Dogs · gallop'):words('Упряжка · рысь','Dogs · trot'));
   if(sound&&+$('volume').value)sound.event(12,0,.4);
@@ -8772,7 +9089,7 @@ function placeLabels(){
  for(const i of (endless?[0]:[0,1,2])){
   const b=document.createElement('button');b.innerHTML=icon(subjects[i].icon)+onboardName(i)+'<span>'+(i+6)+'</span>';b.hidden=baikal&&i===1;b.onclick=()=>board(i);$('rideItems').append(b)
  }
- Array.from($('subjectItems').children).forEach((b,i)=>{b.hidden=baikal&&(i===1||i===4);b.innerHTML=icon(subjects[i].icon)+subjects[i].name+'<span>'+(i+1)+'</span>'});
+ Array.from($('subjectItems').children).forEach((b,i)=>{b.hidden=baikal&&i===4;b.innerHTML=icon(subjects[i].icon)+subjects[i].name+'<span>'+(i+1)+'</span>'});
  refreshActions()
 }
 function nightAtVolcano(){

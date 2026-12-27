@@ -1,5 +1,5 @@
 'use strict';
-const ambient={on:false,fps:24,until:0,gain:1,angles:0,turn:0,weather:0,timer:null,enabled:true,next:0,offset:0};
+const ambient={on:false,fps:60,until:0,gain:1,angles:0,turn:0,weather:0,timer:null,enabled:true,next:0,offset:0};
 const mixLevels={forestMix:.85,carsMix:.82,rainMix:.86,musicMix:.78};
 const savedKey='elsewhere.quiet.08';
 const optionIds=['localTime','wander','changing','encounters','keep','limitFps','sway','wiper','stops'];
@@ -10,7 +10,7 @@ function readPrefs(){
  if(f&&f.rev===8){
   for(const id of optionIds)if(typeof f[id]==='boolean')$(id).checked=f[id];
   for(const key in mixLevels){if(Number.isFinite(f[key])){mixLevels[key]=clamp(f[key]);$(key).value=Math.round(mixLevels[key]*100)}}
-  if([15,24,30].includes(f.pace))$('pace').value=f.pace;
+  if([15,24,30,45,60].includes(f.pace)&&(f.smooth||f.pace!==24))$('pace').value=f.pace;
   if([0,5,15,30,60,120].includes(f.nap))$('nap').value=f.nap;
   setQuality(clamp(f.quality|0,0,2));storedVolume=clamp(f.volume||35,1,100);
   seat.sway=$('sway').checked;seat.wipers=$('wiper').checked;route.stops=$('stops').checked;
@@ -42,7 +42,7 @@ function rememberPrefs(){
  if(!prefsReady||travelling)return;
  try{
   if(!$('keep').checked){localStorage.removeItem(savedKey);return}
-  let f={rev:8,place:tripKey(),room:inside(),pan:retreat.pan,tilt:retreat.tilt,open:retreat.open,lamp:retreat.lamp,fire:retreat.hearth,sky:env.weather,lava:vent.stage,seed:route.seed,quality,volume:storedVolume,pace:+$('pace').value,nap:+$('nap').value,time:modeTime,hour:env.hour,winter:env.winter,lake:drive.lake,line:drive.line,...mixLevels};
+  let f={rev:8,smooth:1,place:tripKey(),room:inside(),pan:retreat.pan,tilt:retreat.tilt,open:retreat.open,lamp:retreat.lamp,fire:retreat.hearth,sky:env.weather,lava:vent.stage,seed:route.seed,quality,volume:storedVolume,pace:+$('pace').value,nap:+$('nap').value,time:modeTime,hour:env.hour,winter:env.winter,lake:drive.lake,line:drive.line,...mixLevels};
   for(let id of optionIds)f[id]=!!$(id).checked;
   localStorage.setItem(savedKey,JSON.stringify(f))
  }catch{$('ambientNote').textContent=tr('Браузер ограничил сохранение. Настройки действуют в этой вкладке.')}
@@ -74,9 +74,9 @@ function startAmbient(){
  if(arriving)depart(true);
  panels();hideHover();if(motion.paused)setPause(false);
  const delay=+$('nap').value;
- Object.assign(ambient,{on:true,angles:clock,turn:clock+38,weather:clock+36,fps:+$('pace').value||24,
+ Object.assign(ambient,{on:true,angles:clock,turn:clock+38,weather:clock+36,fps:+$('pace').value||60,
   until:delay?Date.now()+delay*60000:0,gain:1,offset:inside()?retreat.pan:0,tilt:inside()?retreat.tilt:0,base:!endless&&!inside()?{...cam}:null});
- if($('localTime').checked)setTimeMode(0);
+ if($('localTime').checked){if(service.night)endNightRun();setTimeMode(0)}
  if(!$('ui').classList.contains('gone'))hideUI();
  document.body.classList.add('screening');
  if(delay)ambient.timer=setInterval(checkSleep,1000);
@@ -97,7 +97,7 @@ function livingStep(dt){
   if($('localTime').checked){
    const date=new Date();env.hour=date.getHours()+date.getMinutes()/60+floor(date.getSeconds()/10)/360;hrsTarget=null
   }
-  if($('changing').checked&&clock>a.weather){
+  if(!service.night&&$('changing').checked&&clock>a.weather){
    let choices=baikal?[0,1,2,5,6]:greek?[0,1,2,3,4]:env.winter?[1,2,5,6]:[0,1,2,3,4,0,1];
    if(env.weather===4||env.weather===3)choices=[0,1];
    let options=choices.filter(x=>x!==env.weather);
@@ -112,7 +112,7 @@ function livingStep(dt){
     }else if(aboard()){exchangeSeat();panels()}
     else if(endless){idleYaw=(a.next++%3-1)*.92}
     else if(motion.mode==='free'){setMode('auto');autoT=0}
-    else if(motion.mode==='follow')setMode('follow',baikal?({0:2,2:3,3:0})[motion.chosen]:(motion.chosen+1)%5)
+    else if(motion.mode==='follow')setMode('follow',baikal?({0:1,1:2,2:3,3:0})[motion.chosen]:(motion.chosen+1)%5)
    }
    if(inside()){
     const k=1-exp(-dt*.38);
@@ -404,7 +404,7 @@ function localAir(){
    mote(x+age*age*2.35+.083*sin(8*age+t),lodge.y+3.81+age*3.92,z+age*.71,.196+age*.761,0xd1c9bd,.214*(1-age)*(.48+.52*daylight),0,56)
   }
  }
- if(alpine()&&env.rain<.26)for(let k=0;k<min(houses.length,40);k+=5){
+ if(!baikal&&alpine()&&env.rain<.26)for(let k=0;k<min(houses.length,40);k+=5){
   const [x,z,y]=houses[k];
   if(x===lodge.x&&z===lodge.z)continue;
   for(let j=0;j<6;j++){

@@ -2,13 +2,14 @@
 // A single trip survives switching camera, stopping at stations and taking a break.
 const glassTail={ticket:false,chosen:false,index:0,pose:null,mesh:null};
 const isDome=()=>endless&&glassTail.chosen&&aboard(0);
-const domeSeats=[[-4.82,0,PI,.058],[-4.07,.82,-1.78,.036],[-4.07,-.82,1.78,.036],[-2.8,0,PI,.52]];
-const domeName=i=>[words('Заднее окно','Rear window'),words('Слева','Left'),words('Справа','Right'),words('Под куполом','Glass roof')][i];
+const domeSeats=[[-4.82,0,PI,.058],[-4.07,.82,-1.78,.036],[-4.07,-.82,1.78,.036],[-2.8,0,PI,.52],[-2.15,-.024,-1.59,-.283]];
+const domeName=i=>[words('Заднее окно','Rear window'),words('Слева','Left'),words('Справа','Right'),words('Под куполом','Glass roof'),words('Столик у окна','Café window')][i];
 const domeTitle=()=>words('Панорамный вагон','Panoramic coach');
-const endPanorama=()=>{glassTail.chosen=glassTail.ticket=false;glassTail.index=0};
+const endPanorama=()=>{endNightRun();glassTail.chosen=glassTail.ticket=false;glassTail.index=0};
 function openDome(i=0){
  if(!endless||travelling||isPortal&&!glassTail.ticket)return;
  if(arriving)depart(true);
+ if(i===teaSeat&&glassTail.index!==teaSeat)service.poured=clock;
  glassTail.chosen=true;glassTail.index=i;seat.other=false;seat.scope=false;
  setMode('ride',0);lineStep(0);animateObjects();centerSeat();refreshMode();
  notify(domeTitle()+' · '+domeName(i))
@@ -67,6 +68,7 @@ function domeShell(){
   rod(-7.561,1.913,0,.152,.022,3.756,gold);
   rod(7.61,1.1,0,.121,2.81,3.78,wood);rod(7.51,1.115,0,.083,2.62,1.086,green);
   rod(7.45,2.26,0,.027,1.286,.832,0x384551);
+  coffeeTable();
   glassTail.mesh={v:new Float32Array(current.vert),p:new Float32Array(current.vert.length),colors:new Uint32Array(current.tint),light:new Uint8Array(current.lamp)};
   current=dst;origin(...world)
  }
@@ -133,8 +135,8 @@ function requestFeature(k){
  $('passTitle').textContent=train?domeTitle():words('Озеро Байкал','Lake Baikal');
  $('passImage').src=train?thumbnails.dome:thumbnails.sled;
  $('passInfo').textContent=ad?(train?
-  words('Четыре места в хвосте поезда. Билет действует до возврата на главный экран, смены карты, перезапуска или нового маршрута.','Four seats at the back of the train. Your ticket lasts until you return to the start screen, switch maps, restart or begin a new route.'):
-  words('Сани с шестёркой собак, зимовье и полёт над прозрачным льдом. Возвращайся на карту сколько угодно в течение 24 часов.','Ride a six-dog sled, warm up in a winter cabin or fly over the frozen lake. Revisit as often as you like for 24 hours.')):
+  words('Пять мест, столик с кофе и звёздный рейс под куполом. Билет действует до возврата на главный экран, смены карты, перезапуска или нового маршрута.','Five seats, a café table and a starlight run under glass. Your ticket lasts until you return to the start screen, switch maps, restart or begin a new route.'):
+  words('Прокатись на упряжке по ледяному гроту и понаблюдай за нерпами. Возвращайся на карту сколько угодно в течение 24 часов.','Ride a dog sled through the ice grotto and watch the seals. Revisit as often as you like for 24 hours.')):
   words('Сейчас просмотр недоступен. Попробуй позже.','Video unavailable right now. Try again later.');
  $('passWatch').hidden=!ad;
  $('passWatch').textContent=train?words('Смотреть рекламу · 1 поездка','Watch ad · 1 trip'):words('Смотреть рекламу · Байкал на 24 ч','Watch ad · Baikal for 24h');
@@ -156,6 +158,7 @@ function bindExpress(){
 }
 function expressLabels(){
  if(!document.documentElement)return;
+ discoveryLabels();
  const ad=words('Реклама','Ad'),open=passValid('looks'),ice=passValid('baikal');
  const badge=words('Байкал','Baikal');
  $('baikal').innerHTML=icon('winter')+badge+'<span>'+(ice?words('Сибирь','Siberia'):ad+' · 24 '+words('ч','h'))+'</span>';
@@ -168,7 +171,7 @@ function expressLabels(){
   const caption=icon('dome')+domeTitle()+(passValid('dome')?'':' · '+ad);
   $('domeBtn').innerHTML=$('vistaDome').innerHTML=caption;
   $('domePlaces').replaceChildren();$('domePlaces').hidden=!passValid('dome');
-  if(passValid('dome'))for(let i=0;i<4;i++){
+  if(passValid('dome'))for(let i=0;i<domeSeats.length;i++){
    const btn=bookButton($('domePlaces'),domeName(i),()=>openDome(i));
    selectButton(btn,isDome()&&glassTail.index===i)
   }

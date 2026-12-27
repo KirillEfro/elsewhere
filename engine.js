@@ -393,7 +393,7 @@ function drawScene(){
  const stillRoom=inside()&&!drag?.moved&&!down('ArrowLeft')&&!down('ArrowRight')&&!down('ArrowUp')&&!down('ArrowDown')&&!(ambient.on&&(retreat.pan!==ambient.offset||retreat.tilt!==ambient.tilt));
  // The bridge vista and a train at a standstill can share the shore cache.
  const railStill=endless&&!inside()&&(arriving||route.v===0&&route.dark===0);
- let stationary=(!endless||railStill)&&(stillRoom||!inside()&&(arriving||motion.mode==='free'||railStill)&&!drag&&keys.size===0)&&abs(vX)+abs(vZ)+abs(vY)<.005&&modeTime===0&&hrsTarget===null&&env.weather!==4&&abs(env.rain-lastRain)<.001&&abs(env.mist-lastMist)<.001&&abs(env.cloud-lastCloud)<.001;
+ let stationary=(!endless||railStill)&&(stillRoom||!inside()&&(arriving||motion.mode==='free'||baikal&&motion.mode==='follow'&&motion.chosen===1||railStill)&&!drag&&keys.size===0)&&abs(vX)+abs(vZ)+abs(vY)<.005&&modeTime===0&&hrsTarget===null&&env.weather!==4&&abs(env.rain-lastRain)<.001&&abs(env.mist-lastMist)<.001&&abs(env.cloud-lastCloud)<.001;
  let tag=stationary?[endless?route.s:null,cam.yaw,cam.pitch,cam.x,cam.y,cam.z,env.hour,W,H,F,env.weather,env.snow,env.tide,Math.round(env.wet*24),Math.round(env.rain*80),Math.round(env.cloud*80),Math.round(env.mist*80),ambient.enabled,floor(clock/28)].join(','):null;
  lastRain=env.rain;lastMist=env.mist;lastCloud=env.cloud;
  if(hardware){hardware.paint(tag);return}

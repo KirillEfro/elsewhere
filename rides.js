@@ -7,7 +7,7 @@ const inCab=()=>aboard(0)&&!greek&&!baikal;
 const onboardName=i=>baikal&&i===0?words("Сани","Dog sled"):i===2?tr('Корзина шара'):i===1?tr('Палуба парома'):greek?tr('Алые паруса'):tr('Кабина поезда');
 const ridePitch=()=>isDome()?domeSeats[glassTail.index][3]:baikal&&aboard(0)?(seat.other?-.16:-.205):inCab()?(seat.other?-.205:-.073):aboard(2)?(seat.other?-.331:-.148):aboard(1)?[-.125,-.171,-.168][seat.deck]:seat.other?-.307:-.188;
 const movableSeat=()=>aboard();
-const exchangeName=()=>isDome()?domeName((glassTail.index+1)%4):baikal&&aboard(0)?(seat.other?words("В сани","Passenger"):words("На полозья","Musher")):inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
+const exchangeName=()=>isDome()?domeName((glassTail.index+1)%domeSeats.length):baikal&&aboard(0)?(seat.other?words("В сани","Passenger"):words("На полозья","Musher")):inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
 function useGlass(){
  seat.scope=!seat.scope;
  seat.zoom=seat.scope?2.45:1;
@@ -17,7 +17,7 @@ function useGlass(){
 }
 function exchangeSeat(){
  if(!movableSeat())return;
- if(isDome()){openDome((glassTail.index+1)%4);return}
+ if(isDome()){openDome((glassTail.index+1)%domeSeats.length);return}
  releaseSignal();
  seat.deck=aboard(1)?(seat.deck+1)%3:0;
  seat.other=aboard(1)?seat.deck!==0:!seat.other;
@@ -50,7 +50,7 @@ function centerSeat(){
 }
 function board(i){
  if(!ready||travelling||endless&&i!==0||baikal&&i===1)return;
- if(endless)glassTail.chosen=false;
+ if(endless){endNightRun();glassTail.chosen=false}
  keys.clear();drag=null;
  seat.other=seat.scope=false;seat.deck=0;setMode('ride',i);centerSeat();seat.lastRail=floor((endless?route.metres:drive.travel)/13);
  if(sound)ambience()

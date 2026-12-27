@@ -372,8 +372,8 @@ body:has(#photoGoal:not([hidden])) #hudMessage{top:26%}
 .reward{background:var(--cream);color:#10313b;padding:12px 8px;width:100%;border-radius:12px;font-weight:500;white-space:normal}
 .reward:hover,.reward:focus-visible{background:#fffaf0}
 #passCancel{justify-content:center;margin-top:8px}
-#vistaDome{font-size:15px;position:relative;padding:10px 17px;border-radius:22px;border:1px solid #ffe6af99;background:#13293293;margin:-5px 0 15px}
-#vistaDome:hover{background:#132932c9}
+#lakeTrips{display:flex;gap:10px}#lakeTrips button,#vistaDome{font-size:15px;position:relative;padding:10px 17px;border-radius:22px;border:1px solid #ffe6af99;background:#13293293;margin:-5px 0 15px}
+#lakeTrips button{color:var(--cream)}#lakeTrips button:hover,#vistaDome:hover{background:#132932c9}
 #domePlaces{grid-template-columns:1fr 1fr;gap:6px;margin:3px 0}
 #domePlaces button{font-size:13px;padding:9px 5px;background:#ffffff0d;border-radius:9px;border:1px solid #ffffff18}
 #domePlaces button:hover{background:#ffffff24}
@@ -394,12 +394,15 @@ body:has(#photoGoal:not([hidden])) #hudMessage{top:26%}
 @media(max-width:861px){
  #atlas button{min-width:0}#atlas{gap:9px}
  body:not(.arriving) #quick #keys{display:none}
- #vistaDome{font-size:13px;padding:8px 11px;margin:0 0 10px}
+ #lakeTrips button,#vistaDome{font-size:13px;padding:8px 11px;margin:0 0 10px}
 }
 @media(max-width:690px){body:not(.arriving) #brand{display:none}}
 @media(max-width:520px){body.arriving #brand{display:none}#atlas button{font-size:12px}}
 @media(max-height:500px){
  #atlas .hasAd:after{display:none}
- #vistaDome{font-size:12px;padding:5px 10px;margin-bottom:7px}
+ #lakeTrips button,#vistaDome{font-size:12px;padding:5px 10px;margin-bottom:7px}
 }
 @media(max-width:380px){#quick{gap:2px}body:not(.arriving) #quick #backgroundKey{display:none}}
+#domePlaces button:nth-child(5){grid-column:span 2}
+#nightRun,#coffeeOrder,#iceTools button{color:var(--cream);font-size:14px}
+#lakeTrips button{background:#102b3c9c}
