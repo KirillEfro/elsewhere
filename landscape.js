@@ -233,6 +233,7 @@ function drawSky(stagger=false){
  const rows=max(abs(view.top-roundH),abs(view.bottom-1-roundH))+1;
  const tintC=fade(fade(hex(0x344968),hex(0xfaf8f1),daylight),hex(0xffecd0),gold);
  const bankColor=fade(hex(0x192a3d),hex(0x5d768f),daylight);
+ const lightStrength=glowPower(),sway=.042*sin(clock*.096);
  const cloudC=fade(tintC,hex(0x415673),shroud*.64);
  for(let x=view.left+(stagger?skyPhase++%12:0);x<view.right;x+=stagger?12:1){
   let v=(x-mid)/F,ang=cam.yaw+Math.atan(v),l=1/sqrt(1+v*v);
@@ -240,6 +241,13 @@ function drawSky(stagger=false){
   let d=dx*dx,inc=l/F,shine=brt*halo*exp(-2.8*d);
   const coord=ang*skyStep*.25+cloudShift,c1=(floor(coord)&1023)<<8,c2=(c1+256)&262143,fx=coord-floor(coord);
   const cp=clamp(.22*gold*shine-shroud*.06);
+  let edge,echo,rays;
+  if(lightStrength>.001){
+   const a=ang+sway,wave=sin(a*4+clock*.13);
+   edge=.315+.105*wave+.046*sin(a*9-clock*.14)+.019*sin(a*24+wave*2);
+   echo=.5-.114*sin(a*6-clock*.09)+.031*sin(a*21+clock*.2);
+   rays=lightStrength*(.78+.15*sin(a*113+wave*3)+.07*sin(a*277))
+  }
   const stormMask=env.weather===4?.49*step(-210,210,env.band-510*(sin(ang)*wetX+cos(ang)*wetZ)):0;
   for(let i=firstRow;i<rows;i++){
    let top=roundH-i,btm=roundH+i;
@@ -259,6 +267,12 @@ function drawSky(stagger=false){
      let gl=brt*halo*min(1,.31/(1+ds*19)+.46/(1+ds*78)+.61/(1+ds*780));
      c=composite(c,bloom,gl);
      
+    }
+    if(rays&&h<1.6){
+     const u=h-edge,w=h-echo;
+     const a=step(-.075,.008,u)*exp(-max(0,u)*5.7)*rays;
+     const b=step(-.10,.014,w)*exp(-max(0,w)*6.8)*rays;
+     c=rgb((c&255)+a*28+b*77,(c>>8&255)+a*163+b*41,(c>>16&255)+a*112+b*135)
     }
     const cl=cloudDensity(c1,c2,fx,h);
     opacity=step(.525-cover,.679-cover,cl);

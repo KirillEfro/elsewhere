@@ -102,7 +102,7 @@ void main(){
 const skyFS=`#version 300 es
 `+uniforms+`
 uniform highp sampler2D picture,heights,palette,banks,skyColors,zMap,noiseTex;
-uniform float bearing;
+uniform float bearing,aurora;
 out vec4 col;
 float wrapAngle(float a){return mod(a+3.14159265,6.2831853)-3.14159265;}
 vec3 back(vec2 p,float dx,float ang,float ln){
@@ -122,6 +122,18 @@ vec3 back(vec2 p,float dx,float ang,float ln){
   float d=dx*dx+(h-ay)*(h-ay);
   c=mix(c,glow,brt*halo*min(1.,.31/(1.+d*19.)+.46/(1.+d*78.)+.61/(1.+d*780.)));
   if(p.y<view.w)c=mix(c,disc,brt*(1.-smoothstep(.00062,.00076,d)));
+  // The sky and its reflection share a slow, folded curtain behind the clouds.
+  if(aurora>.001 && h<1.6){
+    float a=ang+.042*sin(time*.096);
+    float wave=sin(a*4.+time*.13);
+    float hem=.315+.105*wave+.046*sin(a*9.-time*.14)+.019*sin(a*24.+wave*2.);
+    float ribs=.78+.15*sin(a*113.+3.*wave)+.07*sin(a*277.);
+    float r=h-hem;
+    float veil=smoothstep(-.075,.008,r)*exp(-max(0.,r)*5.7);
+    float r2=h-(.5-.114*sin(a*6.-time*.09)+.031*sin(a*21.+time*.2));
+    float echo=smoothstep(-.10,.014,r2)*exp(-max(0.,r2)*6.8);
+    c+=aurora*ribs*(veil*vec3(.11,.64,.44)+echo*vec3(.30,.16,.53));
+  }
   // Same radial coordinates and texel centres as cloudDensity on the CPU.
   float radius=255./(1.+1.4*h);
   float cc=texture(banks,vec2((255.5-radius)/256.,gx+(time*.52+.5)/1024.)).r;
@@ -259,7 +271,7 @@ function makeRenderer(){
   gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   let loc={};
-  for(let n of ['eye','view','storm','dir','grade','fog','weather','sun','time','bearing','source','season','cabin','heat','tunnel'])loc[n]=gl.getUniformLocation(p,n);
+  for(let n of ['eye','view','storm','dir','grade','fog','weather','sun','time','bearing','source','season','cabin','heat','tunnel','aurora'])loc[n]=gl.getUniformLocation(p,n);
   return {p,loc}
  }
  const resources=[];
@@ -405,7 +417,7 @@ function makeRenderer(){
   gl.uniform4f(u.sun,lightAz,sunY,gold,dusk);
   gl.uniform2f(u.source,lightEl,lightPower);
   gl.uniform4f(u.season,env.snow,greek?1:0,env.tide,rain);
-  gl.uniform1f(u.tunnel,endless?route.dark:0);gl.uniform1f(u.heat,volcanicHeat());gl.uniform1f(u.bearing,cam.yaw);gl.uniform1f(u.time,clock);gl.uniform1f(u.cabin,seat.light*(1-.38*daylight*(endless?1-route.dark:1)))
+  gl.uniform1f(u.aurora,glowPower());gl.uniform1f(u.tunnel,endless?route.dark:0);gl.uniform1f(u.heat,volcanicHeat());gl.uniform1f(u.bearing,cam.yaw);gl.uniform1f(u.time,clock);gl.uniform1f(u.cabin,seat.light*(1-.38*daylight*(endless?1-route.dark:1)))
  }
  let firstPalette=true;
  const palette=new Uint8Array(lut.buffer,0,512),rowData=new Uint8Array(skyRow.buffer);

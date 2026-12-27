@@ -1,11 +1,11 @@
 'use strict';
 let fixedMeshes=0;
 const subjects=[
- {name:'Альпийский экспресс',icon:'train',size:10},
- {name:'Озёрный паром',icon:'boat',size:16},
- {name:'Воздушный шар',icon:'balloon',size:14},
- {name:'Стая птиц',icon:'bird',size:9},
- {name:'Парусник',icon:'sail',size:9}
+ {name:tr('Альпийский экспресс'),icon:'train',size:10},
+ {name:tr('Озёрный паром'),icon:'boat',size:16},
+ {name:tr('Воздушный шар'),icon:'balloon',size:14},
+ {name:tr('Стая птиц'),icon:'bird',size:9},
+ {name:tr('Парусник'),icon:'sail',size:9}
 ];
 const actions={train:false,lanterns:false,boost:false,spread:false,sail:true,red:true,rise:0,wing:0,rig:1,rigRed:1,lastBell:-30};
 function updateActions(dt){
@@ -16,9 +16,9 @@ function updateActions(dt){
  actions.rigRed=mix(actions.rigRed,+actions.red,k);
 }
 function chooseSubjects(){
- Object.assign(subjects[0],greek?{name:'Алые паруса',icon:'sail',size:14}:{name:japan?'Экспресс «Хару»':'Альпийский экспресс',icon:'train',size:10});
- subjects[1].name=greek?'Морской паром':'Озёрный паром';
- subjects[3].name=greek?'Морские чайки':'Стая птиц'
+ Object.assign(subjects[0],greek?{name:tr('Алые паруса'),icon:'sail',size:14}:{name:japan?tr('Экспресс «Хару»'):tr('Альпийский экспресс'),icon:'train',size:10});
+ subjects[1].name=greek?tr('Морской паром'):tr('Озёрный паром');
+ subjects[3].name=greek?tr('Морские чайки'):tr('Стая птиц')
 }
 let railT=-.026;
 const motion={rate:1,mode:'auto',chosen:0,paused:false};

@@ -6,7 +6,7 @@ const eruption=()=>greek&&env.weather===5?vent.stage:0;
 const volcanicHeat=()=>[0,.34,.73,1][eruption()]*(.95+.034*sin(3.2*clock)+.016*sin(clock*7.7));
 function volcanoUI(){
  Array.from($('stages').children).forEach((el,i)=>selectButton(el,i===vent.stage));
- $('stageNote').textContent=['Остров спит. Над кратером поднимается тонкая струйка пара.','Кратер тлеет. В сумерках над островом видно зарево.','Лава стекает по склонам. У воды клубится пар.','Над кратером взлетают раскалённые камни и поднимается столб пепла.'][vent.stage]
+ $('stageNote').textContent=[tr('Остров спит. Над кратером поднимается тонкая струйка пара.'),tr('Кратер тлеет. В сумерках над островом видно зарево.'),tr('Лава стекает по склонам. У воды клубится пар.'),tr('Над кратером взлетают раскалённые камни и поднимается столб пепла.')][vent.stage]
 }
 function volcanoView(){
  return {x:-78,y:70,z:-264,yaw:atan2(108,336),pitch:.011}

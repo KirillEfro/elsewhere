@@ -21,7 +21,7 @@ function soundscape(){
   ac.decodeAudioData(bytes.buffer).then(audio=>{
    const player=ac.createBufferSource();player.buffer=audio;player.loop=true;player.playbackRate.value=rate;
    player.connect(bus);player.start(0,Math.random()*audio.duration*.42)
-  }).catch(()=>notify('Браузер не смог открыть один из фоновых звуков'));
+  }).catch(()=>notify(tr('Браузер не смог открыть один из фоновых звуков')));
   return {gain:bus.gain,pan:panner.pan}
  }
  function texture(freq,mode){
@@ -67,7 +67,7 @@ function soundscape(){
   const voice=liveHorn={};
   const buf=await sample('horn');
   if(voice.cancel||!inCab()||motion.paused||document.hidden||!+$('volume').value||voice.released&&liveHorn)return;
-  if(!buf){if(liveHorn===voice)liveHorn=null;notify('Не удалось загрузить гудок');return}
+  if(!buf){if(liveHorn===voice)liveHorn=null;notify(tr('Не удалось загрузить гудок'));return}
   const bus=voice.gain=ac.createGain(),t=voice.start=ac.currentTime;
   bus.connect(airFilter);bus.connect(echo);
   bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(.76*mixLevels.carsMix,t+.031);
@@ -89,7 +89,7 @@ function soundscape(){
   if(!on)return;
   const buf=await sample('radio');
   if(serial!==stationSerial)return;
-  if(!buf){seat.radio=false;refreshMode();notify('Не удалось загрузить мелодию');return}
+  if(!buf){seat.radio=false;refreshMode();notify(tr('Не удалось загрузить мелодию'));return}
   const src=ac.createBufferSource(),lp=ac.createBiquadFilter(),level=ac.createGain(),stereo=panNode();
   lp.type='lowpass';lp.frequency.value=5600;
   src.buffer=buf;src.loop=true;
@@ -173,20 +173,20 @@ function soundscape(){
 }
 function setVolume(n){
  if(!n)releaseSignal();
- if(n&&!sound)try{sound=soundscape()}catch{notify('Звук недоступен в этом браузере');return}
- if(n){storedVolume=n;if(sound.ac.state==='suspended')sound.ac.resume().catch(()=>{})}
- $('volume').value=n;$('volumeValue').textContent=n?n+'%':'Выкл.';
- tip('sound',(n?'Выключить':'Включить')+' звук · M');changeIcon('sound',n?'volume':'mute');selectButton($('sound'),n>0);
+ if(n&&!sound)try{sound=soundscape()}catch{notify(tr('Звук недоступен в этом браузере'));return}
+ if(n){storedVolume=n;if(!blockedByPlatform()&&sound.ac.state==='suspended')sound.ac.resume().catch(()=>{})}
+ $('volume').value=n;$('volumeValue').textContent=n?n+'%':tr('Выкл.');
+ tip('sound',(n?tr('Выключить'):tr('Включить'))+tr(' звук · M'));changeIcon('sound',n?'volume':'mute');selectButton($('sound'),n>0);
  ambience()
 }
 function ambience(){
  if(!sound)return;
- let ac=sound.ac,t=ac.currentTime,n=(motion.paused||document.hidden&&!ambient.on)?0:+$('volume').value*.01*ambient.gain;
+ let ac=sound.ac,t=ac.currentTime,n=(motion.paused||blockedByPlatform()||document.hidden&&!ambient.on)?0:+$('volume').value*.01*ambient.gain;
  if(n>0&&ac.state==='suspended')ac.resume().catch(()=>{});
  const aim=(p,value,s=.4)=>p?.setTargetAtTime(value,t,s);
  aim(sound.master,n,.077);
  if(n===0&&!sound.suspending&&ac.state==='running'){
-  sound.suspending=true;setTimeout(()=>{sound.suspending=false;if(!+$('volume').value||motion.paused||document.hidden&&!ambient.on)ac.suspend().catch(()=>{})},460)
+  sound.suspending=true;setTimeout(()=>{sound.suspending=false;if(!+$('volume').value||motion.paused||blockedByPlatform()||document.hidden&&!ambient.on)ac.suspend().catch(()=>{})},460)
  }
  if(!n)return;
  sound.positionMusic();

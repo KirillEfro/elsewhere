@@ -45,7 +45,7 @@ function rememberPrefs(){
   let f={rev:8,place:tripKey(),room:inside(),pan:retreat.pan,tilt:retreat.tilt,open:retreat.open,lamp:retreat.lamp,fire:retreat.hearth,sky:env.weather,lava:vent.stage,seed:route.seed,quality,volume:storedVolume,pace:+$('pace').value,nap:+$('nap').value,time:modeTime,hour:env.hour,winter:env.winter,lake:drive.lake,line:drive.line,...mixLevels};
   for(let id of optionIds)f[id]=!!$(id).checked;
   localStorage.setItem(savedKey,JSON.stringify(f))
- }catch{$('ambientNote').textContent='Браузер ограничил сохранение. Настройки действуют в этой вкладке.'}
+ }catch{$('ambientNote').textContent=tr('Браузер ограничил сохранение. Настройки действуют в этой вкладке.')}
 }
 function bindLiving(){
  $('launchLight').onclick=launchLight;
@@ -66,7 +66,7 @@ function bindLiving(){
 function checkSleep(){
  if(!ambient.on||!ambient.until)return;
  let t=(ambient.until-Date.now())/1000;ambient.gain=clamp(t/22);
- if(t<=0){stopAmbient(true);setPause(true);notify('Таймер сна · Пробел для продолжения')}
+ if(t<=0){stopAmbient(true);setPause(true);notify(tr('Таймер сна · Пробел для продолжения'))}
  else if(document.hidden&&sound)ambience()
 }
 function startAmbient(){
@@ -130,7 +130,7 @@ function clearWindow(){
 }
 function glassUV(e){
  if(!inside())return null;
- const u=(e.clientX*W/innerWidth-mid)/F,v=(hz-e.clientY*H/innerHeight)/F;
+ const u=(sceneX(e)*W/playWidth()-mid)/F,v=(hz-sceneY(e)*H/playHeight())/F;
  const z=cos(retreat.pan)-u*sin(retreat.pan);if(z<=.1)return null;
  const t=(paneZ()-.056)/z,x=(sin(retreat.pan)+u*cos(retreat.pan))*t,y=1.42+v*t;
  const b=sillHeight()+.032,top=sashTop();

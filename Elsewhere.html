@@ -289,6 +289,76 @@ body.screening #hudMessage,body.screening #hover{display:none}
 .edition{font-size:12px;letter-spacing:.055em;color:var(--cream);margin:-7px 0 12px}
 @media(max-width:775px) and (min-height:501px){#arrival{align-items:flex-start}}
 @media(max-width:396px){#quick button{width:34px;height:34px}body.arriving #brand{left:13px;font-size:17px}}
+/* Postcards, developed in the landscape. */
+#quick #localeButton{font-size:14px;letter-spacing:.025em}
+body:not(.arriving) #localeButton,body:not(.arriving) #albumCaption{display:none}
+body.arriving #quick #albumKey{width:auto;padding:0 16px;background:#1029389c;font-size:14px}
+#albumCaption{white-space:pre}
+#albumKey svg{width:21px;height:21px}
+#albumPanel{z-index:5;width:min(454px,100% - 24px);max-height:calc(100% - 108px);background:linear-gradient(145deg,#19323cf7,#102630fa);overscroll-behavior:contain}
+#albumPanel h3{margin:0 40px 14px 0;font-size:26px}
+#albumPanel p{color:#d2dfdf;font-size:14px;line-height:1.45}
+#albumPanel button{font-size:14px;line-height:1.22}
+#daily{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:14px 15px;border-radius:14px;background:radial-gradient(ellipse at 87% -45%,#bfd9b349,transparent 70%),linear-gradient(140deg,#24565b,#21424a);border:1px solid #b8ffdf2b}
+#daily small,#daily strong,#daily span{grid-column:1}
+#daily small{color:#ffe8b7;text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+#daily strong{font:20px/1.25 Lora,serif}
+#daily button{grid-area:1/2/4/3;max-width:118px}
+#albumPanel :is(.cream,.outline){min-height:36px;padding:8px 14px;line-height:1.25}
+.cream{color:#142f38;background:var(--cream)}
+.cream:hover{background:#fffaf0}
+.outline{border:1px solid #ffefc980;color:var(--cream)}
+.bookRow,#editions,#albumDetail,#auroraBar{display:flex;align-items:center;gap:9px}
+.bookRow{justify-content:space-between;margin:16px 0 7px;font-size:15px}
+#stamps{color:var(--cream)}
+#editions{flex-wrap:wrap;gap:1px;margin:0 -4px 9px}
+#editions button{padding:7px 8px;color:#dfebec}
+#editions button.on{background:#b4d7d52b;color:var(--cream)}
+#albumGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+
+#albumGrid:not(:has(button)){display:block;color:#cadadc}
+#albumGrid button{border:1px solid #b7cecd48;flex-direction:column;border-radius:10px;padding:8px 3px;gap:7px;min-height:78px;background:#e8faff08}
+#albumGrid button:hover,#albumGrid button.on{background:#c1ddde22;border-color:#fff1c6a3}
+#albumGrid button.blank{border-style:dashed}
+#albumGrid button svg{height:22px;width:22px;color:#adcac9}
+#albumGrid img{width:100%;height:62px;object-fit:cover;border-radius:6px}
+#albumGrid .print{padding:4px 4px 8px}
+#albumDetail{margin:10px 0;justify-content:space-between;flex-wrap:wrap}
+#albumDetail div{flex:1;min-width:130px}
+#albumDetail p{margin:3px 0 0}
+#albumDetail img{width:100%;max-height:225px;object-fit:contain}
+#albumPanel .clearGoal{color:#e6d6b3;text-decoration:underline;padding:4px}
+#auroraBar{justify-content:space-between;gap:12px;margin:14px 0 0;padding:14px;border:1px solid #91f1e040;background:linear-gradient(116deg,#102531 2%,#215d5e 46%,#443469 92%);border-radius:14px}
+#auroraBar span{font-size:16px}
+#auroraBar small{display:block;color:#dbedeb;margin-top:3px;font-size:13px}
+#auroraBar button{max-width:148px}
+#photoGoal{position:absolute;top:calc(var(--gutter) + 56px);left:var(--gutter);border:1px solid #ffffff50;max-width:min(405px,45vw);font:14px/1.45 Inter,sans-serif;background:#102a34d9;border-radius:15px;padding:10px 15px;text-align:left}
+#photoGoal.ready{color:#fff3ce;background:#175b53ee}
+body.arriving #photoGoal,#ui:has(.panel.show) #photoGoal{display:none}
+@media(max-width:1340px){body:not(.arriving) #compass{display:none}}
+@media(max-width:640px){body.arriving #quick #albumKey{width:36px;padding:0}#albumCaption,body:not(.arriving) #quick #photo{display:none}#albumPanel{right:12px;padding:16px}#photoGoal{max-width:83vw;top:65px}}
+@media(max-width:510px){body.arriving #quick #fullscreen,body.arriving #brand svg{display:none}#quick{gap:4px}body.arriving #brand{font-size:20px}}
+@media(max-width:395px){body.arriving #brand,body:not(.arriving) #quick #fullscreen{display:none}}
+@media(max-height:500px){#albumPanel{max-height:calc(100% - 77px);top:63px}#photoGoal{font-size:13px;top:57px}}
+html[data-yandex] :is(#scene,#scene canvas,#shade,#ui,#loading){width:min(100vw,200vh);height:min(100vh,200vw);margin:auto}
+html[data-yandex] body{-webkit-touch-callout:none;overscroll-behavior:none}
+
+#auroraBar{background:linear-gradient(98deg,#102531eb,#15354d9c 65%,#1026316b),url(data:image/webp;base64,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) center 48% / cover}
+#auroraBar button{background:#0b2837b8}
+#auroraBar button:hover{background:#254951}
+#ui:has(#ticket:not([hidden])) #photoGoal{top:calc(var(--gutter) + 145px)}
+#albumDetail b{color:var(--cream)}
+#albumPanel button:disabled{opacity:.6;cursor:default}
+#albumPanel .print img{object-fit:contain}
+#quick #albumKey:after{left:0;transform:none}
+body:has(#photoGoal:not([hidden])) #hudMessage{top:26%}
+@media(min-width:861px) and (max-width:980px){#arrival .depart button{padding:0 10px;gap:6px}#arrival .depart{gap:7px}}
+@media(max-height:460px){#ui:has(#ticket:not([hidden])) #photoGoal{top:64px}}
+
+#frameLine{flex-wrap:wrap;font-size:14px}
+#frameSelect{max-width:100%;font-size:14px;padding:7px 8px;cursor:pointer}
+#albumPanel{scrollbar-width:thin}
+#albumPanel .print img{background:#122c35}
 </style><!--
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -486,6 +556,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="brand"><i data-i="logo"></i>Elsewhere</div>
 <div id="compass" aria-hidden="true"><i></i><div id="rose"></div></div>
 <div id="quick">
+ <button class="glass" id="localeButton" aria-label="English">EN</button>
+ <button class="glass" id="albumKey" data-panel="albumPanel"><i data-i="album"></i><span id="albumCaption"></span></button>
  <button class="glass" id="returnVista" data-tip="Начальный экран · Home"><i data-i="vista"></i></button>
  <button class="glass" id="roomKey" data-tip="Тихое место · U"><i data-i="home08"></i></button>
  <button class="glass" id="backgroundKey" data-panel="backgroundPanel" data-tip="Фоновый режим · I"><i data-i="ambient08"></i></button>
@@ -495,6 +567,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <button class="glass" id="gear" data-panel="settings" data-tip="Настройки"><i data-i="settings"></i></button>
  <button class="glass" id="fullscreen" data-tip="На весь экран"><i data-i="expand"></i></button>
 </div>
+<button id="photoGoal" hidden data-panel="albumPanel"></button>
+<section class="panel upper" id="albumPanel" aria-labelledby="bookName">
+ <h3 id="bookName"></h3>
+ <div id="daily"></div>
+ <div class="bookRow"><b id="collected"></b><span id="stamps"></span></div>
+ <div id="editions"></div>
+ <div id="albumGrid"></div>
+ <div id="albumDetail" hidden></div>
+ <label id="frameLine"><span id="frameTitle"></span><select id="frameSelect"></select></label>
+ <div id="auroraBar"></div>
+ <p id="albumNote"></p>
+</section>
 <button id="spot" data-panel="places" aria-label="Сменить карту · G"><span class="region"><i data-i="pin"></i><span id="region">Итальянские Альпы</span></span><span class="place"><span id="name">Лаго-Верде</span><i data-i="up"></i></span></button>
 <section id="arrival" hidden aria-label="Выбор путешествия">
  <div id="introText">
@@ -627,8 +711,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label>Движение фронта<input type="checkbox" id="drift" checked></label>
 <button class="tool" id="toFront"><i data-i="focus"></i>Подвести дождь к камере</button></div>
 </section>
-<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.8.3 · Свободный полёт</div>
+<section class="panel upper" id="settings"><h3>Настройки</h3><div class="edition">Elsewhere 0.9 · Открытки</div>
 <button class="tool" data-panel="backgroundPanel"><i data-i="ambient08"></i>Фоновый режим · I</button>
+<label><span id="languageLabel"></span><select id="language"><option value="ru">Русский</option><option value="en">English</option></select></label>
 <div class="row">Качество графики</div>
 <div id="quality" class="choices"><button class="choice">Эко</button><button class="choice on">Баланс</button><button class="choice">Чётко</button></div>
 <p id="stats"></p><label>Ограничить до 30 к/с<input type="checkbox" id="limitFps"></label>
@@ -647,7 +732,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button class="tool" id="guide"><i data-i="keyboard"></i>Управление</button>
 
 </div></section>
-<section class="panel upper" id="help"><h3>Управление</h3>
+<section class="panel upper" id="help"><h3>Управление</h3><div class="help-row"><span id="albumHelp"></span><kbd>9</kbd></div>
 <div class="help-row">Тихое место <kbd>U</kbd></div><div class="help-row">Фоновый режим <kbd>I</kbd></div>
 <div class="help-row">Окно в комнате <kbd>O</kbd></div>
 <div class="help-row">Выход из комнаты <kbd>Esc</kbd></div>
@@ -688,6 +773,465 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="hudMessage" role="status"></div><div id="hover"></div>
 <div id="loading"><i data-i="logo"></i><h1>Elsewhere</h1><p id="loadInfo">Открываем пейзаж…</p></div>
 <script>'use strict';
+const enText={
+ "Elsewhere — Лаго-Верде": "Elsewhere — Lago Verde",
+ "Полёт над альпийским озером. Справка по клавише K": "Fly over an Alpine lake. Press K for help",
+ "Начальный экран · Home": "Start screen · Home",
+ "Тихое место · U": "Quiet retreat · U",
+ "Фоновый режим · I": "Ambient mode · I",
+ "Включить звук · M": "Turn on sound · M",
+ "Управление · K": "Controls · K",
+ "Сохранить открытку · J": "Take a photo · J",
+ "Настройки": "Settings",
+ "На весь экран": "Full screen",
+ "Сменить карту · G": "Change map · G",
+ "Итальянские Альпы": "Italian Alps",
+ "Лаго-Верде": "Lago Verde",
+ "Выбор путешествия": "Choose a journey",
+ "В путь": "Set off",
+ "Общий вид": "Scenic view",
+ "Горное шале": "Alpine chalet",
+ "Сценарии": "Journeys",
+ "Альпы": "Alps",
+ "Греция": "Greece",
+ "Поезд": "Train",
+ "Япония": "Japan",
+ "Выбери объект в пейзаже, чтобы следовать за ним": "Choose something in the landscape to follow",
+ "Камера": "Camera",
+ "Автопилот": "Autopilot",
+ "Автопилот · F": "Autopilot · F",
+ "Свободный полёт": "Free flight",
+ "Свободный полёт · WASD": "Free flight · WASD",
+ "Полёт": "Fly",
+ "Следовать за объектом": "Follow a subject",
+ "Следовать · 1–5": "Follow · 1–5",
+ "Следовать": "Follow",
+ "Маршрут": "Route",
+ "От первого лица · B": "First person · B",
+ "Сесть": "Board",
+ "Действия · X": "Actions · X",
+ "Пауза · Пробел": "Pause · Space",
+ "В комнате": "In the room",
+ "Тихое место": "Quiet retreat",
+ "Лампа · X": "Lamp · X",
+ "Заварить чай": "Brew tea",
+ "Радио · L": "Radio · L",
+ "Окно · O": "Window · O",
+ "Выйти · Esc": "Leave · Esc",
+ "Тихие места": "Quiet retreats",
+ "Вернуть обзор": "Reset view",
+ "Осмотрись мышью. Щёлкни по окну, чтобы открыть или закрыть его. Через дверь за спиной можно выйти.": "Drag to look around. Click the window to open or close it. The door behind you leads outside.",
+ "Фоновый режим": "Ambient mode",
+ "Местное время компьютера": "Use computer time",
+ "Смена ракурсов": "Change viewpoints",
+ "Переменная погода": "Changing weather",
+ "Случайные события": "Chance encounters",
+ "Сохранять настройки и место": "Remember settings and location",
+ "Кадров в секунду": "Frames per second",
+ "Таймер сна": "Sleep timer",
+ "Без таймера": "No timer",
+ "5 мин": "5 min",
+ "15 мин": "15 min",
+ "30 мин": "30 min",
+ "1 час": "1 hour",
+ "2 часа": "2 hours",
+ "Для выхода нажми I или дважды щёлкни по пейзажу. В скрытой вкладке отрисовка приостанавливается.": "Press I or double-click the view to exit. Rendering pauses when this tab is hidden.",
+ "Включить фон": "Start ambient mode",
+ "Время суток · T": "Time of day · T",
+ "Погода · P": "Weather · P",
+ "Ясно": "Clear",
+ "Дальняя линия": "The Long Line",
+ "Скорость поезда": "Train speed",
+ "60 км/ч": "60 km/h",
+ "Стоп": "Stop",
+ "Новый маршрут": "New route",
+ "Вид снаружи": "Outside view",
+ "Остановки на станциях": "Stop at stations",
+ "Стоянка длится 8 секунд. Меняй скорость клавишами − и +. Нажми Ъ, чтобы перейти к следующему участку. Новый маршрут начнётся с нулевого километра.": "Stops last 8 seconds. Use − and + to change speed. Press ] to skip to the next stretch. A new route starts at zero kilometres.",
+ "Куда отправимся?": "Where to?",
+ "Бухта Эос": "Eos Bay",
+ "Поезд · ∞": "Train · ∞",
+ "Озеро Хару": "Lake Haru",
+ "Действия": "Actions",
+ "Пустить фонарик по воде": "Float a lantern on the lake",
+ "Вечер в храме": "Evening at the temple",
+ "Щёлкни по воде, чтобы пустить круги. Во время слежения нажми X для действия с выбранным объектом.": "Click the water to make ripples. While following a subject, press X to interact with it.",
+ "Следовать за…": "Follow…",
+ "20 км/ч": "20 km/h",
+ "Следить с места · C": "Track from here · C",
+ "От первого лица": "First person",
+ "Покачивание": "Gentle sway",
+ "Дворник в дождь и снег": "Wiper in rain and snow",
+ "Бинокль · Z": "Binoculars · Z",
+ "Вернуть обзор · C": "Reset view · C",
+ "Гудок · V": "Horn · V",
+ "Очистить стекло · Y": "Wipe glass · Y",
+ "Транспорт движется сам. Зажми левую кнопку мыши и тяни для обзора. Колесо меняет приближение.": "The vehicle moves on its own. Drag with the left mouse button to look around. Scroll to zoom.",
+ "Время суток": "Time of day",
+ "Местное время": "Local time",
+ "Рассвет": "Dawn",
+ "День": "Day",
+ "Закат": "Sunset",
+ "Ночь": "Night",
+ "Зафиксировать": "Fixed",
+ "Цикл": "Cycle",
+ "За солнцем": "Chase the sun",
+ "Освещение сохраняется во время полёта.": "The light stays the same as you fly.",
+ "Погода": "Weather",
+ "Оставить снег на земле": "Keep snow on the ground",
+ "Покой": "Dormant",
+ "Жар": "Embers",
+ "Лава": "Lava",
+ "Пик": "Peak",
+ "Дождь над островом": "Rain over the island",
+ "Вид на вулкан": "View volcano",
+ "Край дождя": "Rain boundary",
+ "Направление ветра": "Wind direction",
+ "Движение фронта": "Moving front",
+ "Подвести дождь к камере": "Bring rain to the camera",
+ "Elsewhere 0.9 · Открытки": "Elsewhere 0.9 · Postcards",
+ "Качество графики": "Graphics quality",
+ "Эко": "Eco",
+ "Баланс": "Balanced",
+ "Чётко": "Sharp",
+ "Ограничить до 30 к/с": "Limit to 30 fps",
+ "Скорость движения": "Travel speed",
+ "Громкость звука": "Volume",
+ "Выкл.": "Off",
+ "Звуки окружения": "Sound mix",
+ "Природа": "Nature",
+ "Транспорт": "Vehicles",
+ "Музыка и радио": "Music and radio",
+ "Вернуться к виадуку": "Return to the viaduct",
+ "Скрыть интерфейс · H": "Hide controls · H",
+ "Управление": "Controls",
+ "Скачать для игры без сети": "Download for offline play",
+ "Окно в комнате": "Room window",
+ "Выход из комнаты": "Leave room",
+ "Сесть в транспорт": "Board a vehicle",
+ "Пересесть в пути": "Change seat",
+ "Обзор в пути": "Look around on board",
+ "Мышь / Стрелки": "Mouse / Arrows",
+ "Приближение в пути": "Zoom on board",
+ "Колесо": "Wheel",
+ "Гудок": "Horn",
+ "Удерживай V": "Hold V",
+ "Очистить лобовое стекло": "Wipe windscreen",
+ "Бинокль в пути": "Binoculars on board",
+ "Только поезд": "Train only",
+ "Shift + колесо": "Shift + wheel",
+ "Следить за поездом с места": "Track train from here",
+ "Следующий участок пути": "Next stretch",
+ "Камера на «Дальней линии»": "Long Line camera",
+ "Выйти из транспорта": "Leave vehicle",
+ "Сохранить открытку": "Take a photo",
+ "Подъём и спуск": "Climb and descend",
+ "Осмотреться": "Look around",
+ "Тянуть мышью": "Drag mouse",
+ "Темп полёта и транспорта": "Flight and vehicle speed",
+ "Клик / 1–5": "Click / 1–5",
+ "Пауза": "Pause",
+ "Пробел": "Space",
+ "Ход времени": "Time cycle",
+ "Скрыть интерфейс": "Hide controls",
+ "Звук": "Sound",
+ "Начальный экран": "Start screen",
+ "Сменить карту": "Change map",
+ "В начало": "Reset",
+ "Чтобы остаться на месте и наблюдать за пейзажем, выбери «Полёт» и отпусти клавиши.": "To stay in one place and enjoy the view, select Fly and release the keys.",
+ "Открываем пейзаж…": "Opening the landscape…",
+ "Браузер не смог открыть один из фоновых звуков": "One of the ambient sounds could not be loaded",
+ "Не удалось загрузить гудок": "Could not load the horn",
+ "Не удалось загрузить мелодию": "Could not load the tune",
+ "Звук недоступен в этом браузере": "Audio is unavailable in this browser",
+ "Выключить": "Turn off",
+ "Включить": "Turn on",
+ " звук · M": " sound · M",
+ "Альпийский экспресс": "Alpine Express",
+ "Озёрный паром": "Lake ferry",
+ "Воздушный шар": "Hot air balloon",
+ "Стая птиц": "Flock of birds",
+ "Парусник": "Sailboat",
+ "Алые паруса": "Scarlet Sails",
+ "Экспресс «Хару»": "Haru Express",
+ "Морской паром": "Sea ferry",
+ "Морские чайки": "Seagulls",
+ "Корзина шара": "Balloon basket",
+ "Палуба парома": "Ferry deck",
+ "Кабина поезда": "Train cab",
+ "В кабину": "Go to the cab",
+ "К окну вагона": "Take a window seat",
+ "В центр корзины": "Move to the centre",
+ "К краю корзины": "Move to the rim",
+ "На корму": "Go to the stern",
+ "На верхнюю палубу": "Go to the upper deck",
+ "На нос": "Go to the bow",
+ "К штурвалу": "Take the helm",
+ "Гудок парома": "Ferry horn",
+ "Вечер у озера": "Evening by the lake",
+ "Музыка выключена": "Music off",
+ "Радио · Вечер у озера": "Radio · Evening by the lake",
+ "Радио выключено": "Radio off",
+ "Дальняя линия · ": "The Long Line · ",
+ " км": " km",
+ "Вулкан в покое": "Dormant volcano",
+ "Жар кратера": "Glowing crater",
+ "Потоки лавы": "Lava flows",
+ "Извержение": "Eruption",
+ "Не удалось создать открытку": "Could not create postcard",
+ "Открытка готова": "Postcard ready",
+ "Продолжить путь": "Continue journey",
+ "Сесть в поезд": "Board train",
+ "Начать полёт": "Start flying",
+ "Камера на месте · F — автопилот": "Fixed view · F for autopilot",
+ "Остров спит. Над кратером поднимается тонкая струйка пара.": "The island sleeps. A wisp of steam rises from the crater.",
+ "Кратер тлеет. В сумерках над островом видно зарево.": "The crater smoulders. A faint glow appears at dusk.",
+ "Лава стекает по склонам. У воды клубится пар.": "Lava runs down the slopes. Steam rises at the water’s edge.",
+ "Над кратером взлетают раскалённые камни и поднимается столб пепла.": "Glowing rocks shoot skywards through a column of ash.",
+ "Ночное купе": "Sleeper cabin",
+ "Дом у сакуры": "Sakura house",
+ "Дом у моря": "Seaside house",
+ "Взбить матча": "Whisk matcha",
+ "Сварить греческий кофе": "Brew Greek coffee",
+ "Заварить чай с лимоном": "Brew lemon tea",
+ "Приготовить горячий шоколад": "Make hot chocolate",
+ "Посмотреть маршрут": "View route",
+ "Прилив у храма": "High tide by the temple",
+ "Отлив у храма": "Low tide by the temple",
+ "Позвонить в колокола": "Ring the bells",
+ "Выйти · U": "Leave · U",
+ "Задвинуть створки": "Slide panels shut",
+ "Поднять стекло": "Raise glass",
+ "Закрыть окно": "Close window",
+ "Раздвинуть створки": "Slide panels open",
+ "Опустить стекло": "Lower glass",
+ "Открыть окно": "Open window",
+ "Погасить лампу": "Turn off lamp",
+ "Зажечь лампу": "Turn on lamp",
+ "Потушить камин": "Put out the fire",
+ "Растопить камин": "Light the fire",
+ "музыку": "music",
+ "радио": "radio",
+ "Выключить ": "Turn off ",
+ "Включить ": "Turn on ",
+ "Выйти наружу": "Go outside",
+ "Вечер у храма": "Evening by the temple",
+ "Перевести часы": "Set the clock",
+ "Матча готов": "Matcha is ready",
+ "Кофе по-гречески готов": "Greek coffee is ready",
+ "Чай с лимоном заварен": "Lemon tea is ready",
+ "Горячий шоколад готов": "Hot chocolate is ready",
+ "Камин": "Fireplace",
+ "Фурин": "Wind chime",
+ "Браузер ограничил сохранение. Настройки действуют в этой вкладке.": "Storage is restricted. Settings will last for this tab only.",
+ "Таймер сна · Пробел для продолжения": "Sleep timer · Press Space to resume",
+ "Фонарик плывёт к тории": "A lantern drifts towards the torii",
+ "Облачно": "Cloudy",
+ "Туман": "Fog",
+ "Дождь": "Rain",
+ "Фронт": "Rain front",
+ "Снег": "Snow",
+ "Снегопад": "Snowfall",
+ "Вернуть интерфейс — H или двойной щелчок": "Press H or double-click to show controls",
+ "Отпустить камеру · C": "Release camera · C",
+ "Вид снаружи · Esc": "Outside view · Esc",
+ "Вернуться в кабину · 6": "Return to cab · 6",
+ "В пути": "On board",
+ " радио · L": " radio · L",
+ "Гудок · удерживай V": "Horn · Hold V",
+ "L — радио · X — свет · N — в кабину": "L · Radio · X · Lights · N · Cab",
+ "Зажми V — гудок · X — свет · N — к окну": "Hold V · Horn · X · Lights · N · Window seat",
+ "Z — бинокль · N — пересесть · X — действие": "Z · Binoculars · N · Move · X · Interact",
+ "<span>Тяни мышью · ": "<span>Drag to look · ",
+ " · Esc — снаружи": " · Esc · Outside",
+ " · Esc — выйти": " · Esc · Leave",
+ "<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>": "<span>Train · − / + speed &nbsp; C · Free look</span>",
+ "<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>": "<span>WASD · Fly &nbsp; E / Q · Altitude &nbsp; Mouse · Look</span>",
+ "<span>Щёлкни по объекту или воде · G — карты · X — действия</span>": "<span>Click a subject or the water · G for maps · X for actions</span>",
+ "Продолжить": "Resume",
+ " · Пробел": " · Space",
+ "Сутки проходят за 24 минуты.": "A full day lasts 24 minutes.",
+ "В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.": "In free flight, fly towards the sun to slow down the sunset. Fly faster to return to daylight.",
+ "Вулкан": "Volcano",
+ "С": "N",
+ "СВ": "NE",
+ "В": "E",
+ "ЮВ": "SE",
+ "Ю": "S",
+ "ЮЗ": "SW",
+ "З": "W",
+ "СЗ": "NW",
+ " м": " m",
+ "Программная графика": "Software renderer",
+ "пауза": "paused",
+ " к/с": " fps",
+ "Закрыть": "Close",
+ "Дождевой фронт": "Rain front",
+ "Лёгкий снег": "Light snow",
+ "Сильный снегопад": "Heavy snow",
+ "Для полного экрана нажми F11": "Press F11 for full screen",
+ "Свернуть": "Exit full screen",
+ "Дистанция · ": "Distance · ",
+ "Темп · ": "Speed · ",
+ "  ·  Поезд ": "  ·  Train ",
+ " км/ч": " km/h",
+ "Время идёт": "Time running",
+ "Время зафиксировано": "Time fixed",
+ "Войти · ": "Enter · ",
+ "Выключить радио · L": "Turn off radio · L",
+ "Включить радио · L": "Turn on radio · L",
+ "Свет · X": "Lights · X",
+ "Не удалось открыть пейзаж. Обнови страницу.": "Could not open the landscape. Please refresh the page.",
+ "Спустить алые паруса": "Lower scarlet sails",
+ "Поднять алые паруса": "Raise scarlet sails",
+ "Погасить свет в поезде": "Turn off train lights",
+ "Зажечь свет в поезде": "Turn on train lights",
+ "Погасить огни парома": "Turn off ferry lights",
+ "Зажечь огни парома": "Turn on ferry lights",
+ "Опустить воздушный шар": "Lower balloon",
+ "Поднять воздушный шар": "Raise balloon",
+ "Собрать стаю": "Gather the flock",
+ "Развести стаю в стороны": "Scatter the flock",
+ "Спустить белый парус": "Lower white sail",
+ "Поднять белый парус": "Raise white sail",
+ "Затопить ступени храма": "Submerge the temple steps",
+ "Открыть ступени храма": "Reveal the temple steps",
+ "Ударить в храмовый колокол": "Ring the temple bell",
+ "Алые паруса подняты": "Scarlet sails raised",
+ "Алые паруса спущены": "Scarlet sails lowered",
+ "В вагонах зажёгся свет": "Train lights on",
+ "Свет в вагонах погас": "Train lights off",
+ "На пароме зажглись огни": "Ferry lights on",
+ "Огни парома погасли": "Ferry lights off",
+ "Шар набирает высоту": "Balloon climbing",
+ "Шар снижается": "Balloon descending",
+ "Птицы разлетаются": "The birds scatter",
+ "Птицы собираются в стаю": "The flock gathers",
+ "Белый парус поднят": "White sail raised",
+ "Белый парус спущен": "White sail lowered",
+ "Храмовый колокол · Хару": "Temple bell · Haru",
+ "Колокола Лаго-Верде": "Bells of Lago Verde",
+ " · Звук — M": " · M for sound",
+ "Бесконечный маршрут": "Endless railway",
+ "Япония · Весна": "Japan · Spring",
+ "Греция · Эгейское море": "Greece · Aegean Sea",
+ "К началу пути": "Back to the start",
+ "К цветущим сакурам": "Return to the cherry trees",
+ "Вернуться к храму": "Return to the temple",
+ "Поезд · ": "Train · ",
+ "Полёт · ": "Flight · ",
+ ". Справка по клавише K": ". Press K for help",
+ "Извержение вулкана": "Volcanic eruption",
+ "Долина": "Valley",
+ "Виадук": "Viaduct",
+ "Тоннель": "Tunnel",
+ "Станция": "Station",
+ "Еловый лес": "Fir forest",
+ "Пастбища": "Pastures",
+ "Ущелье": "Gorge",
+ "Старый город": "Old town",
+ "Виноградники": "Vineyards",
+ "Крепость": "Fortress",
+ "Озёрный берег": "Lakeshore",
+ "Мельницы": "Windmills",
+ "Депо": "Depot",
+ "Нагорье": "Highlands",
+ "Сан-Луко": "San Luco",
+ "Монтевера": "Montevera",
+ "Ривальта": "Rivalta",
+ "Вальдино": "Valdino",
+ "Кастельмо": "Castelmo",
+ "Сантино": "Santino",
+ "Белларо": "Bellaro",
+ "Фонтанелла": "Fontanella",
+ "Лузерна": "Luserna",
+ "Пьетра": "Pietra",
+ "Фиора": "Fiora",
+ "Вернето": "Verneto",
+ "Сан-Вито": "San Vito",
+ "Понте": "Ponte",
+ "Виллано": "Villano",
+ "Ровето": "Roveto",
+ "Бринно": "Brinno",
+ "Пино": "Pino",
+ "Каприно": "Caprino",
+ "Лугано": "Lugano",
+ "-Альто": " Alto",
+ "-дель-Рио": " del Rio",
+ "-Бассо": " Basso",
+ "Стоянка · ": "Stop · ",
+ " с": " s",
+ " км  ·  ": " km  ·  ",
+ " км/ч  ·  ": " km/h  ·  ",
+ "До станции ": "To ",
+ "Дальше · ": "Next · ",
+ "Новый маршрут · ": "New route · "
+};
+const isPortal=typeof YaGames!=='undefined'||!!document.documentElement?.hasAttribute('data-yandex');
+const langKey='elsewhere.language';
+let language='ru';
+const english=()=>language==='en';
+const tr=key=>english()?(enText[key]??key):key;
+const words=(ru,en)=>english()?en:ru;
+const staticText=[];
+function discoverLocale(lang){
+ const short=(lang||'ru').split('-')[0].toLowerCase();
+ let chosen;
+ try{chosen=localStorage.getItem(langKey)}catch{}
+ const request=!isPortal&&new URLSearchParams(location.search||'').get('lang');
+ language=[request,chosen,short].find(v=>v==='ru'||v==='en')||'en';
+}
+function localizePage(){
+ if(!document.documentElement)return;
+ document.documentElement.lang=language;
+ if(!staticText.length){
+  // Keep the original text nodes. Elements later filled by the game own their labels.
+  const scan=document.createTreeWalker(document.body,4);
+  while(scan.nextNode()){
+   const n=scan.currentNode,src=n.data,key=src.trim();
+   if(enText[key]&&n.parentElement.tagName!=='SCRIPT')staticText.push(()=>{if(n.isConnected)n.data=src.replace(key,tr(key))})
+  }
+  for(const node of document.querySelectorAll('[data-tip],[aria-label]')){
+   for(const attr of ['data-tip','aria-label']){
+    const key=node.getAttribute(attr);if(enText[key])staticText.push(()=>node.setAttribute(attr,tr(key)))
+   }
+  }
+ }
+ for(const apply of staticText)apply();
+ for(const b of document.querySelectorAll('[data-tip]'))b.setAttribute('aria-label',b.dataset.tip);
+ $('language').value=language;
+ $('languageLabel').textContent=words('Язык','Language');
+ $('localeButton').textContent=words('EN','RU');
+ $('localeButton').setAttribute('aria-label',words('English','Русский'));
+ $('albumHelp').textContent=words('Альбом','Album');
+}
+function updateLabels(){
+ resetWordLists();localizePage();
+ subjects[2].name=tr('Воздушный шар');subjects[4].name=tr('Парусник');
+ for(const b of document.querySelectorAll('.panel .close'))b.setAttribute('aria-label',tr('Закрыть'));
+ Array.from($('weatherItems').children).forEach((b,i)=>b.innerHTML=icon(skyIcons[i])+([,,,,tr('Дождевой фронт'),tr('Лёгкий снег'),tr('Сильный снегопад')][i]||skies[i]));
+ railText=speedMessage='';placeLabels();refreshMode();setTimeMode(modeTime);
+ $('skyLabel').textContent=greek&&env.weather===5?tr('Вулкан'):skies[env.weather];
+ if(greek)volcanoUI();
+ $('volumeValue').textContent=+$('volume').value?$('volume').value+'%':tr('Выкл.');
+ tip('sound',(+$('volume').value?tr('Выключить'):tr('Включить'))+tr(' звук · M'));
+ tip('pause',(motion.paused?tr('Продолжить'):tr('Пауза'))+tr(' · Пробел'));
+ tip('fullscreen',document.fullscreenElement?tr('Свернуть'):tr('На весь экран'));
+ if(arriving)arrivalLabels();
+ if(endless){mountLine(true);if(hardware)hardware.rebuild();animateObjects()}
+ $('hudMessage').style.opacity=0;$('hudMessage').textContent='';hideHover();$('hover').textContent='';status();selectedCard=null;renderAlbum();needsDraw=true
+}
+function changeLanguage(value){
+ if(travelling||language===value||!['ru','en'].includes(value))return;
+ language=value;try{localStorage.setItem(langKey,value)}catch{}
+ updateLabels()
+}
+function resetWordLists(){
+ skies.splice(0,skies.length,...skyWords());
+ waypoints.splice(0,waypoints.length,...lineWords());
+ Object.assign(roomTips,roomWords());
+}
+</script><script>'use strict';
 // A small software landscape engine. Y is up, the valley lies along +Z.
 const {sin,cos,floor,abs,sqrt,max,min,exp,atan2,PI,hypot}=Math, TAU=2*PI;
 const clamp=(v,l=0,h=1)=>max(l,min(v,h)), mix=(a,b,t)=>a+(b-a)*t;
@@ -922,6 +1466,7 @@ function drawSky(stagger=false){
  const rows=max(abs(view.top-roundH),abs(view.bottom-1-roundH))+1;
  const tintC=fade(fade(hex(0x344968),hex(0xfaf8f1),daylight),hex(0xffecd0),gold);
  const bankColor=fade(hex(0x192a3d),hex(0x5d768f),daylight);
+ const lightStrength=glowPower(),sway=.042*sin(clock*.096);
  const cloudC=fade(tintC,hex(0x415673),shroud*.64);
  for(let x=view.left+(stagger?skyPhase++%12:0);x<view.right;x+=stagger?12:1){
   let v=(x-mid)/F,ang=cam.yaw+Math.atan(v),l=1/sqrt(1+v*v);
@@ -929,6 +1474,13 @@ function drawSky(stagger=false){
   let d=dx*dx,inc=l/F,shine=brt*halo*exp(-2.8*d);
   const coord=ang*skyStep*.25+cloudShift,c1=(floor(coord)&1023)<<8,c2=(c1+256)&262143,fx=coord-floor(coord);
   const cp=clamp(.22*gold*shine-shroud*.06);
+  let edge,echo,rays;
+  if(lightStrength>.001){
+   const a=ang+sway,wave=sin(a*4+clock*.13);
+   edge=.315+.105*wave+.046*sin(a*9-clock*.14)+.019*sin(a*24+wave*2);
+   echo=.5-.114*sin(a*6-clock*.09)+.031*sin(a*21+clock*.2);
+   rays=lightStrength*(.78+.15*sin(a*113+wave*3)+.07*sin(a*277))
+  }
   const stormMask=env.weather===4?.49*step(-210,210,env.band-510*(sin(ang)*wetX+cos(ang)*wetZ)):0;
   for(let i=firstRow;i<rows;i++){
    let top=roundH-i,btm=roundH+i;
@@ -948,6 +1500,12 @@ function drawSky(stagger=false){
      let gl=brt*halo*min(1,.31/(1+ds*19)+.46/(1+ds*78)+.61/(1+ds*780));
      c=composite(c,bloom,gl);
      
+    }
+    if(rays&&h<1.6){
+     const u=h-edge,w=h-echo;
+     const a=step(-.075,.008,u)*exp(-max(0,u)*5.7)*rays;
+     const b=step(-.10,.014,w)*exp(-max(0,w)*6.8)*rays;
+     c=rgb((c&255)+a*28+b*77,(c>>8&255)+a*163+b*41,(c>>16&255)+a*112+b*135)
     }
     const cl=cloudDensity(c1,c2,fx,h);
     opacity=step(.525-cover,.679-cover,cl);
@@ -1378,8 +1936,8 @@ function drawTrees(){
  }
 }
 function resizeBuffer(limit){
- const ar=clamp(innerWidth/innerHeight,.28,4);
- W=Math.round(min(1920,max(320,min(innerWidth*min(devicePixelRatio,1.35),sqrt(limit*ar)))));H=Math.round(W/ar);
+ const ar=clamp(playWidth()/playHeight(),.28,4);
+ W=Math.round(min(1920,max(320,min(playWidth()*min(devicePixelRatio,1.35),sqrt(limit*ar)))));H=Math.round(W/ar);
  canvas.width=W;canvas.height=H;
  mid=W*.5;F=clamp(W*.68,H*.85,H*1.35);
  fxCanvas.width=W;fxCanvas.height=H;
@@ -1933,11 +2491,11 @@ function buildCoast(){
 </script><script>'use strict';
 let fixedMeshes=0;
 const subjects=[
- {name:'Альпийский экспресс',icon:'train',size:10},
- {name:'Озёрный паром',icon:'boat',size:16},
- {name:'Воздушный шар',icon:'balloon',size:14},
- {name:'Стая птиц',icon:'bird',size:9},
- {name:'Парусник',icon:'sail',size:9}
+ {name:tr('Альпийский экспресс'),icon:'train',size:10},
+ {name:tr('Озёрный паром'),icon:'boat',size:16},
+ {name:tr('Воздушный шар'),icon:'balloon',size:14},
+ {name:tr('Стая птиц'),icon:'bird',size:9},
+ {name:tr('Парусник'),icon:'sail',size:9}
 ];
 const actions={train:false,lanterns:false,boost:false,spread:false,sail:true,red:true,rise:0,wing:0,rig:1,rigRed:1,lastBell:-30};
 function updateActions(dt){
@@ -1948,9 +2506,9 @@ function updateActions(dt){
  actions.rigRed=mix(actions.rigRed,+actions.red,k);
 }
 function chooseSubjects(){
- Object.assign(subjects[0],greek?{name:'Алые паруса',icon:'sail',size:14}:{name:japan?'Экспресс «Хару»':'Альпийский экспресс',icon:'train',size:10});
- subjects[1].name=greek?'Морской паром':'Озёрный паром';
- subjects[3].name=greek?'Морские чайки':'Стая птиц'
+ Object.assign(subjects[0],greek?{name:tr('Алые паруса'),icon:'sail',size:14}:{name:japan?tr('Экспресс «Хару»'):tr('Альпийский экспресс'),icon:'train',size:10});
+ subjects[1].name=greek?tr('Морской паром'):tr('Озёрный паром');
+ subjects[3].name=greek?tr('Морские чайки'):tr('Стая птиц')
 }
 let railT=-.026;
 const motion={rate:1,mode:'auto',chosen:0,paused:false};
@@ -2161,10 +2719,10 @@ function drawRipples(){
 const seat={deck:0,scope:false,radio:false,light:0,held:false,ice:0,other:false,pan:0,tilt:0,lens:1,zoom:1,sway:true,wipers:true,signal:-20,swipe:0,swiping:false,lastRail:0};
 const aboard=(i=-1)=>motion.mode==='ride'&&(i<0||motion.chosen===i);
 const inCab=()=>aboard(0)&&!greek;
-const onboardName=i=>i===2?'Корзина шара':i===1?'Палуба парома':greek?'Алые паруса':'Кабина поезда';
+const onboardName=i=>i===2?tr('Корзина шара'):i===1?tr('Палуба парома'):greek?tr('Алые паруса'):tr('Кабина поезда');
 const ridePitch=()=>inCab()?(seat.other?-.205:-.073):aboard(2)?(seat.other?-.331:-.148):aboard(1)?[-.125,-.171,-.168][seat.deck]:seat.other?-.307:-.188;
 const movableSeat=()=>aboard();
-const exchangeName=()=>inCab()?(seat.other?'В кабину':'К окну вагона'):aboard(2)?(seat.other?'В центр корзины':'К краю корзины'):aboard(1)?['На корму','На верхнюю палубу','На нос'][seat.deck]:(seat.other?'На нос':'К штурвалу');
+const exchangeName=()=>inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
 function useGlass(){
  seat.scope=!seat.scope;
  seat.zoom=seat.scope?2.45:1;
@@ -2234,7 +2792,7 @@ function soundSignal(key='tap'){
  if(aboard(2)||greek&&aboard(0)){performAction(motion.chosen);return}
  if(!listenOnBoard())return;
  if(aboard(1)){
-  if(clock-seat.signal>.8){seat.signal=clock;sound.event(1,0);notify('Гудок парома')}
+  if(clock-seat.signal>.8){seat.signal=clock;sound.event(1,0);notify(tr('Гудок парома'))}
   return
  }
  holds.add(key);
@@ -2249,7 +2807,7 @@ function radioSwitch(){
  if(!seat.radio&&!listenOnBoard())return;
  seat.radio=!seat.radio;if(inside()&&!musicOnly())retreat.mesh=null;
  if(sound){sound.tune(seat.radio);sound.event(8,.15)}
- notify(inside()&&musicOnly()?(seat.radio?'Вечер у озера':'Музыка выключена'):seat.radio?'Радио · Вечер у озера':'Радио выключено');
+ notify(inside()&&musicOnly()?(seat.radio?tr('Вечер у озера'):tr('Музыка выключена')):seat.radio?tr('Радио · Вечер у озера'):tr('Радио выключено'));
  refreshMode();hideHover();panels();needsDraw=true
 }
 function wipeOnce(){
@@ -2595,22 +3153,18 @@ function savePhoto(){
  const paper=document.createElement('canvas'),m=Math.round(W*.023),s=Math.round(W*.019);
  paper.width=W+m*2;paper.height=H+m*4;
  const p=paper.getContext('2d');
- p.fillStyle='#f9f4e7';p.fillRect(0,0,paper.width,paper.height);
+ const frame=framesAlbum[book.frame];
+ p.fillStyle=frame[2];p.fillRect(0,0,paper.width,paper.height);
  p.drawImage(canvas,m,m);p.drawImage(fxCanvas,m,m);
- p.textBaseline='middle';p.fillStyle='#1f383a';p.font=s*1.35+'px Lora,serif';
+ p.textBaseline='middle';p.fillStyle=frame[3];p.font=s*1.35+'px Lora,serif';
  p.fillText('Elsewhere',m,H+m*2.52);
  p.textAlign='right';p.font=s+'px Inter,sans-serif';
- const title=endless?(landmark(route.index)===3?villageName(route.index):'Дальняя линия · '+(route.metres/1000).toFixed(1).replace('.',',')+' км'):$('name').textContent;
- const condition=greek&&env.weather===5?['Вулкан в покое','Жар кратера','Потоки лавы','Извержение'][vent.stage]:skies[env.weather];
+ const title=endless?(landmark(route.index)===3?villageName(route.index):tr('Дальняя линия · ')+(route.metres/1000).toFixed(1).replace('.',english()?'.':',')+tr(' км')):$('name').textContent;
+ const condition=greek&&env.weather===5?[tr('Вулкан в покое'),tr('Жар кратера'),tr('Потоки лавы'),tr('Извержение')][vent.stage]:skies[env.weather];
  p.fillText(title+'   /   '+condition+'   /   '+$('digits').textContent,W+m,H+m*2.58,W*.71);
- const name='Elsewhere-'+(endless?'Linea':japan?'Haru':greek?'Eos':'Lago-Verde')+'-'+Date.now()+'.png';
- paper.toBlob(blob=>{
-  if(!blob){notify('Не удалось создать открытку');return}
-  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);notify('Открытка готова')
- },'image/png')
+ const message=collectPhoto(paper);
+ notify(message)
 }
-
 
 function driverCompartment(){
  // The driver's station is a room of its own. A glazed door in the bulkhead
@@ -2931,7 +3485,8 @@ function drawGlass(){
 // scenery origin, while all render coordinates stay within 2 km of zero.
 const span=320;
 const route={seed:Math.floor(Math.random()*2147483647),s:0,metres:0,v:17,base:0,index:null,cache:new Map(),stops:true,wait:0,last:-1,dark:0};
-const waypoints=['Долина','Виадук','Тоннель','Станция','Еловый лес','Пастбища','Ущелье','Старый город','Виноградники','Крепость','Озёрный берег','Мельницы','Депо','Нагорье'];
+const lineWords=()=>([tr('Долина'),tr('Виадук'),tr('Тоннель'),tr('Станция'),tr('Еловый лес'),tr('Пастбища'),tr('Ущелье'),tr('Старый город'),tr('Виноградники'),tr('Крепость'),tr('Озёрный берег'),tr('Мельницы'),tr('Депо'),tr('Нагорье')]);
+const waypoints=lineWords();
 function dice(i,s=0){
  let a=Math.imul(i+1,0x45d9f3b)^Math.imul(s+7,0x27d4eb2d);
  a=Math.imul(a^(a>>>16),0x7feb352d);a=Math.imul(a^(a>>>15),0x846ca68b);
@@ -2971,8 +3526,8 @@ function landmark(i){
 }
 function villageName(i){
  let n=sector(i)+1;
- const names=['Сан-Луко','Монтевера','Ривальта','Вальдино','Кастельмо','Сантино','Белларо','Фонтанелла','Лузерна','Пьетра','Фиора','Вернето','Сан-Вито','Понте','Виллано','Ровето','Бринно','Пино','Каприно','Лугано'];
- return names[((n*7+floor(regional(n,301)*5))%names.length+names.length)%names.length]+(['','','','-Альто','-дель-Рио','-Бассо'][floor(regional(n,313)*6)])
+ const names=[tr('Сан-Луко'),tr('Монтевера'),tr('Ривальта'),tr('Вальдино'),tr('Кастельмо'),tr('Сантино'),tr('Белларо'),tr('Фонтанелла'),tr('Лузерна'),tr('Пьетра'),tr('Фиора'),tr('Вернето'),tr('Сан-Вито'),tr('Понте'),tr('Виллано'),tr('Ровето'),tr('Бринно'),tr('Пино'),tr('Каприно'),tr('Лугано')];
+ return names[((n*7+floor(regional(n,301)*5))%names.length+names.length)%names.length]+(['','','',tr('-Альто'),tr('-дель-Рио'),tr('-Бассо')][floor(regional(n,313)*6)])
 }
 function lineX(s){
  const i=floor(s/span),t=s/span-i;
@@ -3398,10 +3953,10 @@ function skipLine(){
 }
 function lineStatus(){
  const i=stationAhead(),s=route.s,d=distanceAlong(s,(i+.5)*span);
- const text=route.wait?'Стоянка · '+Math.ceil(route.wait)+' с':(d>999?(d/1000).toFixed(1).replace('.',',')+' км':Math.round(d)+' м');
- $('mileage').textContent=(route.metres/1000).toFixed(1).replace('.',',')+' км  ·  '+Math.round(route.v*3.6)+' км/ч  ·  '+waypoints[landmark(route.index)];
- $('stationName').textContent=(route.wait?'':'До станции ')+villageName(i)+' · '+text;
- let next='Дальше · '+waypoints[landmark(route.index+1)].toLowerCase()+' →';
+ const text=route.wait?tr('Стоянка · ')+Math.ceil(route.wait)+tr(' с'):(d>999?(d/1000).toFixed(1).replace('.',english()?'.':',')+tr(' км'):Math.round(d)+tr(' м'));
+ $('mileage').textContent=(route.metres/1000).toFixed(1).replace('.',english()?'.':',')+tr(' км  ·  ')+Math.round(route.v*3.6)+tr(' км/ч  ·  ')+waypoints[landmark(route.index)];
+ $('stationName').textContent=(route.wait?'':tr('До станции '))+villageName(i)+' · '+text;
+ let next=tr('Дальше · ')+waypoints[landmark(route.index+1)].toLowerCase()+' →';
  if($('nextScene').textContent!==next)$('nextScene').innerHTML=icon('train')+next
 }
 // Exterior camera slides above the track on the approach to a tunnel.
@@ -3422,6 +3977,10 @@ function railCamera(){
 // Small painted enamel station boards. Stroke geometry makes the lettering
 // work in reflections and behind the window frame on either renderer.
 const alphabet={
+ A:'062046 1434',B:'060030413303 33453606',C:'4130100105163645',D:'06002041452606',E:'40000646 0333',F:'400006 0333',
+ G:'41301001051636454323',H:'0006 4046 0343',I:'0040 2026 0646',J:'104045361605',K:'0006 400346',L:'000646',M:'0600234046',
+ N:'06004640',O:'011030414536160501',P:'06003041423303',Q:'011030414536160501 2446',R:'06003041423303 2346',
+ S:'413010010213334445361605',T:'0040 2026',U:'000516364540',V:'002640',W:'0005234540',X:'0046 4006',Y:'002340 2326',Z:'00400646',
  'А':'062046 1434','Б':'400006363542331303','В':'060030413303 33453606','Г':'400006',
  'Д':'07051110304547 0545','Е':'40000646 0333','З':'00304133453606','И':'00064046',
  'Й':'00064046 112231','К':'0006 400346','Л':'06204046','М':'0600234046',
@@ -3485,14 +4044,14 @@ let railText='',speedMessage='';
 function railReadout(){
  if(greek)return;
  const actual=Math.round(trainVelocity()*3.6),goal=railLimit();
- const label=(endless&&arriving||actual===goal)?(goal?goal+' км/ч':'Стоп'):
-  actual+' → '+goal+' км/ч';
+ const label=(endless&&arriving||actual===goal)?(goal?goal+tr(' км/ч'):tr('Стоп')):
+  actual+' → '+goal+tr(' км/ч');
  if(label!==railText){
   railText=label;
   for(const id of railInputs)$(id+'Value').textContent=label
  }
  if(speedMessage&&$('hudMessage').textContent===speedMessage&&$('hudMessage').style.opacity!=='0'){
-  const text='Поезд · '+label;
+  const text=tr('Поезд · ')+label;
   if(speedMessage!==text){speedMessage=text;$('hudMessage').textContent=text}
  }else speedMessage=''
 }
@@ -3504,11 +4063,11 @@ function setRailSpeed(v,say=false,scaled=false){
  for(const id of railInputs){
   const control=$(id);
   control.max=cap;control.step=endless?5:1;control.value=v;
-  control.setAttribute('aria-valuetext',v?v+' км/ч':'Стоп')
+  control.setAttribute('aria-valuetext',v?v+tr(' км/ч'):tr('Стоп'))
  }
  for(let b of $('railPresets').children)selectButton(b,+b.dataset.rail===v);
  railReadout();
- if(say){speedMessage='Поезд · '+railText;notify(speedMessage)}
+ if(say){speedMessage=tr('Поезд · ')+railText;notify(speedMessage)}
  needsDraw=true
 }
 function adjustTrain(v,say=false){
@@ -3532,7 +4091,7 @@ function changeLine(){
  if(!endless||travelling)return;
  releaseSignal();route.seed=(route.seed+1+Math.floor(Math.random()*2147483646))>>>0;
  route.cache.clear();sectionKinds.clear();newLine();mountLine();flight=0;
- animateObjects();updateCamera(0);setPause(false);panels();status();notify('Новый маршрут · '+villageName(stationAhead()))
+ animateObjects();updateCamera(0);setPause(false);panels();status();notify(tr('Новый маршрут · ')+villageName(stationAhead()))
 }
 
 // Architectural sets use a local street axis along the tracks. The positive
@@ -4140,7 +4699,7 @@ function launchLight(){
  haru.launches.push(paperLight(62+i,x,-287,1.38,true));
  ripples.push({x,z:-287,time:clock,scale:.72});if(ripples.length>5)ripples.shift();
  if(sound&&+$('volume').value)sound.event(6,-.26);
- notify('Фонарик плывёт к тории');needsDraw=true
+ notify(tr('Фонарик плывёт к тории'));needsDraw=true
 }
 function lanterns(){
  haru.glows.length=0;
@@ -4185,7 +4744,7 @@ const eruption=()=>greek&&env.weather===5?vent.stage:0;
 const volcanicHeat=()=>[0,.34,.73,1][eruption()]*(.95+.034*sin(3.2*clock)+.016*sin(clock*7.7));
 function volcanoUI(){
  Array.from($('stages').children).forEach((el,i)=>selectButton(el,i===vent.stage));
- $('stageNote').textContent=['Остров спит. Над кратером поднимается тонкая струйка пара.','Кратер тлеет. В сумерках над островом видно зарево.','Лава стекает по склонам. У воды клубится пар.','Над кратером взлетают раскалённые камни и поднимается столб пепла.'][vent.stage]
+ $('stageNote').textContent=[tr('Остров спит. Над кратером поднимается тонкая струйка пара.'),tr('Кратер тлеет. В сумерках над островом видно зарево.'),tr('Лава стекает по склонам. У воды клубится пар.'),tr('Над кратером взлетают раскалённые камни и поднимается столб пепла.')][vent.stage]
 }
 function volcanoView(){
  return {x:-78,y:70,z:-264,yaw:atan2(108,336),pitch:.011}
@@ -4458,7 +5017,7 @@ void main(){
 const skyFS=`#version 300 es
 `+uniforms+`
 uniform highp sampler2D picture,heights,palette,banks,skyColors,zMap,noiseTex;
-uniform float bearing;
+uniform float bearing,aurora;
 out vec4 col;
 float wrapAngle(float a){return mod(a+3.14159265,6.2831853)-3.14159265;}
 vec3 back(vec2 p,float dx,float ang,float ln){
@@ -4478,6 +5037,18 @@ vec3 back(vec2 p,float dx,float ang,float ln){
   float d=dx*dx+(h-ay)*(h-ay);
   c=mix(c,glow,brt*halo*min(1.,.31/(1.+d*19.)+.46/(1.+d*78.)+.61/(1.+d*780.)));
   if(p.y<view.w)c=mix(c,disc,brt*(1.-smoothstep(.00062,.00076,d)));
+  // The sky and its reflection share a slow, folded curtain behind the clouds.
+  if(aurora>.001 && h<1.6){
+    float a=ang+.042*sin(time*.096);
+    float wave=sin(a*4.+time*.13);
+    float hem=.315+.105*wave+.046*sin(a*9.-time*.14)+.019*sin(a*24.+wave*2.);
+    float ribs=.78+.15*sin(a*113.+3.*wave)+.07*sin(a*277.);
+    float r=h-hem;
+    float veil=smoothstep(-.075,.008,r)*exp(-max(0.,r)*5.7);
+    float r2=h-(.5-.114*sin(a*6.-time*.09)+.031*sin(a*21.+time*.2));
+    float echo=smoothstep(-.10,.014,r2)*exp(-max(0.,r2)*6.8);
+    c+=aurora*ribs*(veil*vec3(.11,.64,.44)+echo*vec3(.30,.16,.53));
+  }
   // Same radial coordinates and texel centres as cloudDensity on the CPU.
   float radius=255./(1.+1.4*h);
   float cc=texture(banks,vec2((255.5-radius)/256.,gx+(time*.52+.5)/1024.)).r;
@@ -4615,7 +5186,7 @@ function makeRenderer(){
   gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   let loc={};
-  for(let n of ['eye','view','storm','dir','grade','fog','weather','sun','time','bearing','source','season','cabin','heat','tunnel'])loc[n]=gl.getUniformLocation(p,n);
+  for(let n of ['eye','view','storm','dir','grade','fog','weather','sun','time','bearing','source','season','cabin','heat','tunnel','aurora'])loc[n]=gl.getUniformLocation(p,n);
   return {p,loc}
  }
  const resources=[];
@@ -4761,7 +5332,7 @@ function makeRenderer(){
   gl.uniform4f(u.sun,lightAz,sunY,gold,dusk);
   gl.uniform2f(u.source,lightEl,lightPower);
   gl.uniform4f(u.season,env.snow,greek?1:0,env.tide,rain);
-  gl.uniform1f(u.tunnel,endless?route.dark:0);gl.uniform1f(u.heat,volcanicHeat());gl.uniform1f(u.bearing,cam.yaw);gl.uniform1f(u.time,clock);gl.uniform1f(u.cabin,seat.light*(1-.38*daylight*(endless?1-route.dark:1)))
+  gl.uniform1f(u.aurora,glowPower());gl.uniform1f(u.tunnel,endless?route.dark:0);gl.uniform1f(u.heat,volcanicHeat());gl.uniform1f(u.bearing,cam.yaw);gl.uniform1f(u.time,clock);gl.uniform1f(u.cabin,seat.light*(1-.38*daylight*(endless?1-route.dark:1)))
  }
  let firstPalette=true;
  const palette=new Uint8Array(lut.buffer,0,512),rowData=new Uint8Array(skyRow.buffer);
@@ -4843,7 +5414,7 @@ function soundscape(){
   ac.decodeAudioData(bytes.buffer).then(audio=>{
    const player=ac.createBufferSource();player.buffer=audio;player.loop=true;player.playbackRate.value=rate;
    player.connect(bus);player.start(0,Math.random()*audio.duration*.42)
-  }).catch(()=>notify('Браузер не смог открыть один из фоновых звуков'));
+  }).catch(()=>notify(tr('Браузер не смог открыть один из фоновых звуков')));
   return {gain:bus.gain,pan:panner.pan}
  }
  function texture(freq,mode){
@@ -4889,7 +5460,7 @@ function soundscape(){
   const voice=liveHorn={};
   const buf=await sample('horn');
   if(voice.cancel||!inCab()||motion.paused||document.hidden||!+$('volume').value||voice.released&&liveHorn)return;
-  if(!buf){if(liveHorn===voice)liveHorn=null;notify('Не удалось загрузить гудок');return}
+  if(!buf){if(liveHorn===voice)liveHorn=null;notify(tr('Не удалось загрузить гудок'));return}
   const bus=voice.gain=ac.createGain(),t=voice.start=ac.currentTime;
   bus.connect(airFilter);bus.connect(echo);
   bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(.76*mixLevels.carsMix,t+.031);
@@ -4911,7 +5482,7 @@ function soundscape(){
   if(!on)return;
   const buf=await sample('radio');
   if(serial!==stationSerial)return;
-  if(!buf){seat.radio=false;refreshMode();notify('Не удалось загрузить мелодию');return}
+  if(!buf){seat.radio=false;refreshMode();notify(tr('Не удалось загрузить мелодию'));return}
   const src=ac.createBufferSource(),lp=ac.createBiquadFilter(),level=ac.createGain(),stereo=panNode();
   lp.type='lowpass';lp.frequency.value=5600;
   src.buffer=buf;src.loop=true;
@@ -4995,20 +5566,20 @@ function soundscape(){
 }
 function setVolume(n){
  if(!n)releaseSignal();
- if(n&&!sound)try{sound=soundscape()}catch{notify('Звук недоступен в этом браузере');return}
- if(n){storedVolume=n;if(sound.ac.state==='suspended')sound.ac.resume().catch(()=>{})}
- $('volume').value=n;$('volumeValue').textContent=n?n+'%':'Выкл.';
- tip('sound',(n?'Выключить':'Включить')+' звук · M');changeIcon('sound',n?'volume':'mute');selectButton($('sound'),n>0);
+ if(n&&!sound)try{sound=soundscape()}catch{notify(tr('Звук недоступен в этом браузере'));return}
+ if(n){storedVolume=n;if(!blockedByPlatform()&&sound.ac.state==='suspended')sound.ac.resume().catch(()=>{})}
+ $('volume').value=n;$('volumeValue').textContent=n?n+'%':tr('Выкл.');
+ tip('sound',(n?tr('Выключить'):tr('Включить'))+tr(' звук · M'));changeIcon('sound',n?'volume':'mute');selectButton($('sound'),n>0);
  ambience()
 }
 function ambience(){
  if(!sound)return;
- let ac=sound.ac,t=ac.currentTime,n=(motion.paused||document.hidden&&!ambient.on)?0:+$('volume').value*.01*ambient.gain;
+ let ac=sound.ac,t=ac.currentTime,n=(motion.paused||blockedByPlatform()||document.hidden&&!ambient.on)?0:+$('volume').value*.01*ambient.gain;
  if(n>0&&ac.state==='suspended')ac.resume().catch(()=>{});
  const aim=(p,value,s=.4)=>p?.setTargetAtTime(value,t,s);
  aim(sound.master,n,.077);
  if(n===0&&!sound.suspending&&ac.state==='running'){
-  sound.suspending=true;setTimeout(()=>{sound.suspending=false;if(!+$('volume').value||motion.paused||document.hidden&&!ambient.on)ac.suspend().catch(()=>{})},460)
+  sound.suspending=true;setTimeout(()=>{sound.suspending=false;if(!+$('volume').value||motion.paused||blockedByPlatform()||document.hidden&&!ambient.on)ac.suspend().catch(()=>{})},460)
  }
  if(!n)return;
  sound.positionMusic();
@@ -5058,12 +5629,7 @@ function startPage(){
  arriving=true;document.body.classList.add('arriving');
  if($('ui').classList.contains('gone'))hideUI();
  $('arrival').hidden=false;
- const key=tripKey();
- $('introRegion').innerHTML=icon(japan?'torii':greek?'ruins':endless?'train':'mount')+$('region').textContent;
- $('introName').textContent=$('name').textContent;
- $('leaveText').textContent=endless?(journeyBookmark?'Продолжить путь':'Сесть в поезд'):'Начать полёт';
- $('lingerText').textContent=endless?'Вид снаружи':'Общий вид';
- document.querySelectorAll('[data-trip]').forEach(b=>selectButton(b,b.dataset.trip===key));
+ arrivalLabels();
  if(endless){
   if(route.index!==-1||route.s!==-119){
    newLine();mountLine()
@@ -5091,7 +5657,7 @@ function depart(observe=false){
   else{board(0);if(resume?.window)exchangeSeat()}
  }else{
   setMode(observe?'free':'auto');autoT=0;
-  if(observe){$('hint').style.opacity=0;notify('Камера на месте · F — автопилот')}
+  if(observe){$('hint').style.opacity=0;notify(tr('Камера на месте · F — автопилот'))}
  }
  needsDraw=true
 }
@@ -5122,6 +5688,15 @@ function pageKey(e,k){
  if(!/^(Key|Digit|Arrow|Equal|Minus|Numpad|BracketRight)/.test(k))return true;
  depart(!endless);return false
 }
+
+function arrivalLabels(){
+ const key=tripKey();
+ $('introRegion').innerHTML=icon(japan?'torii':greek?'ruins':endless?'train':'mount')+$('region').textContent;
+ $('introName').textContent=$('name').textContent;
+ $('leaveText').textContent=endless?(journeyBookmark?tr('Продолжить путь'):tr('Сесть в поезд')):tr('Начать полёт');
+ $('lingerText').textContent=endless?tr('Вид снаружи'):tr('Общий вид');
+ document.querySelectorAll('[data-trip]').forEach(b=>selectButton(b,b.dataset.trip===key));
+ }
 </script><script>'use strict';
 // A seated viewpoint. Furniture lives in the same depth buffer as the landscape.
 let roomSerial=0;
@@ -5129,7 +5704,7 @@ const retreat={pan:0,tilt:0,zoom:1,open:false,lamp:true,hearth:true,tea:-240,mes
               shade:null,steam:null,eye:null,aperture:0,slide:0};
 const inside=()=>motion.mode==='room';
 const alpine=()=>!endless&&!greek&&!japan;
-const roomName=()=>endless?'Ночное купе':japan?'Дом у сакуры':greek?'Дом у моря':'Горное шале';
+const roomName=()=>endless?tr('Ночное купе'):japan?tr('Дом у сакуры'):greek?tr('Дом у моря'):tr('Горное шале');
 const paneZ=()=>endless?1.64:2.22;
 const paneHalf=()=>endless?1.2:1.55;
 const roomPoint=(x,y,z)=>{
@@ -5164,28 +5739,28 @@ function enterRoom(){
  if(sound)ambience()
 }
 const musicOnly=()=>japan||greek;
-const drinkLabel=()=>japan?'Взбить матча':greek?'Сварить греческий кофе':endless?'Заварить чай с лимоном':'Приготовить горячий шоколад';
-const keepsakeLabel=()=>japan?'Пустить фонарик по воде':endless?'Посмотреть маршрут':greek?(env.low?'Прилив у храма':'Отлив у храма'):'Позвонить в колокола';
+const drinkLabel=()=>japan?tr('Взбить матча'):greek?tr('Сварить греческий кофе'):endless?tr('Заварить чай с лимоном'):tr('Приготовить горячий шоколад');
+const keepsakeLabel=()=>japan?tr('Пустить фонарик по воде'):endless?tr('Посмотреть маршрут'):greek?(env.low?tr('Прилив у храма'):tr('Отлив у храма')):tr('Позвонить в колокола');
 function roomLabels(){
  $('lodgeName').textContent=roomName();
- $('roomLabel').textContent=inside()?roomName():'Тихое место';
- tip('roomKey',inside()?'Выйти · U':roomName()+' · U');
+ $('roomLabel').textContent=inside()?roomName():tr('Тихое место');
+ tip('roomKey',inside()?tr('Выйти · U'):roomName()+' · U');
  const r=retreat;
- $('openPane').textContent=r.open?(japan?'Задвинуть створки':endless?'Поднять стекло':'Закрыть окно'):(japan?'Раздвинуть створки':endless?'Опустить стекло':'Открыть окно');
+ $('openPane').textContent=r.open?(japan?tr('Задвинуть створки'):endless?tr('Поднять стекло'):tr('Закрыть окно')):(japan?tr('Раздвинуть створки'):endless?tr('Опустить стекло'):tr('Открыть окно'));
  tip('windowToggle',$('openPane').textContent+' · O');
- $('lightRoom').textContent=r.lamp?'Погасить лампу':'Зажечь лампу';
+ $('lightRoom').textContent=r.lamp?tr('Погасить лампу'):tr('Зажечь лампу');
  $('shelfRoom').hidden=endless;
  $('shelfRoom').textContent=shelfLabel();
- $('heatRoom').hidden=!alpine();$('heatRoom').textContent=r.hearth?'Потушить камин':'Растопить камин';
- const music=musicOnly()?'музыку':'радио';
- $('tuneRoom').textContent=(seat.radio?'Выключить ':'Включить ')+music;
+ $('heatRoom').hidden=!alpine();$('heatRoom').textContent=r.hearth?tr('Потушить камин'):tr('Растопить камин');
+ const music=musicOnly()?tr('музыку'):tr('радио');
+ $('tuneRoom').textContent=(seat.radio?tr('Выключить '):tr('Включить '))+music;
  $('drinkRoom').textContent=drinkLabel();
  $('specialRoom').textContent=keepsakeLabel();
  tip('musicKey',$('tuneRoom').textContent+' · L');
  tip('drinkKey',drinkLabel());
  $('musicKey').innerHTML=icon(musicOnly()?'tune10':'radio08');
  $('drinkKey').innerHTML=icon(japan?'chawan10':'tea08');
- $('roomExit').textContent=endless?'Вид снаружи':'Выйти наружу';
+ $('roomExit').textContent=endless?tr('Вид снаружи'):tr('Выйти наружу');
  for(let b of document.querySelectorAll('#roomDock [data-do]')){
   let key=b.dataset.do;const yes=key==='lamp'?r.lamp:key==='radio'?seat.radio:key==='pane'?r.open:false;
   b.classList.toggle('active',yes)
@@ -5193,17 +5768,17 @@ function roomLabels(){
  selectButton($('roomKey'),inside())
 }
 function shelfLabel(){
- return japan?'Вечер у храма':greek?actionLabel(0):'Перевести часы'
+ return japan?tr('Вечер у храма'):greek?actionLabel(0):tr('Перевести часы')
 }
 function shelfAction(){
  if(endless)return;
  if(greek){performAction(0);return}
  if(japan){
   setTimeMode(0);hrsTarget=21.2;haru.breath=clock;
-  notify('Вечер у храма')
+  notify(tr('Вечер у храма'))
  }else{
   const time=hrsTarget??env.hour;
-  const [hour,label]=[[5.9,'Рассвет'],[12.6,'День'],[18.4,'Закат'],[22,'Ночь']].find(([h])=>h>time+.06)||[5.9,'Рассвет'];
+  const [hour,label]=[[5.9,tr('Рассвет')],[12.6,tr('День')],[18.4,tr('Закат')],[22,tr('Ночь')]].find(([h])=>h>time+.06)||[5.9,tr('Рассвет')];
   setTimeMode(0);hrsTarget=hour;notify(label)
  }
  if(sound&&+$('volume').value)sound.event(japan?12:8,.17);
@@ -5229,14 +5804,14 @@ function roomAction(key){
  if(key==='bell'){if(listenOnBoard())sound.event(12,.44);return}
  if(key==='tea'){
   if(clock-r.tea<(japan?2.54:1.6))return;
-  r.tea=clock;notify(japan?'Матча готов':greek?'Кофе по-гречески готов':endless?'Чай с лимоном заварен':'Горячий шоколад готов')
+  r.tea=clock;notify(japan?tr('Матча готов'):greek?tr('Кофе по-гречески готов'):endless?tr('Чай с лимоном заварен'):tr('Горячий шоколад готов'))
  }
  if(sound&&+$('volume').value)sound.event(key==='tea'?10:key==='pane'?11:8,0);
  if(key!=='pane')r.mesh=null;
  needsDraw=true;roomLabels()
 }
 function roomPick(e){
- let x=e.clientX*W/innerWidth,y=e.clientY*H/innerHeight;
+ let x=sceneX(e)*W/playWidth(),y=sceneY(e)*H/playHeight();
  const things=[['out',0,1.22,-2.27,.64],['tea',-.27,1.009,1.15,.146],['lamp',.74,greek?1.14:japan?1.16:1.35,1.31,greek?.168:.207],
   ['keepsake',.14,japan?1.037:.937,1.14,japan?.159:.172]];
  if(!musicOnly())things.push(['radio',-.72,1.08,1.24,.225]);
@@ -5251,7 +5826,8 @@ function roomPick(e){
  }
  return glassUV(e)?'pane':''
 }
-const roomTips={out:'Выйти · U',pane:'Окно · O',lamp:'Лампа · X',radio:'Радио · L',fire:'Камин',bell:'Фурин'};
+const roomWords=()=>({out:tr('Выйти · U'),pane:tr('Окно · O'),lamp:tr('Лампа · X'),radio:tr('Радио · L'),fire:tr('Камин'),bell:tr('Фурин')});
+const roomTips=roomWords();
 function roomHover(e){
  let key=roomPick(e);if(!key||key==='pane'&&!nearLatch(e))return hideHover();
  let n=$('hover');n.textContent=key==='tea'?drinkLabel():key==='keepsake'?keepsakeLabel():key==='shelf'?shelfLabel():key==='pane'?$('openPane').textContent+' · O':roomTips[key];scene.classList.add('linked');
@@ -5495,15 +6071,15 @@ function porchView(){
 }
 function hitLodge(e){
  if(!lodge||hypot(cam.x-lodge.x,cam.z-lodge.z)>94)return false;
- const a=cam.yaw-lodge.yaw,u=(e.clientX*W/innerWidth-mid)/F;
+ const a=cam.yaw-lodge.yaw,u=(sceneX(e)*W/playWidth()-mid)/F;
  const c=cos(lodge.yaw),s=sin(lodge.yaw),dx=cam.x-lodge.x,dz=cam.z-lodge.z;
  let near=.1,far=115;
- for(const [p,v,lo,hi] of [[dx*c-dz*s,sin(a)+u*cos(a),-3.1,3.1],[dz*c+dx*s,cos(a)-u*sin(a),-2.7,2.77],[cam.y-lodge.y,(hz-e.clientY*H/innerHeight)/F,-2.36,greek?2.06:2.84]]){
+ for(const [p,v,lo,hi] of [[dx*c-dz*s,sin(a)+u*cos(a),-3.1,3.1],[dz*c+dx*s,cos(a)-u*sin(a),-2.7,2.77],[cam.y-lodge.y,(hz-sceneY(e)*H/playHeight())/F,-2.36,greek?2.06:2.84]]){
   if(abs(v)<1e-6){if(p<lo||p>hi)return false;continue}
   let l=(lo-p)/v,h=(hi-p)/v;near=max(near,min(l,h));far=min(far,max(l,h));
   if(near>far)return false
  }
- for(let d=3;d<near-2;d+=3.5)if(ground(cam.x+d*(sy+cy*u),cam.z+d*(cy-sy*u))>cam.y+d*(hz-e.clientY*H/innerHeight)/F)return false;
+ for(let d=3;d<near-2;d+=3.5)if(ground(cam.x+d*(sy+cy*u),cam.z+d*(cy-sy*u))>cam.y+d*(hz-sceneY(e)*H/playHeight())/F)return false;
  return true
 }
 function buildLodge(){
@@ -6106,7 +6682,7 @@ function rememberPrefs(){
   let f={rev:8,place:tripKey(),room:inside(),pan:retreat.pan,tilt:retreat.tilt,open:retreat.open,lamp:retreat.lamp,fire:retreat.hearth,sky:env.weather,lava:vent.stage,seed:route.seed,quality,volume:storedVolume,pace:+$('pace').value,nap:+$('nap').value,time:modeTime,hour:env.hour,winter:env.winter,lake:drive.lake,line:drive.line,...mixLevels};
   for(let id of optionIds)f[id]=!!$(id).checked;
   localStorage.setItem(savedKey,JSON.stringify(f))
- }catch{$('ambientNote').textContent='Браузер ограничил сохранение. Настройки действуют в этой вкладке.'}
+ }catch{$('ambientNote').textContent=tr('Браузер ограничил сохранение. Настройки действуют в этой вкладке.')}
 }
 function bindLiving(){
  $('launchLight').onclick=launchLight;
@@ -6127,7 +6703,7 @@ function bindLiving(){
 function checkSleep(){
  if(!ambient.on||!ambient.until)return;
  let t=(ambient.until-Date.now())/1000;ambient.gain=clamp(t/22);
- if(t<=0){stopAmbient(true);setPause(true);notify('Таймер сна · Пробел для продолжения')}
+ if(t<=0){stopAmbient(true);setPause(true);notify(tr('Таймер сна · Пробел для продолжения'))}
  else if(document.hidden&&sound)ambience()
 }
 function startAmbient(){
@@ -6191,7 +6767,7 @@ function clearWindow(){
 }
 function glassUV(e){
  if(!inside())return null;
- const u=(e.clientX*W/innerWidth-mid)/F,v=(hz-e.clientY*H/innerHeight)/F;
+ const u=(sceneX(e)*W/playWidth()-mid)/F,v=(hz-sceneY(e)*H/playHeight())/F;
  const z=cos(retreat.pan)-u*sin(retreat.pan);if(z<=.1)return null;
  const t=(paneZ()-.056)/z,x=(sin(retreat.pan)+u*cos(retreat.pan))*t,y=1.42+v*t;
  const b=sillHeight()+.032,top=sashTop();
@@ -6565,8 +7141,303 @@ function incidents(){
  face([-.5,.14,0],[-1,.534,0],[-1,-.162,0],hex(0x395458));origin()
 }
 </script><script>'use strict';
+// Each entry asks for a real state of the landscape. No timer or streak.
+const cardSites=['alps','aegean','japan','line'];
+const placeTitle=k=>tr(['Альпы','Греция','Япония','Дальняя линия'][cardSites.indexOf(k)]);
+const nightShot=()=>env.hour>20||env.hour<4.8;
+const sunsetShot=()=>env.hour>=17&&env.hour<19.7;
+const morningShot=()=>env.hour>5&&env.hour<8;
+const flightShot=()=>!inside()&&!aboard();
+const rainyShot=()=>env.weather===3&&env.rain>.14;
+const snowShot=()=>env.weather>=5&&env.snow>.18;
+const teaShot=()=>inside()&&clock-retreat.tea<95;
+const missions=[
+ ['Вечер в горах','Alpine glow','Сними закат с общего вида или в полёте.','Photograph the sunset from the scenic view or in flight.',()=>flightShot()&&sunsetShot()],
+ ['Над долиной','Above the valley','Встреть рассвет в корзине шара (8).','Catch the sunrise from the balloon basket (8).',()=>aboard(2)&&morningShot()],
+ ['Первый снег','First snow','В шале (U) приготовь шоколад и включи снег.','Make hot chocolate in the chalet (U) and choose snow.',()=>teaShot()&&snowShot()],
+ ['Линия моря','Sea crossing','Сними море с палубы парома (7).','Photograph the sea from the ferry deck (7).',()=>aboard(1)],
+ ['Красный шёлк','Red silk','На закате подними алые паруса и следуй за яхтой (1).','Follow the yacht (1) at sunset with the scarlet sails up.',()=>motion.mode==='follow'&&motion.chosen===0&&actions.red&&sunsetShot()],
+ ['Огненный берег','Fire coast','Ночью выбери вулкан и стадию «Лава» или «Пик». Сними снаружи.','At night, choose Volcano and Lava or Peak. Shoot from outside.',()=>nightShot()&&eruption()>=2&&flightShot()],
+ ['Под сакурой','Cherry blossom','Сними озеро из японского дома (U).','Photograph the lake from the sakura house (U).',()=>inside()],
+ ['Чай и дождь','Rain and tea','В дождь взбей матча в доме (U).','Whisk matcha in the sakura house (U) while it rains.',()=>teaShot()&&rainyShot()],
+ ['Река огней','River of lights','Ночью пусти свой фонарик через меню действий или из дома.','At night, float a lantern from Actions or the house.',()=>nightShot()&&haru.launches.length>0],
+ ['В путь','All aboard','Сними дорогу из кабины движущегося поезда (6).','Take a photo from the moving train’s cab (6).',()=>inCab()&&!seat.other&&route.v>1],
+ ['У окна','Window seat','В поезде пересядь к окну (N) и выбери дождь.','Take the window seat (N) and choose rain.',()=>inCab()&&seat.other&&rainyShot()],
+ ['Полустанок','Station lights','Сними вечернюю или ночную остановку на станции. Клавиша ] меняет участок.','Photograph a station stop at sunset or at night. Press ] to skip a stretch.',()=>route.wait>0&&(nightShot()||sunsetShot())]
+].map(([ru,en,brief,hint,match],i)=>({id:String(i),map:cardSites[Math.floor(i/3)],title:()=>words(ru,en),hint:()=>words(brief,hint),match}));
+const albumKeyName='elsewhere.postcards.1';
+const book={shots:{},stamps:0,last:-1,daily:null,recent:[],until:0,frame:0};
+let lastPaper=null,selectedCard=null,activeCard=null,pendingTrip=null,albumTab=0,localOnly=false,auroraOn=false,albumDay=-1,bookCheck=0;
+const dayMs=86400000;
+function calendarNow(){return platformSDK?.serverTime?.()||Date.now()}
+function todayNumber(){return Math.floor(calendarNow()/dayMs)}
+function dailyCard(){
+ const d=todayNumber(),map=cardSites[d%4],i=Math.floor(d/4),train=map==='line';
+ const cond=[['Рассвет','Dawn',morningShot],['Закат','Sunset',sunsetShot],['Дождь','Rain',rainyShot],['Ночь','Night',nightShot],['Туман','Fog',()=>env.weather===2],['День','Day',()=>env.hour>=10&&env.hour<16]][(i+3*(d%4))%6];
+ const pos=(Math.floor(i/6)+i+d%4)%3;
+ const who=(train?[
+  ['Из кабины (6)','From the cab (6)',()=>inCab()&&!seat.other],['У окна (6, N)','Window seat (6, N)',()=>inCab()&&seat.other],['В купе (U)','Sleeper cabin (U)',inside]
+ ]:[
+  ['Из дома (U)','From the house (U)',inside],['С парома (7)','From the ferry (7)',()=>aboard(1)],['С шара (8)','From the balloon (8)',()=>aboard(2)]
+ ])[pos];
+ return {id:'today',map,day:d,title:()=>placeTitle(map)+' · '+words(cond[0],cond[1]),hint:()=>words(who[0],who[1])+' · '+words(cond[0],cond[1]),match:()=>cond[2]()&&who[2]()};
+}
+function loadBook(){
+ try{
+  const v=JSON.parse(localStorage.getItem(albumKeyName)||'null');
+  const valid=s=>s&&typeof s.pic==='string'&&s.pic.startsWith('data:image/jpeg;base64,')&&cardSites.includes(s.map)&&Number.isFinite(s.date);
+  if(!v){saveBook();return}
+  for(const key of ['stamps','last','until'])if(Number.isSafeInteger(v[key]))book[key]=v[key];
+  if(valid(v.daily))book.daily=v.daily;
+  if(Number.isInteger(v.frame)&&v.frame>=0&&v.frame<4)book.frame=v.frame;
+  if(Array.isArray(v.recent))book.recent=v.recent.filter(valid).slice(0,5);
+  for(const m of missions)if(valid(v.shots?.[m.id]))book.shots[m.id]=v.shots[m.id]
+ }catch{localOnly=true}
+}
+function saveBook(){
+ try{localStorage.setItem(albumKeyName,JSON.stringify(book));localOnly=false}
+ catch{localOnly=true}
+}
+const cardCount=()=>Object.keys(book.shots).length;
+const framesAlbum=[
+ ['Слоновая кость','Ivory','#f9f4e7','#1f383a'],
+ ['Киноварь','Vermilion','#933c30','#fff0d3'],
+ ['Индиго','Indigo','#243b61','#ffedc7'],
+ ['Шалфей','Sage','#d3e2d4','#1d423c']
+];
+function renderFrames(){
+ const select=$('frameSelect');select.replaceChildren();
+ $('frameTitle').textContent=words('Бумага открытки','Postcard paper');
+ framesAlbum.forEach(([ru,en,paper,ink],i)=>{
+  const o=document.createElement('option');
+  o.value=String(i);o.disabled=book.stamps<i&&cardCount()<4*i;
+  const n=words(ru,en);
+  o.textContent=n+(o.disabled?words(' · марки ',' · stamps ')+i+words(' или фото ',' or photos ')+4*i:'');
+  o.style.background=paper;o.style.color=ink;select.append(o)
+ });
+ select.value=String(book.frame);
+ const palettes=framesAlbum[book.frame];select.style.background=palettes[2];select.style.color=palettes[3]
+}
+const lifetimeSky=()=>!isPortal||book.stamps>=3||cardCount()===12;
+const canGlow=()=>lifetimeSky()||book.until>calendarNow();
+const glowPower=()=>auroraOn?dusk*clamp(1-shroud*1.14):0;
+function beginAurora(){
+ if(!canGlow())return;
+ if(arriving)depart(true);
+ panels();setTimeMode(0);setWeather(0);hrsTarget=null;env.hour=23;
+ auroraOn=true;needsDraw=true;cachedTag=null;
+ if(!endless&&!inside()&&!aboard()){setMode('free');Object.assign(cam,homeView(),{pitch:.135});transition=null}
+ status();notify(words('Северное сияние · посмотри на небо','Northern lights · look up'))
+}
+function startCard(m){
+ if(travelling)return;
+ panels();activeCard=m;selectedCard=null;
+ if(tripKey()!==m.map){pendingTrip=m.map;switchPlace(tripValue(m.map));return}
+ enterCard()
+}
+function enterCard(){
+ pendingTrip=null;
+ if(arriving)depart(!endless);
+ if(endless&&!aboard())board(0);
+ if(!endless&&!flightShot()){setMode('free');Object.assign(cam,homeView())}
+ if(endless&&drive.line===0)setRailSpeed(60);
+ if(activeCard?.id==='11')route.stops=$('stops').checked=true;
+ if(motion.paused)setPause(false);
+ if($('ui').classList.contains('gone'))hideUI();
+ syncGoal()
+}
+function syncGoal(){
+ const b=$('photoGoal'),m=activeCard;
+ b.hidden=!m||arriving||tripKey()!==m.map;
+ if(b.hidden)return;
+ const ok=m.match(),msg=(ok?words('Снимай · J','Take photo · J'):m.hint()+' · J');
+ if(b.textContent!==msg)b.textContent=msg;
+ b.classList.toggle('ready',ok);
+}
+function bookTick(now){
+ if(!document.documentElement)return;
+ if(now>bookCheck){
+  bookCheck=now+1200;
+  if(book.until&&book.until<=calendarNow()){book.until=0;auroraOn=auroraOn&&lifetimeSky();needsDraw=true;cachedTag=null;saveBook();renderAlbum()}
+  if(albumDay!==todayNumber()){
+   if(activeCard?.id==='today')activeCard=null;
+   selectedCard=null;renderAlbum()
+  }
+ }
+ if(activeCard||!$('photoGoal').hidden)syncGoal()
+}
+function collectPhoto(paper){
+ const c=document.createElement('canvas'),s=Math.min(1,540/paper.width,360/paper.height);
+ c.width=Math.round(paper.width*s);c.height=Math.round(paper.height*s);
+ c.getContext('2d').drawImage(paper,0,0,c.width,c.height);
+ const shot={map:tripKey(),date:calendarNow(),pic:c.toDataURL('image/jpeg',.77)};
+ if(!isPortal)lastPaper={id:shot.date,canvas:paper};
+ book.recent.unshift(shot);book.recent.length=Math.min(5,book.recent.length);
+ let result='';
+ if(!arriving){
+  const matches=m=>m.map===shot.map&&!book.shots[m.id]&&m.match();
+  const found=activeCard&&activeCard.id!=='today'&&matches(activeCard)?activeCard:missions.find(matches);
+  if(found){book.shots[found.id]=shot;result=found.title()+' · '+cardCount()+'/12'}
+  const daily=dailyCard();
+  if(book.last!==daily.day&&daily.map===shot.map&&daily.match()){
+   book.last=daily.day;book.stamps++;book.daily=shot;
+   result=words('Кадр дня · марка получена','Daily photo · stamp earned')+(book.stamps===3?words(' · Сияние открыто',' · Northern lights unlocked'):'')
+  }
+  if(activeCard?.map===shot.map&&activeCard.match())activeCard=null;
+  else if(activeCard?.map===shot.map&&!result)result=words('Снимок в альбоме · проверь условия кадра','Photo saved · check your photo brief')
+ }
+ selectedCard=null;saveBook();renderAlbum();
+ return localOnly?words('Фото только в этой вкладке','Photo kept in this tab only'):result||words('Снимок в альбоме','Photo saved to album')
+}
+function bookButton(parent,label,fn,cls=''){
+ const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.append(b);return b
+}
+function bookImage(parent,shot,alt){
+ const img=document.createElement('img');img.src=shot.pic;img.alt=alt;parent.prepend(img)
+}
+function renderAlbum(){
+ if(!document.documentElement)return;
+ const daily=dailyCard(),done=book.last===daily.day,stamp=words('Марки','Stamps');
+ albumDay=daily.day;
+ tip('albumKey',words('Альбом · 9','Album · 9'));
+ $('albumCaption').textContent=words('Альбом','Album')+'  '+cardCount()+'/12';
+ renderFrames();
+ $('bookName').textContent=words('Открытки','Postcards');
+ const featured=$('daily'),grid=$('albumGrid'),detail=$('albumDetail'),tabs=$('editions'),bar=$('auroraBar');
+ for(const el of [featured,grid,detail,tabs,bar])el.replaceChildren();
+ const badge=document.createElement('small');badge.textContent=words('Кадр дня','Daily photo')+'   /   '+new Date(daily.day*dayMs).toLocaleDateString(english()?'en-GB':'ru-RU',{timeZone:'UTC',day:'numeric',month:'long'});
+ const caption=document.createElement('strong');caption.textContent=daily.title();
+ const brief=document.createElement('span');brief.textContent=daily.hint();
+ featured.append(badge,caption,brief);
+ bookButton(featured,done?words('Марка получена','Stamp earned'):words('Начать','Set out'),()=>{
+  if(done&&book.daily){selectedCard={shot:book.daily,label:daily.title()};renderAlbum()}
+  else startCard(daily)
+ },'cream');
+ $('collected').textContent=words('Коллекция','Collection')+'  '+cardCount()+'/12';
+ $('stamps').textContent=stamp+'  '+book.stamps;
+ const tabLabels=[...cardSites.map(k=>placeTitle(k)),words('Последние','Recent')];
+ tabLabels.forEach((v,i)=>selectButton(bookButton(tabs,v,()=>{albumTab=i;selectedCard=null;renderAlbum()}),i===albumTab));
+ const recent=albumTab===4;
+ const entries=recent?book.recent.map(shot=>({shot,label:placeTitle(shot.map)})):missions.filter(m=>m.map===cardSites[albumTab]).map(m=>({m,shot:book.shots[m.id],label:m.title()}));
+ for(const item of entries){
+  const {m,shot,label}=item;
+  const b=bookButton(grid,label,()=>{selectedCard=item;renderAlbum()},shot?'print':'blank');
+  if(shot)bookImage(b,shot,label);
+  else b.insertAdjacentHTML('afterbegin',icon('photo'));
+  if(m&&activeCard===m)b.classList.add('on')
+ }
+ if(!entries.length)grid.textContent=words('Нажми J в пути. Здесь останутся пять последних снимков.','Press J on a journey. Your five latest shots will appear here.');
+ if(!selectedCard&&!recent){
+  const item=entries.find(x=>activeCard===x.m)||entries.find(x=>!x.shot);
+  if(item)selectedCard=item
+ }
+ detail.hidden=!selectedCard;
+ if(selectedCard){
+  const {m,shot,label}=selectedCard;
+  const info=document.createElement('div'),heading=document.createElement('b');
+  heading.textContent=label;info.append(heading);
+  const hint=document.createElement('p');
+  hint.textContent=shot?placeTitle(shot.map)+' · '+new Date(shot.date).toLocaleDateString(english()?'en-GB':'ru-RU'):m.hint();
+  info.append(hint);detail.append(info);
+  if(shot){
+   bookImage(detail,shot,label);
+   if(!isPortal)bookButton(detail,words('Скачать фото','Download photo'),()=>{
+    const link=document.createElement('a'),png=lastPaper?.id===shot.date;link.download='Elsewhere-'+shot.date+(png?'.png':'.jpg');link.href=png?lastPaper.canvas.toDataURL('image/png'):shot.pic;link.click()
+   },'outline')
+  }
+  else bookButton(detail,activeCard===m?words('Отменить','Cancel'):words('Выбрать','Choose'),()=>{
+   if(activeCard===m){activeCard=null;renderAlbum();return}
+   startCard(m)
+  },'outline')
+ }
+ if(activeCard&&selectedCard?.m!==activeCard)bookButton(detail,words('Снять цель','Clear goal'),()=>{activeCard=null;selectedCard=null;renderAlbum()},'clearGoal');
+ if(activeCard)detail.hidden=false;
+ const s=document.createElement('span');
+ const full=lifetimeSky();
+ s.textContent=words('Северное сияние','Northern lights');
+ const sub=document.createElement('small');
+ sub.textContent=full?words('Ясная ночь в любой локации','A clear night on any map'):canGlow()?words('До ','Until ')+new Date(book.until).toLocaleString(english()?'en-GB':'ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):words('Навсегда за 3 марки или 12 открыток','Keep forever with 3 stamps or 12 postcards');
+ s.append(sub);bar.append(s);
+ if(canGlow())bookButton(bar,auroraOn&&nightShot()&&env.weather===0?words('Выключить','Turn off'):words('Посмотреть','View'),()=>{
+  if(auroraOn&&nightShot()&&env.weather===0){auroraOn=false;cachedTag=null;needsDraw=true;renderAlbum()}
+  else beginAurora()
+ },'outline');
+ else if(platformSDK?.adv?.showRewardedVideo&&!localOnly)bookButton(bar,words('Смотреть рекламу · сияние на 24 ч','Watch ad · lights for 24h'),playSkyAd,'outline').disabled=adPlaying;
+ $('albumNote').textContent=localOnly?words('Хранилище недоступно. Снимки останутся в этой вкладке.','Storage unavailable. Photos stay in this tab only.'):words('Нажми J или значок камеры, когда кадр готов. Каждый день в 00:00 UTC появляется новое задание. Марки не сгорают.','Press J or use the camera when ready. A new brief arrives daily at 00:00 UTC. Stamps never expire.');
+ syncGoal()
+}
+function bindBook(){
+ if(!document.documentElement)return;
+ loadBook();albumTab=cardSites.indexOf(tripKey());
+ $('frameSelect').onchange=e=>{book.frame=+e.target.value;saveBook();renderFrames()};
+ $('language').onchange=e=>changeLanguage(e.target.value);
+ $('localeButton').onclick=()=>changeLanguage(words('en','ru'));
+ renderAlbum()
+}
+</script><script>'use strict';
+// The portal build includes /sdk.js. The standalone game never calls an ad network.
+let platformSDK=null,adPlaying=false,apiFreeze=false,lostFocus=false;
+const blockedByPlatform=()=>isPortal&&(apiFreeze||adPlaying||lostFocus||document.hidden);
+const playWidth=()=>isPortal?Math.min(innerWidth,2*innerHeight):innerWidth;
+const playHeight=()=>isPortal?Math.min(innerHeight,2*innerWidth):innerHeight;
+const sceneX=e=>e.clientX-(innerWidth-playWidth())/2;
+const sceneY=e=>e.clientY-(innerHeight-playHeight())/2;
+function syncSuspension(){
+ if(!isPortal)return;
+ if(blockedByPlatform()){
+  keys.clear();drag=null;releaseSignal();
+  if(sound){
+   const t=sound.ac.currentTime;sound.master.cancelScheduledValues(t);sound.master.setValueAtTime(0,t);
+   sound.ac.suspend().catch(()=>{})
+  }
+ }else if(sound)ambience();
+ epoch=measured=0;needsDraw=true
+}
+async function bootGame(){
+ let locale;
+ if(isPortal){
+  try{
+   platformSDK=await YaGames.init();
+   locale=platformSDK.environment.i18n.lang;
+   platformSDK.on('game_api_pause',()=>{apiFreeze=true;syncSuspension()});
+   platformSDK.on('game_api_resume',()=>{apiFreeze=false;syncSuspension()})
+  }catch{platformSDK=null}
+  window.addEventListener('blur',()=>{lostFocus=true;syncSuspension()});
+  window.addEventListener('focus',()=>{lostFocus=false;syncSuspension()});
+  document.addEventListener('visibilitychange',syncSuspension);
+  for(const name of ['contextmenu','dragstart','selectstart'])document.addEventListener(name,e=>e.preventDefault());
+  for(const name of ['keydown','pointerdown','wheel','click'])document.addEventListener(name,e=>{
+   if(adPlaying||apiFreeze){e.preventDefault();e.stopImmediatePropagation()}
+  },{capture:true,passive:false});
+ }
+ discoverLocale(locale||window.navigator?.language);localizePage();resetWordLists();
+ subjects[2].name=tr('Воздушный шар');subjects[4].name=tr('Парусник');
+ requestAnimationFrame(()=>requestAnimationFrame(init));
+}
+function playSkyAd(){
+ if(!isPortal||!platformSDK?.adv?.showRewardedVideo||adPlaying||canGlow()||localOnly)return;
+ adPlaying=true;syncSuspension();
+ let paid=false,closed=false;
+ const finish=(failed=false)=>{
+  if(closed)return;
+  closed=true;adPlaying=false;syncSuspension();renderAlbum();
+  if(paid){beginAurora();notify(localOnly?words('Сияние доступно в этой вкладке','Lights available in this tab'):words('Сияние открыто на 24 часа','Northern lights unlocked for 24 hours'))}
+  else notify(failed?words('Реклама недоступна. Попробуй позже.','Ad unavailable. Try again later.'):words('Просмотр не завершён','Video not completed'))
+ };
+ const callbacks={
+  onOpen:()=>{if(!closed)syncSuspension()},
+  onRewarded:()=>{
+   if(closed||paid)return;
+   paid=true;book.until=calendarNow()+dayMs;saveBook()
+  },
+  onClose:()=>finish(),onError:()=>finish(true)
+ };
+ try{platformSDK.adv.showRewardedVideo({callbacks})?.catch?.(()=>finish(true))}catch{finish(true)}
+}
+</script><script>'use strict';
 const $=id=>document.getElementById(id);
 const art={
+ album:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5v15m3-4 3-4 2.5 2.5 1-1L19 16M14 9h.1M6 2h12"/>',
  home08:'<path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-8h4v8M17 7V3h2v6"/>',
  tune10:'<path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/>',
  chawan10:'<path d="M3 10h18c-.3 5.2-3.1 9-9 9s-8.7-3.8-9-9Zm5 10 8 0M9 7c2-2-2-2 0-5m5 5c2-2-2-2 0-5"/>',
@@ -6620,7 +7491,8 @@ const art={
  close:'<path d="M5 5l14 14m0-14L5 19"/>'
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 '+(k==='logo'?'47 36':'24 24')+'">'+art[k]+'</svg>';
-const skies=['Ясно','Облачно','Туман','Дождь','Фронт','Снег','Снегопад'],skyIcons=['sun','cloud','fog','rain','front','winter','flurry'];
+const skyWords=()=>([tr('Ясно'),tr('Облачно'),tr('Туман'),tr('Дождь'),tr('Фронт'),tr('Снег'),tr('Снегопад')]);
+const skies=skyWords(),skyIcons=['sun','cloud','fog','rain','front','winter','flurry'];
 const scene=$('scene'),keys=new Set();
 let quality=1,cap=30,res=1,frameRate=0,sound=null,storedVolume=35,toastTimer,autoT=0,modeTime=0;
 let idleYaw=0,idlePitch=0,zoom=1,blend=0,drag=null,lastMove=0,hrsTarget=null,selected=-1,ready=false,needsDraw=true;
@@ -6644,46 +7516,49 @@ function panels(id){
  const show=id&&!$(id).classList.contains('show');
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',!!show&&p.id===id));
  document.querySelectorAll('[data-panel]').forEach(p=>p.setAttribute('aria-expanded',String(!!show&&p.dataset.panel===id)));
- if(show)hideHover()
+ if(show)hideHover();
+ if(show&&id==='albumPanel'){
+  selectedCard=null;albumTab=activeCard?cardSites.indexOf(activeCard.map):cardSites.indexOf(tripKey());renderAlbum();$('albumPanel').scrollTop=0
+ }
 }
 function hideHover(){$('hover').style.opacity=0;scene.classList.remove('linked');selected=-1}
 function hideUI(){
  panels();hideHover();
  let off=$('ui').classList.toggle('gone');
  $('ui').inert=off;
- if(off)notify('Вернуть интерфейс — H или двойной щелчок')
+ if(off)notify(tr('Вернуть интерфейс — H или двойной щелчок'))
 }
 function refreshMode(){
  roomLabels();
- $('spotTrainText').textContent=trackFromHere?'Отпустить камеру · C':'Следить с места · C';
+ $('spotTrainText').textContent=trackFromHere?tr('Отпустить камеру · C'):tr('Следить с места · C');
  selectButton($('spotTrain'),trackFromHere);
  for(let k of ['auto','free','follow','ride'])selectButton($(k),motion.mode===k);
  Array.from($('subjectItems').children).forEach((b,i)=>selectButton(b,motion.mode==='follow'&&motion.chosen===i));
  let b=$('hint');
- if(endless)$('outside').innerHTML=icon('focus')+(aboard()?'Вид снаружи · Esc':'Вернуться в кабину · 6');
+ if(endless)$('outside').innerHTML=icon('focus')+(aboard()?tr('Вид снаружи · Esc'):tr('Вернуться в кабину · 6'));
  $('rideTools').hidden=!aboard();
  $('cabSpeedBlock').hidden=!inCab();
- $('rideLabel').textContent=aboard()?'В пути':'Сесть';
+ $('rideLabel').textContent=aboard()?tr('В пути'):tr('Сесть');
  Array.from($('rideItems').children).forEach((el,i)=>selectButton(el,aboard(i)));
  if(aboard()){
   selectButton($('optics'),seat.scope);
   $('exchange').hidden=!movableSeat();$('exchange').innerHTML=icon('seat')+exchangeName()+' · N';
   $('wipeLabel').hidden=$('wipeOnce').hidden=!inCab()||seat.other;
-  $('radio').hidden=!inCab();$('radio').innerHTML=icon('volume')+(seat.radio?'Выключить':'Включить')+' радио · L';
+  $('radio').hidden=!inCab();$('radio').innerHTML=icon('volume')+(seat.radio?tr('Выключить'):tr('Включить'))+tr(' радио · L');
   selectButton($('radio'),seat.radio);
-  $('signal').innerHTML=icon('volume')+(inCab()?'Гудок · удерживай V':'Гудок · V');
+  $('signal').innerHTML=icon('volume')+(inCab()?tr('Гудок · удерживай V'):tr('Гудок · V'));
  $('signal').hidden=!(inCab()||aboard(1));
   $('aboardAction').innerHTML=icon('hand')+actionLabel(motion.chosen)+' · X';
-  const prompt=inCab()?(seat.other?'L — радио · X — свет · N — в кабину':'Зажми V — гудок · X — свет · N — к окну'):'Z — бинокль · N — пересесть · X — действие';
-  b.innerHTML=icon('mouse')+'<span>Тяни мышью · '+prompt+(endless?' · Esc — снаружи':' · Esc — выйти')+'</span>';b.style.opacity=1;
+  const prompt=inCab()?(seat.other?tr('L — радио · X — свет · N — в кабину'):tr('Зажми V — гудок · X — свет · N — к окну')):tr('Z — бинокль · N — пересесть · X — действие');
+  b.innerHTML=icon('mouse')+tr('<span>Тяни мышью · ')+prompt+(endless?tr(' · Esc — снаружи'):tr(' · Esc — выйти'))+'</span>';b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(aboard())b.style.opacity=0},7700)
  }else if(motion.mode==='follow'){
   b.innerHTML=icon(subjects[motion.chosen].icon)+'<span>'+subjects[motion.chosen].name+' &nbsp; · &nbsp; X — '+actionLabel(motion.chosen).toLowerCase()+'</span>';b.style.opacity=1;
  }else if(motion.mode==='free'){
-  b.innerHTML=trackFromHere?icon('train')+'<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>':icon('flight')+'<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>';b.style.opacity=1;
+  b.innerHTML=trackFromHere?icon('train')+tr('<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>'):icon('flight')+tr('<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>');b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(motion.mode==='free')b.style.opacity=0},4700)
  }else{
-  b.innerHTML=icon('mouse')+'<span>Щёлкни по объекту или воде · G — карты · X — действия</span>';
+  b.innerHTML=icon('mouse')+tr('<span>Щёлкни по объекту или воде · G — карты · X — действия</span>');
   b.style.opacity=seenHint?0:1;
  }
 }
@@ -6716,7 +7591,7 @@ function watchTrain(){
 function setPause(v){
  if(v)releaseSignal();
  motion.paused=v;epoch=0;measured=0;countFrames=0;totalCost=0;
- changeIcon('pause',v?'play':'pause');tip('pause',(v?'Продолжить':'Пауза')+' · Пробел');
+ changeIcon('pause',v?'play':'pause');tip('pause',(v?tr('Продолжить'):tr('Пауза'))+tr(' · Пробел'));
  if(sound)ambience();needsDraw=true
 }
 function reset(){
@@ -6733,7 +7608,7 @@ function reset(){
 }
 function setTimeMode(n){
  modeTime=n;Array.from($('timeMode').children).forEach((b,i)=>selectButton(b,n===i));
- $('timeInfo').textContent=['Освещение сохраняется во время полёта.','Сутки проходят за 24 минуты.','В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.'][n];
+ $('timeInfo').textContent=[tr('Освещение сохраняется во время полёта.'),tr('Сутки проходят за 24 минуты.'),tr('В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.')][n];
  needsDraw=true
 }
 function setWeather(n){
@@ -6743,7 +7618,7 @@ function setWeather(n){
  if(greek&&n===5)volcanoUI();
  if(n===4){env.front=cam.x*cos(env.bearing)+cam.z*sin(env.bearing);env.direction=1}
  $('frontTools').hidden=n!==4;Array.from($('weatherItems').children).forEach((b,i)=>selectButton(b,i===n));
- $('skyLabel').textContent=greek&&n===5?'Вулкан':skies[n];changeIcon('sky',greek&&n===5?'volcano':skyIcons[n]);
+ $('skyLabel').textContent=greek&&n===5?tr('Вулкан'):skies[n];changeIcon('sky',greek&&n===5?'volcano':skyIcons[n]);
  needsDraw=true;if(motion.paused)setPause(false)
 }
 function setSpeed(val,fromUser=false){
@@ -6785,15 +7660,15 @@ function status(){
  for(let i=0;i<ticks.length;i++){
   const t=ticks[i],d=floor(heading/5)-10+i;
   const x=105+(d*5-heading)*2.1;
-  let major=(d%9===0),txt=major?['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][((d/9%8)+8)%8]:'';
+  let major=(d%9===0),txt=major?[tr('С'),tr('СВ'),tr('В'),tr('ЮВ'),tr('Ю'),tr('ЮЗ'),tr('З'),tr('СЗ')][((d/9%8)+8)%8]:'';
   t.line.style.left=x+'px';t.line.className=major?'major':'';
   t.label.style.left=x+'px';if(t.label.textContent!==txt)t.label.textContent=txt;
  }
  if(env.weather===4){
-  $('front').value=env.front;$('frontValue').textContent=Math.round(env.front)+' м';$('windValue').textContent=Math.round(env.bearing*180/PI)+'°'
+  $('front').value=env.front;$('frontValue').textContent=Math.round(env.front)+tr(' м');$('windValue').textContent=Math.round(env.bearing*180/PI)+'°'
  }
  if($('settings').classList.contains('show')){
-  $('stats').textContent=(hardware?'WebGL 2':'Программная графика')+' · '+W+' × '+H+' · '+(motion.paused?'пауза':frameRate+' к/с')
+  $('stats').textContent=(hardware?'WebGL 2':tr('Программная графика'))+' · '+W+' × '+H+' · '+(motion.paused?tr('пауза'):frameRate+tr(' к/с'))
  }
 }
 
@@ -6802,7 +7677,7 @@ function bind(){
  document.querySelectorAll('i[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
  document.querySelectorAll('[data-tip]').forEach(b=>b.setAttribute('aria-label',b.dataset.tip));
  document.querySelectorAll('.panel').forEach(p=>{
-  const b=document.createElement('button');b.setAttribute('aria-label','Закрыть');b.className='close';b.innerHTML=icon('close');b.onclick=()=>panels();p.append(b)
+  const b=document.createElement('button');b.setAttribute('aria-label',tr('Закрыть'));b.className='close';b.innerHTML=icon('close');b.onclick=()=>panels();p.append(b)
  });
  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panels(b.dataset.panel));
  for(let j=0;j<21;j++){
@@ -6812,7 +7687,7 @@ function bind(){
   const b=document.createElement('button');b.innerHTML=icon(s.icon)+s.name+'<span>'+(i+1)+'</span>';b.onclick=()=>setMode('follow',i);$('subjectItems').append(b)
  });
  skies.forEach((s,i)=>{
-  const b=document.createElement('button');b.innerHTML=icon(skyIcons[i])+([,,,,'Дождевой фронт','Лёгкий снег','Сильный снегопад'][i]||s);b.onclick=()=>{setWeather(i);if(greek&&i===5&&motion.mode==='auto')watchVolcano(false)};$('weatherItems').append(b)
+  const b=document.createElement('button');b.innerHTML=icon(skyIcons[i])+([,,,,tr('Дождевой фронт'),tr('Лёгкий снег'),tr('Сильный снегопад')][i]||s);b.onclick=()=>{setWeather(i);if(greek&&i===5&&motion.mode==='auto')watchVolcano(false)};$('weatherItems').append(b)
  });
  $('alps').onclick=()=>switchPlace(false);$('aegean').onclick=()=>switchPlace(true);
  $('line').onclick=()=>switchPlace('line');$('japan').onclick=()=>switchPlace('japan');
@@ -6862,8 +7737,8 @@ function bind(){
  $('toFront').onclick=()=>{env.front=cam.x*cos(env.bearing)+cam.z*sin(env.bearing);needsDraw=true};
  $('wind').oninput=e=>{env.bearing=+e.target.value*PI/180;needsDraw=true};
  $('drift').onchange=e=>env.drift=e.target.checked;
- $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Для полного экрана нажми F11')}};
- document.addEventListener('fullscreenchange',()=>{changeIcon('fullscreen',document.fullscreenElement?'shrink':'expand');tip('fullscreen',document.fullscreenElement?'Свернуть':'На весь экран')});
+ $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify(tr('Для полного экрана нажми F11'))}};
+ document.addEventListener('fullscreenchange',()=>{changeIcon('fullscreen',document.fullscreenElement?'shrink':'expand');tip('fullscreen',document.fullscreenElement?tr('Свернуть'):tr('На весь экран'))});
  scene.addEventListener('pointerdown',e=>{
   if(e.button!==0||ambient.on)return;
   if(arriving&&document.querySelector('.panel.show')){panels();return}
@@ -6879,7 +7754,7 @@ function bind(){
   if(!drag){hover(e);return}
   if(!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
   drag.moved=true;hideHover();lastMove=clock;
-  let dx=(e.clientX-drag.lastX)/innerWidth*2.65,dy=(e.clientY-drag.lastY)/innerHeight*1.6;
+  let dx=(e.clientX-drag.lastX)/playWidth()*2.65,dy=(e.clientY-drag.lastY)/playHeight()*1.6;
   if(motion.mode==='auto'||trackFromHere)setMode('free');
   if(inside()){retreat.pan=angle(retreat.pan-dx/retreat.zoom);retreat.tilt=clamp(retreat.tilt+dy/retreat.zoom,-.76,.46);roomView(0)}
   else if(aboard()){seat.pan=angle(seat.pan-dx/seat.lens);seat.tilt=clamp(seat.tilt+dy/seat.lens,-.89,.63)}
@@ -6914,15 +7789,18 @@ function bind(){
   }
   if(inside()){retreat.zoom=clamp(retreat.zoom*1.1**(-u),.94,1.72);needsDraw=true;return}
   if(aboard()){seat.zoom=clamp(seat.zoom*Math.pow(1.13,-u),seat.scope?1.4:.82,seat.scope?3.5:2.1);if(motion.paused)seat.lens=seat.zoom;needsDraw=true}
-  else if(motion.mode==='follow'){zoom=clamp(zoom*Math.pow(1.13,u),.48,2.4);notify('Дистанция · '+Math.round(zoom*100)+'%')}
+  else if(motion.mode==='follow'){zoom=clamp(zoom*Math.pow(1.13,u),.48,2.4);notify(tr('Дистанция · ')+Math.round(zoom*100)+'%')}
   else{
    setSpeed(motion.rate-u*.15,true);
-   notify('Темп · '+$('speedValue').textContent+(greek?'':'  ·  Поезд '+railLimit()+' км/ч'))
+   notify(tr('Темп · ')+$('speedValue').textContent+(greek?'':tr('  ·  Поезд ')+railLimit()+tr(' км/ч')))
   }
  },{passive:false});
  document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||travelling)return;
   let k=e.code;
+  if(k==='Digit9'&&!ambient.on&&!e.repeat){
+   if($('ui').classList.contains('gone'))hideUI();panels('albumPanel');return
+  }
   if(ambient.on){if(!e.repeat&&['Escape','KeyI','KeyH','Space','Home'].includes(k))stopAmbient();else if(k==='KeyM'&&!e.repeat)toggleVolume();return}
   if(document.activeElement?.matches('select')&&k!=='Escape')return;
   if(k==='KeyI'){if(!e.repeat){if($('ui').classList.contains('gone'))hideUI();panels('backgroundPanel')}return}
@@ -6965,7 +7843,7 @@ function bind(){
   if(k==='KeyM')toggleVolume();
   if(k==='KeyH')hideUI();
   if(k==='KeyK'){if($('ui').classList.contains('gone'))hideUI();panels('help')}
-  if(k==='KeyT'){setTimeMode(modeTime?0:1);notify(modeTime?'Время идёт':'Время зафиксировано')}
+  if(k==='KeyT'){setTimeMode(modeTime?0:1);notify(modeTime?tr('Время идёт'):tr('Время зафиксировано'))}
   if(k==='KeyP'){setWeather((env.weather+1)%(greek?6:skies.length));notify($('skyLabel').textContent);if(greek&&env.weather===5&&motion.mode==='auto')watchVolcano(true)}
   if(k==='KeyF'&&inside()){leaveRoom();return}
   if(k==='KeyF'&&endless){if(aboard())setMode('follow',0);else board(0);return}
@@ -7002,7 +7880,7 @@ function hit(e){
   // remain clickable from an oblique angle and at different focal lengths.
   const a=subjects[0].pos,dx=cam.x-a.x,dz=cam.z-a.z;
   const x=dx*cos(a.a)+dz*sin(a.a),z=dz*cos(a.a)-dx*sin(a.a);
-  const u=(e.clientX*W/innerWidth-mid)/F,v=(hz-e.clientY*H/innerHeight)/F;
+  const u=(sceneX(e)*W/playWidth()-mid)/F,v=(hz-sceneY(e)*H/playHeight())/F;
   const vx=cos(seat.pan)-u*sin(seat.pan),vz=-sin(seat.pan)-u*cos(seat.pan);
   let minD=.1,maxD=100;
   for(const [lo,hi,o,ray] of [[2.416,2.699,x,vx],[.719,1.244,z,vz],[2.299,2.728,cam.y-21.64,v]]){
@@ -7014,14 +7892,14 @@ function hit(e){
  }
  if(inCab()&&!seat.other){
   const sw=windowPoint(7.507,2.53,-.44);
-  if(sw.d>.12&&hypot(e.clientX*W/innerWidth-sw.x,e.clientY*H/innerHeight-sw.y)<.096*F/sw.d)return 9;
+  if(sw.d>.12&&hypot(sceneX(e)*W/playWidth()-sw.x,sceneY(e)*H/playHeight()-sw.y)<.096*F/sw.d)return 9;
   const m=windowPoint(7.65,2.62,-.85);
-  if(m.d>.12&&hypot(e.clientX*W/innerWidth-m.x,e.clientY*H/innerHeight-m.y)<.109*F/m.d)return 7
+  if(m.d>.12&&hypot(sceneX(e)*W/playWidth()-m.x,sceneY(e)*H/playHeight()-m.y)<.109*F/m.d)return 7
  }
  if(endless)return -1;
  function test(x,y,z,index,radius){
   if(aboard(index))return;const pt=project(x,y,z);if(pt.d<2)return;
-  let dist=hypot(e.clientX-pt.x/W*innerWidth,e.clientY-pt.y/H*innerHeight)/clamp(1.09*radius*F/pt.d*innerWidth/W,18,102);
+  let dist=hypot(sceneX(e)-pt.x/W*playWidth(),sceneY(e)-pt.y/H*playHeight())/clamp(1.09*radius*F/pt.d*playWidth()/W,18,102);
   if(dist<closest){closest=dist;best=index}
  }
  if(!aboard()&&hitLodge(e))return 10;
@@ -7043,7 +7921,7 @@ function hover(e){
  if(!ready||$('ui').classList.contains('gone')||document.querySelector('.panel.show'))return hideHover();
  if(inside())return roomHover(e);
  selected=hit(e);if(selected<0)return hideHover();
- scene.classList.add('linked');let n=$('hover');n.textContent=selected===10?'Войти · '+roomName()+' · U':selected===8?(seat.radio?'Выключить радио · L':'Включить радио · L'):selected===9?'Свет · X':selected===7?'Гудок · удерживай V':aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
+ scene.classList.add('linked');let n=$('hover');n.textContent=selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
  n.style.left=clamp(e.clientX,116,innerWidth-116)+'px';n.style.top=max(8,e.clientY-43)+'px';n.style.opacity=1;
 }
 const down=c=>keys.has(c)?1:0;
@@ -7170,6 +8048,7 @@ function climate(dt){
 
 let measured=0,countFrames=0,lastState=0,slow=0,frameCost=0,totalCost=0,first=true,nextFrame=0,healthyFrames=0;
 function tick(now){
+ if(blockedByPlatform()){setTimeout(()=>tick(performance.now()),200);return}
  if(document.hidden||motion.paused&&!needsDraw){setTimeout(()=>tick(performance.now()),document.hidden?600:90)}else if(!hardware&&ready){
   // Leave some idle time between software frames. Eco favours CPU headroom.
   const minTime=1000/(ambient.on?min(cap,ambient.fps):cap);
@@ -7177,6 +8056,7 @@ function tick(now){
  }else requestAnimationFrame(tick);
  if(!ready||travelling)return;
  if(ambient.on)checkSleep();
+ if(!document.hidden&&!ambient.on)bookTick(now);
  if(document.hidden)return;
  if(now-lastState>135){lastState=now;if(!ambient.on)status();if(sound&&!motion.paused&&+$("volume").value)ambience()}
  if(motion.paused&&!needsDraw)return;
@@ -7208,7 +8088,7 @@ function tick(now){
  }
  atmosphere();drawLiving();if(photoQueued)savePhoto();if(aboard()&&seat.scope)drawGlass();needsDraw=false;
  if(first){
-  first=false;$('loading').classList.add('fade');setTimeout(()=>$('loading').remove(),800);
+  first=false;$('loading').classList.add('fade');platformSDK?.features?.LoadingAPI?.ready();setTimeout(()=>$('loading').remove(),800);
   hideTimer=setTimeout(()=>{seenHint=true;if(motion.mode==='auto')$('hint').style.opacity=0},9300);
  }
  totalCost+=performance.now()-started;countFrames++;
@@ -7225,7 +8105,7 @@ function tick(now){
 function init(){
  try{
   arriving=!['#train','#ferry','#balloon','#volcano'].includes(location.hash);
-  bind();readPrefs();buildWorld();
+  bind();readPrefs();buildWorld();bindBook();
   try{hardware=makeRenderer()}catch{switchToCPU()}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();switchToCPU();resizeNextFrame()});
   try{size()}catch{switchToCPU();size()}
@@ -7239,20 +8119,20 @@ function init(){
   else if(location.hash==='#volcano')nightAtVolcano();
   else if(seatId!==-1){animateObjects();board(seatId)}
   status();requestAnimationFrame(tick)
- }catch(e){$('loadInfo').textContent='Не удалось открыть пейзаж. Обнови страницу.';console.error(e)}
+ }catch(e){$('loadInfo').textContent=tr('Не удалось открыть пейзаж. Обнови страницу.');console.error(e)}
 }
-requestAnimationFrame(()=>requestAnimationFrame(init));
+bootGame();
 
 let travelling=false;
 const actionTimes=new Float64Array(6).fill(-5);
 function actionLabel(i){
  return [
-  greek?(actions.red?'Спустить алые паруса':'Поднять алые паруса'):(actions.train?'Погасить свет в поезде':'Зажечь свет в поезде'),
-  actions.lanterns?'Погасить огни парома':'Зажечь огни парома',
-  actions.boost?'Опустить воздушный шар':'Поднять воздушный шар',
-  actions.spread?'Собрать стаю':'Развести стаю в стороны',
-  actions.sail?'Спустить белый парус':'Поднять белый парус',
-  greek?(env.low?'Затопить ступени храма':'Открыть ступени храма'):japan?'Ударить в храмовый колокол':'Позвонить в колокола'
+  greek?(actions.red?tr('Спустить алые паруса'):tr('Поднять алые паруса')):(actions.train?tr('Погасить свет в поезде'):tr('Зажечь свет в поезде')),
+  actions.lanterns?tr('Погасить огни парома'):tr('Зажечь огни парома'),
+  actions.boost?tr('Опустить воздушный шар'):tr('Поднять воздушный шар'),
+  actions.spread?tr('Собрать стаю'):tr('Развести стаю в стороны'),
+  actions.sail?tr('Спустить белый парус'):tr('Поднять белый парус'),
+  greek?(env.low?tr('Затопить ступени храма'):tr('Открыть ступени храма')):japan?tr('Ударить в храмовый колокол'):tr('Позвонить в колокола')
  ][i]
 }
 function refreshActions(){
@@ -7277,33 +8157,33 @@ function performAction(i,fromMenu=false){
  else if(greek)env.low=!env.low;
  else{actions.lastBell=clock;if(japan)haru.breath=clock}
  let label=[
-  greek?(actions.red?'Алые паруса подняты':'Алые паруса спущены'):(actions.train?'В вагонах зажёгся свет':'Свет в вагонах погас'),
-  actions.lanterns?'На пароме зажглись огни':'Огни парома погасли',
-  actions.boost?'Шар набирает высоту':'Шар снижается',
-  actions.spread?'Птицы разлетаются':'Птицы собираются в стаю',
-  actions.sail?'Белый парус поднят':'Белый парус спущен',
-  greek?(env.low?'Отлив у храма':'Прилив у храма'):japan?'Храмовый колокол · Хару':'Колокола Лаго-Верде'
+  greek?(actions.red?tr('Алые паруса подняты'):tr('Алые паруса спущены')):(actions.train?tr('В вагонах зажёгся свет'):tr('Свет в вагонах погас')),
+  actions.lanterns?tr('На пароме зажглись огни'):tr('Огни парома погасли'),
+  actions.boost?tr('Шар набирает высоту'):tr('Шар снижается'),
+  actions.spread?tr('Птицы разлетаются'):tr('Птицы собираются в стаю'),
+  actions.sail?tr('Белый парус поднят'):tr('Белый парус спущен'),
+  greek?(env.low?tr('Отлив у храма'):tr('Прилив у храма')):japan?tr('Храмовый колокол · Хару'):tr('Колокола Лаго-Верде')
  ][i];
- notify(label+(!+$('volume').value&&i===5&&!greek?' · Звук — M':''));
+ notify(label+(!+$('volume').value&&i===5&&!greek?tr(' · Звук — M'):''));
  if(sound&&+$('volume').value)sound.event((i===0&&!greek||i===1)?8:i,0);
  refreshActions();refreshMode();needsDraw=true
 }
 function placeLabels(){
- const name=endless?'Дальняя линия':japan?'Озеро Хару':greek?'Бухта Эос':'Лаго-Верде';
- $('region').textContent=endless?'Бесконечный маршрут':japan?'Япония · Весна':greek?'Греция · Эгейское море':'Итальянские Альпы';$('name').textContent=name;
- $('homeTitle').textContent=endless?'К началу пути':japan?'К цветущим сакурам':greek?'Вернуться к храму':'Вернуться к виадуку';
+ const name=endless?tr('Дальняя линия'):japan?tr('Озеро Хару'):greek?tr('Бухта Эос'):tr('Лаго-Верде');
+ $('region').textContent=endless?tr('Бесконечный маршрут'):japan?tr('Япония · Весна'):greek?tr('Греция · Эгейское море'):tr('Итальянские Альпы');$('name').textContent=name;
+ $('homeTitle').textContent=endless?tr('К началу пути'):japan?tr('К цветущим сакурам'):greek?tr('Вернуться к храму'):tr('Вернуться к виадуку');
  document.title='Elsewhere — '+name;
- scene.setAttribute('aria-label',(endless?'Поезд · ':'Полёт · ')+name+'. Справка по клавише K');
+ scene.setAttribute('aria-label',(endless?tr('Поезд · '):tr('Полёт · '))+name+tr('. Справка по клавише K'));
  selectButton($('line'),endless);
  for(let id of ['auto','free','follow','act'])$(id).hidden=endless;
  $('ticket').hidden=$('routeBtn').hidden=!endless;
  $('trainSpeedBlock').hidden=greek;$('worldSpeed').hidden=endless;
  $('flightRail').hidden=greek||endless;
- $('worldSpeedTitle').textContent='Темп полёта и транспорта';
+ $('worldSpeedTitle').textContent=tr('Темп полёта и транспорта');
  setRailSpeed(railLimit());
- $('exitSeat').innerHTML=icon(endless?'focus':'flight')+(endless?'Вид снаружи · Esc':'Выйти · Esc');
+ $('exitSeat').innerHTML=icon(endless?'focus':'flight')+(endless?tr('Вид снаружи · Esc'):tr('Выйти · Esc'));
  const sky=$('weatherItems').children;
- sky[6].hidden=greek;sky[5].innerHTML=greek?icon('volcano')+'Извержение вулкана':icon('winter')+'Лёгкий снег';
+ sky[6].hidden=greek;sky[5].innerHTML=greek?icon('volcano')+tr('Извержение вулкана'):icon('winter')+tr('Лёгкий снег');
  $('keepSnow').parentElement.hidden=greek;
  selectButton($('japan'),japan);$('hanami').hidden=!japan;
  selectButton($('alps'),!greek&&!endless&&!japan);selectButton($('aegean'),greek);
@@ -7346,21 +8226,24 @@ function switchPlace(value,nightView=false){
    if(sound)ambience();
    try{history.replaceState(null,'',nightView?'#volcano':'#'+tripKey())}catch{}
   }finally{
-   document.body.classList.remove('travel');travelling=false;epoch=0;measured=0;needsDraw=true
+   document.body.classList.remove('travel');travelling=false;epoch=0;measured=0;needsDraw=true;
+   if(pendingTrip===tripKey())enterCard();
+   else if(activeCard?.map!==tripKey())activeCard=null;
+   if(document.documentElement)syncGoal()
   }
  },260)
 }
 function tapWater(e){
  if(endless)return;
- let dy=e.clientY*H/innerHeight-hz;if(dy<1||motion.paused)return;
- let depth=F*cam.y/dy,dx=(e.clientX*W/innerWidth-mid)*depth/F;
+ let dy=sceneY(e)*H/playHeight()-hz;if(dy<1||motion.paused)return;
+ let depth=F*cam.y/dy,dx=(sceneX(e)*W/playWidth()-mid)*depth/F;
  if(depth>1160)return;
  let x=cam.x+dx*cy+depth*sy,z=cam.z-dx*sy+depth*cy;
  if(terrain(x,z)>-.1)return;
  for(let f=.05;f<1;f+=.05)if(ground(mix(cam.x,x,f),mix(cam.z,z,f))>cam.y*(1-f))return;
  ripples.push({x,z,time:clock,scale:clamp(depth/135,.32,4)});
  if(ripples.length>5)ripples.shift();
- if(sound&&+$('volume').value)sound.event(6,e.clientX/innerWidth*2-1)
+ if(sound&&+$('volume').value)sound.event(6,sceneX(e)/playWidth()*2-1)
 }
 
 </script></body></html>

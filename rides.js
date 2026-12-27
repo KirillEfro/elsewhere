@@ -4,10 +4,10 @@
 const seat={deck:0,scope:false,radio:false,light:0,held:false,ice:0,other:false,pan:0,tilt:0,lens:1,zoom:1,sway:true,wipers:true,signal:-20,swipe:0,swiping:false,lastRail:0};
 const aboard=(i=-1)=>motion.mode==='ride'&&(i<0||motion.chosen===i);
 const inCab=()=>aboard(0)&&!greek;
-const onboardName=i=>i===2?'Корзина шара':i===1?'Палуба парома':greek?'Алые паруса':'Кабина поезда';
+const onboardName=i=>i===2?tr('Корзина шара'):i===1?tr('Палуба парома'):greek?tr('Алые паруса'):tr('Кабина поезда');
 const ridePitch=()=>inCab()?(seat.other?-.205:-.073):aboard(2)?(seat.other?-.331:-.148):aboard(1)?[-.125,-.171,-.168][seat.deck]:seat.other?-.307:-.188;
 const movableSeat=()=>aboard();
-const exchangeName=()=>inCab()?(seat.other?'В кабину':'К окну вагона'):aboard(2)?(seat.other?'В центр корзины':'К краю корзины'):aboard(1)?['На корму','На верхнюю палубу','На нос'][seat.deck]:(seat.other?'На нос':'К штурвалу');
+const exchangeName=()=>inCab()?(seat.other?tr('В кабину'):tr('К окну вагона')):aboard(2)?(seat.other?tr('В центр корзины'):tr('К краю корзины')):aboard(1)?[tr('На корму'),tr('На верхнюю палубу'),tr('На нос')][seat.deck]:(seat.other?tr('На нос'):tr('К штурвалу'));
 function useGlass(){
  seat.scope=!seat.scope;
  seat.zoom=seat.scope?2.45:1;
@@ -77,7 +77,7 @@ function soundSignal(key='tap'){
  if(aboard(2)||greek&&aboard(0)){performAction(motion.chosen);return}
  if(!listenOnBoard())return;
  if(aboard(1)){
-  if(clock-seat.signal>.8){seat.signal=clock;sound.event(1,0);notify('Гудок парома')}
+  if(clock-seat.signal>.8){seat.signal=clock;sound.event(1,0);notify(tr('Гудок парома'))}
   return
  }
  holds.add(key);
@@ -92,7 +92,7 @@ function radioSwitch(){
  if(!seat.radio&&!listenOnBoard())return;
  seat.radio=!seat.radio;if(inside()&&!musicOnly())retreat.mesh=null;
  if(sound){sound.tune(seat.radio);sound.event(8,.15)}
- notify(inside()&&musicOnly()?(seat.radio?'Вечер у озера':'Музыка выключена'):seat.radio?'Радио · Вечер у озера':'Радио выключено');
+ notify(inside()&&musicOnly()?(seat.radio?tr('Вечер у озера'):tr('Музыка выключена')):seat.radio?tr('Радио · Вечер у озера'):tr('Радио выключено'));
  refreshMode();hideHover();panels();needsDraw=true
 }
 function wipeOnce(){
@@ -438,22 +438,18 @@ function savePhoto(){
  const paper=document.createElement('canvas'),m=Math.round(W*.023),s=Math.round(W*.019);
  paper.width=W+m*2;paper.height=H+m*4;
  const p=paper.getContext('2d');
- p.fillStyle='#f9f4e7';p.fillRect(0,0,paper.width,paper.height);
+ const frame=framesAlbum[book.frame];
+ p.fillStyle=frame[2];p.fillRect(0,0,paper.width,paper.height);
  p.drawImage(canvas,m,m);p.drawImage(fxCanvas,m,m);
- p.textBaseline='middle';p.fillStyle='#1f383a';p.font=s*1.35+'px Lora,serif';
+ p.textBaseline='middle';p.fillStyle=frame[3];p.font=s*1.35+'px Lora,serif';
  p.fillText('Elsewhere',m,H+m*2.52);
  p.textAlign='right';p.font=s+'px Inter,sans-serif';
- const title=endless?(landmark(route.index)===3?villageName(route.index):'Дальняя линия · '+(route.metres/1000).toFixed(1).replace('.',',')+' км'):$('name').textContent;
- const condition=greek&&env.weather===5?['Вулкан в покое','Жар кратера','Потоки лавы','Извержение'][vent.stage]:skies[env.weather];
+ const title=endless?(landmark(route.index)===3?villageName(route.index):tr('Дальняя линия · ')+(route.metres/1000).toFixed(1).replace('.',english()?'.':',')+tr(' км')):$('name').textContent;
+ const condition=greek&&env.weather===5?[tr('Вулкан в покое'),tr('Жар кратера'),tr('Потоки лавы'),tr('Извержение')][vent.stage]:skies[env.weather];
  p.fillText(title+'   /   '+condition+'   /   '+$('digits').textContent,W+m,H+m*2.58,W*.71);
- const name='Elsewhere-'+(endless?'Linea':japan?'Haru':greek?'Eos':'Lago-Verde')+'-'+Date.now()+'.png';
- paper.toBlob(blob=>{
-  if(!blob){notify('Не удалось создать открытку');return}
-  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);notify('Открытка готова')
- },'image/png')
+ const message=collectPhoto(paper);
+ notify(message)
 }
-
 
 function driverCompartment(){
  // The driver's station is a room of its own. A glazed door in the bulkhead

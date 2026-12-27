@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const art={
+ album:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5v15m3-4 3-4 2.5 2.5 1-1L19 16M14 9h.1M6 2h12"/>',
  home08:'<path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-8h4v8M17 7V3h2v6"/>',
  tune10:'<path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/>',
  chawan10:'<path d="M3 10h18c-.3 5.2-3.1 9-9 9s-8.7-3.8-9-9Zm5 10 8 0M9 7c2-2-2-2 0-5m5 5c2-2-2-2 0-5"/>',
@@ -54,7 +55,8 @@ const art={
  close:'<path d="M5 5l14 14m0-14L5 19"/>'
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 '+(k==='logo'?'47 36':'24 24')+'">'+art[k]+'</svg>';
-const skies=['Ясно','Облачно','Туман','Дождь','Фронт','Снег','Снегопад'],skyIcons=['sun','cloud','fog','rain','front','winter','flurry'];
+const skyWords=()=>([tr('Ясно'),tr('Облачно'),tr('Туман'),tr('Дождь'),tr('Фронт'),tr('Снег'),tr('Снегопад')]);
+const skies=skyWords(),skyIcons=['sun','cloud','fog','rain','front','winter','flurry'];
 const scene=$('scene'),keys=new Set();
 let quality=1,cap=30,res=1,frameRate=0,sound=null,storedVolume=35,toastTimer,autoT=0,modeTime=0;
 let idleYaw=0,idlePitch=0,zoom=1,blend=0,drag=null,lastMove=0,hrsTarget=null,selected=-1,ready=false,needsDraw=true;
@@ -78,46 +80,49 @@ function panels(id){
  const show=id&&!$(id).classList.contains('show');
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',!!show&&p.id===id));
  document.querySelectorAll('[data-panel]').forEach(p=>p.setAttribute('aria-expanded',String(!!show&&p.dataset.panel===id)));
- if(show)hideHover()
+ if(show)hideHover();
+ if(show&&id==='albumPanel'){
+  selectedCard=null;albumTab=activeCard?cardSites.indexOf(activeCard.map):cardSites.indexOf(tripKey());renderAlbum();$('albumPanel').scrollTop=0
+ }
 }
 function hideHover(){$('hover').style.opacity=0;scene.classList.remove('linked');selected=-1}
 function hideUI(){
  panels();hideHover();
  let off=$('ui').classList.toggle('gone');
  $('ui').inert=off;
- if(off)notify('Вернуть интерфейс — H или двойной щелчок')
+ if(off)notify(tr('Вернуть интерфейс — H или двойной щелчок'))
 }
 function refreshMode(){
  roomLabels();
- $('spotTrainText').textContent=trackFromHere?'Отпустить камеру · C':'Следить с места · C';
+ $('spotTrainText').textContent=trackFromHere?tr('Отпустить камеру · C'):tr('Следить с места · C');
  selectButton($('spotTrain'),trackFromHere);
  for(let k of ['auto','free','follow','ride'])selectButton($(k),motion.mode===k);
  Array.from($('subjectItems').children).forEach((b,i)=>selectButton(b,motion.mode==='follow'&&motion.chosen===i));
  let b=$('hint');
- if(endless)$('outside').innerHTML=icon('focus')+(aboard()?'Вид снаружи · Esc':'Вернуться в кабину · 6');
+ if(endless)$('outside').innerHTML=icon('focus')+(aboard()?tr('Вид снаружи · Esc'):tr('Вернуться в кабину · 6'));
  $('rideTools').hidden=!aboard();
  $('cabSpeedBlock').hidden=!inCab();
- $('rideLabel').textContent=aboard()?'В пути':'Сесть';
+ $('rideLabel').textContent=aboard()?tr('В пути'):tr('Сесть');
  Array.from($('rideItems').children).forEach((el,i)=>selectButton(el,aboard(i)));
  if(aboard()){
   selectButton($('optics'),seat.scope);
   $('exchange').hidden=!movableSeat();$('exchange').innerHTML=icon('seat')+exchangeName()+' · N';
   $('wipeLabel').hidden=$('wipeOnce').hidden=!inCab()||seat.other;
-  $('radio').hidden=!inCab();$('radio').innerHTML=icon('volume')+(seat.radio?'Выключить':'Включить')+' радио · L';
+  $('radio').hidden=!inCab();$('radio').innerHTML=icon('volume')+(seat.radio?tr('Выключить'):tr('Включить'))+tr(' радио · L');
   selectButton($('radio'),seat.radio);
-  $('signal').innerHTML=icon('volume')+(inCab()?'Гудок · удерживай V':'Гудок · V');
+  $('signal').innerHTML=icon('volume')+(inCab()?tr('Гудок · удерживай V'):tr('Гудок · V'));
  $('signal').hidden=!(inCab()||aboard(1));
   $('aboardAction').innerHTML=icon('hand')+actionLabel(motion.chosen)+' · X';
-  const prompt=inCab()?(seat.other?'L — радио · X — свет · N — в кабину':'Зажми V — гудок · X — свет · N — к окну'):'Z — бинокль · N — пересесть · X — действие';
-  b.innerHTML=icon('mouse')+'<span>Тяни мышью · '+prompt+(endless?' · Esc — снаружи':' · Esc — выйти')+'</span>';b.style.opacity=1;
+  const prompt=inCab()?(seat.other?tr('L — радио · X — свет · N — в кабину'):tr('Зажми V — гудок · X — свет · N — к окну')):tr('Z — бинокль · N — пересесть · X — действие');
+  b.innerHTML=icon('mouse')+tr('<span>Тяни мышью · ')+prompt+(endless?tr(' · Esc — снаружи'):tr(' · Esc — выйти'))+'</span>';b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(aboard())b.style.opacity=0},7700)
  }else if(motion.mode==='follow'){
   b.innerHTML=icon(subjects[motion.chosen].icon)+'<span>'+subjects[motion.chosen].name+' &nbsp; · &nbsp; X — '+actionLabel(motion.chosen).toLowerCase()+'</span>';b.style.opacity=1;
  }else if(motion.mode==='free'){
-  b.innerHTML=trackFromHere?icon('train')+'<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>':icon('flight')+'<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>';b.style.opacity=1;
+  b.innerHTML=trackFromHere?icon('train')+tr('<span>Поезд · − / + скорость &nbsp; C · Свободный обзор</span>'):icon('flight')+tr('<span>WASD · Полёт &nbsp; E / Q · Высота &nbsp; Мышь · Обзор</span>');b.style.opacity=1;
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(motion.mode==='free')b.style.opacity=0},4700)
  }else{
-  b.innerHTML=icon('mouse')+'<span>Щёлкни по объекту или воде · G — карты · X — действия</span>';
+  b.innerHTML=icon('mouse')+tr('<span>Щёлкни по объекту или воде · G — карты · X — действия</span>');
   b.style.opacity=seenHint?0:1;
  }
 }
@@ -150,7 +155,7 @@ function watchTrain(){
 function setPause(v){
  if(v)releaseSignal();
  motion.paused=v;epoch=0;measured=0;countFrames=0;totalCost=0;
- changeIcon('pause',v?'play':'pause');tip('pause',(v?'Продолжить':'Пауза')+' · Пробел');
+ changeIcon('pause',v?'play':'pause');tip('pause',(v?tr('Продолжить'):tr('Пауза'))+tr(' · Пробел'));
  if(sound)ambience();needsDraw=true
 }
 function reset(){
@@ -167,7 +172,7 @@ function reset(){
 }
 function setTimeMode(n){
  modeTime=n;Array.from($('timeMode').children).forEach((b,i)=>selectButton(b,n===i));
- $('timeInfo').textContent=['Освещение сохраняется во время полёта.','Сутки проходят за 24 минуты.','В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.'][n];
+ $('timeInfo').textContent=[tr('Освещение сохраняется во время полёта.'),tr('Сутки проходят за 24 минуты.'),tr('В свободном полёте двигайся к солнцу, чтобы замедлить закат. Лети быстрее, чтобы вернуться к дневному свету.')][n];
  needsDraw=true
 }
 function setWeather(n){
@@ -177,7 +182,7 @@ function setWeather(n){
  if(greek&&n===5)volcanoUI();
  if(n===4){env.front=cam.x*cos(env.bearing)+cam.z*sin(env.bearing);env.direction=1}
  $('frontTools').hidden=n!==4;Array.from($('weatherItems').children).forEach((b,i)=>selectButton(b,i===n));
- $('skyLabel').textContent=greek&&n===5?'Вулкан':skies[n];changeIcon('sky',greek&&n===5?'volcano':skyIcons[n]);
+ $('skyLabel').textContent=greek&&n===5?tr('Вулкан'):skies[n];changeIcon('sky',greek&&n===5?'volcano':skyIcons[n]);
  needsDraw=true;if(motion.paused)setPause(false)
 }
 function setSpeed(val,fromUser=false){
@@ -219,15 +224,15 @@ function status(){
  for(let i=0;i<ticks.length;i++){
   const t=ticks[i],d=floor(heading/5)-10+i;
   const x=105+(d*5-heading)*2.1;
-  let major=(d%9===0),txt=major?['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][((d/9%8)+8)%8]:'';
+  let major=(d%9===0),txt=major?[tr('С'),tr('СВ'),tr('В'),tr('ЮВ'),tr('Ю'),tr('ЮЗ'),tr('З'),tr('СЗ')][((d/9%8)+8)%8]:'';
   t.line.style.left=x+'px';t.line.className=major?'major':'';
   t.label.style.left=x+'px';if(t.label.textContent!==txt)t.label.textContent=txt;
  }
  if(env.weather===4){
-  $('front').value=env.front;$('frontValue').textContent=Math.round(env.front)+' м';$('windValue').textContent=Math.round(env.bearing*180/PI)+'°'
+  $('front').value=env.front;$('frontValue').textContent=Math.round(env.front)+tr(' м');$('windValue').textContent=Math.round(env.bearing*180/PI)+'°'
  }
  if($('settings').classList.contains('show')){
-  $('stats').textContent=(hardware?'WebGL 2':'Программная графика')+' · '+W+' × '+H+' · '+(motion.paused?'пауза':frameRate+' к/с')
+  $('stats').textContent=(hardware?'WebGL 2':tr('Программная графика'))+' · '+W+' × '+H+' · '+(motion.paused?tr('пауза'):frameRate+tr(' к/с'))
  }
 }
 
@@ -236,7 +241,7 @@ function bind(){
  document.querySelectorAll('i[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
  document.querySelectorAll('[data-tip]').forEach(b=>b.setAttribute('aria-label',b.dataset.tip));
  document.querySelectorAll('.panel').forEach(p=>{
-  const b=document.createElement('button');b.setAttribute('aria-label','Закрыть');b.className='close';b.innerHTML=icon('close');b.onclick=()=>panels();p.append(b)
+  const b=document.createElement('button');b.setAttribute('aria-label',tr('Закрыть'));b.className='close';b.innerHTML=icon('close');b.onclick=()=>panels();p.append(b)
  });
  document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panels(b.dataset.panel));
  for(let j=0;j<21;j++){
@@ -246,7 +251,7 @@ function bind(){
   const b=document.createElement('button');b.innerHTML=icon(s.icon)+s.name+'<span>'+(i+1)+'</span>';b.onclick=()=>setMode('follow',i);$('subjectItems').append(b)
  });
  skies.forEach((s,i)=>{
-  const b=document.createElement('button');b.innerHTML=icon(skyIcons[i])+([,,,,'Дождевой фронт','Лёгкий снег','Сильный снегопад'][i]||s);b.onclick=()=>{setWeather(i);if(greek&&i===5&&motion.mode==='auto')watchVolcano(false)};$('weatherItems').append(b)
+  const b=document.createElement('button');b.innerHTML=icon(skyIcons[i])+([,,,,tr('Дождевой фронт'),tr('Лёгкий снег'),tr('Сильный снегопад')][i]||s);b.onclick=()=>{setWeather(i);if(greek&&i===5&&motion.mode==='auto')watchVolcano(false)};$('weatherItems').append(b)
  });
  $('alps').onclick=()=>switchPlace(false);$('aegean').onclick=()=>switchPlace(true);
  $('line').onclick=()=>switchPlace('line');$('japan').onclick=()=>switchPlace('japan');
@@ -296,8 +301,8 @@ function bind(){
  $('toFront').onclick=()=>{env.front=cam.x*cos(env.bearing)+cam.z*sin(env.bearing);needsDraw=true};
  $('wind').oninput=e=>{env.bearing=+e.target.value*PI/180;needsDraw=true};
  $('drift').onchange=e=>env.drift=e.target.checked;
- $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Для полного экрана нажми F11')}};
- document.addEventListener('fullscreenchange',()=>{changeIcon('fullscreen',document.fullscreenElement?'shrink':'expand');tip('fullscreen',document.fullscreenElement?'Свернуть':'На весь экран')});
+ $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify(tr('Для полного экрана нажми F11'))}};
+ document.addEventListener('fullscreenchange',()=>{changeIcon('fullscreen',document.fullscreenElement?'shrink':'expand');tip('fullscreen',document.fullscreenElement?tr('Свернуть'):tr('На весь экран'))});
  scene.addEventListener('pointerdown',e=>{
   if(e.button!==0||ambient.on)return;
   if(arriving&&document.querySelector('.panel.show')){panels();return}
@@ -313,7 +318,7 @@ function bind(){
   if(!drag){hover(e);return}
   if(!drag.moved&&hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
   drag.moved=true;hideHover();lastMove=clock;
-  let dx=(e.clientX-drag.lastX)/innerWidth*2.65,dy=(e.clientY-drag.lastY)/innerHeight*1.6;
+  let dx=(e.clientX-drag.lastX)/playWidth()*2.65,dy=(e.clientY-drag.lastY)/playHeight()*1.6;
   if(motion.mode==='auto'||trackFromHere)setMode('free');
   if(inside()){retreat.pan=angle(retreat.pan-dx/retreat.zoom);retreat.tilt=clamp(retreat.tilt+dy/retreat.zoom,-.76,.46);roomView(0)}
   else if(aboard()){seat.pan=angle(seat.pan-dx/seat.lens);seat.tilt=clamp(seat.tilt+dy/seat.lens,-.89,.63)}
@@ -348,15 +353,18 @@ function bind(){
   }
   if(inside()){retreat.zoom=clamp(retreat.zoom*1.1**(-u),.94,1.72);needsDraw=true;return}
   if(aboard()){seat.zoom=clamp(seat.zoom*Math.pow(1.13,-u),seat.scope?1.4:.82,seat.scope?3.5:2.1);if(motion.paused)seat.lens=seat.zoom;needsDraw=true}
-  else if(motion.mode==='follow'){zoom=clamp(zoom*Math.pow(1.13,u),.48,2.4);notify('Дистанция · '+Math.round(zoom*100)+'%')}
+  else if(motion.mode==='follow'){zoom=clamp(zoom*Math.pow(1.13,u),.48,2.4);notify(tr('Дистанция · ')+Math.round(zoom*100)+'%')}
   else{
    setSpeed(motion.rate-u*.15,true);
-   notify('Темп · '+$('speedValue').textContent+(greek?'':'  ·  Поезд '+railLimit()+' км/ч'))
+   notify(tr('Темп · ')+$('speedValue').textContent+(greek?'':tr('  ·  Поезд ')+railLimit()+tr(' км/ч')))
   }
  },{passive:false});
  document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||travelling)return;
   let k=e.code;
+  if(k==='Digit9'&&!ambient.on&&!e.repeat){
+   if($('ui').classList.contains('gone'))hideUI();panels('albumPanel');return
+  }
   if(ambient.on){if(!e.repeat&&['Escape','KeyI','KeyH','Space','Home'].includes(k))stopAmbient();else if(k==='KeyM'&&!e.repeat)toggleVolume();return}
   if(document.activeElement?.matches('select')&&k!=='Escape')return;
   if(k==='KeyI'){if(!e.repeat){if($('ui').classList.contains('gone'))hideUI();panels('backgroundPanel')}return}
@@ -399,7 +407,7 @@ function bind(){
   if(k==='KeyM')toggleVolume();
   if(k==='KeyH')hideUI();
   if(k==='KeyK'){if($('ui').classList.contains('gone'))hideUI();panels('help')}
-  if(k==='KeyT'){setTimeMode(modeTime?0:1);notify(modeTime?'Время идёт':'Время зафиксировано')}
+  if(k==='KeyT'){setTimeMode(modeTime?0:1);notify(modeTime?tr('Время идёт'):tr('Время зафиксировано'))}
   if(k==='KeyP'){setWeather((env.weather+1)%(greek?6:skies.length));notify($('skyLabel').textContent);if(greek&&env.weather===5&&motion.mode==='auto')watchVolcano(true)}
   if(k==='KeyF'&&inside()){leaveRoom();return}
   if(k==='KeyF'&&endless){if(aboard())setMode('follow',0);else board(0);return}
@@ -436,7 +444,7 @@ function hit(e){
   // remain clickable from an oblique angle and at different focal lengths.
   const a=subjects[0].pos,dx=cam.x-a.x,dz=cam.z-a.z;
   const x=dx*cos(a.a)+dz*sin(a.a),z=dz*cos(a.a)-dx*sin(a.a);
-  const u=(e.clientX*W/innerWidth-mid)/F,v=(hz-e.clientY*H/innerHeight)/F;
+  const u=(sceneX(e)*W/playWidth()-mid)/F,v=(hz-sceneY(e)*H/playHeight())/F;
   const vx=cos(seat.pan)-u*sin(seat.pan),vz=-sin(seat.pan)-u*cos(seat.pan);
   let minD=.1,maxD=100;
   for(const [lo,hi,o,ray] of [[2.416,2.699,x,vx],[.719,1.244,z,vz],[2.299,2.728,cam.y-21.64,v]]){
@@ -448,14 +456,14 @@ function hit(e){
  }
  if(inCab()&&!seat.other){
   const sw=windowPoint(7.507,2.53,-.44);
-  if(sw.d>.12&&hypot(e.clientX*W/innerWidth-sw.x,e.clientY*H/innerHeight-sw.y)<.096*F/sw.d)return 9;
+  if(sw.d>.12&&hypot(sceneX(e)*W/playWidth()-sw.x,sceneY(e)*H/playHeight()-sw.y)<.096*F/sw.d)return 9;
   const m=windowPoint(7.65,2.62,-.85);
-  if(m.d>.12&&hypot(e.clientX*W/innerWidth-m.x,e.clientY*H/innerHeight-m.y)<.109*F/m.d)return 7
+  if(m.d>.12&&hypot(sceneX(e)*W/playWidth()-m.x,sceneY(e)*H/playHeight()-m.y)<.109*F/m.d)return 7
  }
  if(endless)return -1;
  function test(x,y,z,index,radius){
   if(aboard(index))return;const pt=project(x,y,z);if(pt.d<2)return;
-  let dist=hypot(e.clientX-pt.x/W*innerWidth,e.clientY-pt.y/H*innerHeight)/clamp(1.09*radius*F/pt.d*innerWidth/W,18,102);
+  let dist=hypot(sceneX(e)-pt.x/W*playWidth(),sceneY(e)-pt.y/H*playHeight())/clamp(1.09*radius*F/pt.d*playWidth()/W,18,102);
   if(dist<closest){closest=dist;best=index}
  }
  if(!aboard()&&hitLodge(e))return 10;
@@ -477,7 +485,7 @@ function hover(e){
  if(!ready||$('ui').classList.contains('gone')||document.querySelector('.panel.show'))return hideHover();
  if(inside())return roomHover(e);
  selected=hit(e);if(selected<0)return hideHover();
- scene.classList.add('linked');let n=$('hover');n.textContent=selected===10?'Войти · '+roomName()+' · U':selected===8?(seat.radio?'Выключить радио · L':'Включить радио · L'):selected===9?'Свет · X':selected===7?'Гудок · удерживай V':aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
+ scene.classList.add('linked');let n=$('hover');n.textContent=selected===10?tr('Войти · ')+roomName()+' · U':selected===8?(seat.radio?tr('Выключить радио · L'):tr('Включить радио · L')):selected===9?tr('Свет · X'):selected===7?tr('Гудок · удерживай V'):aboard()||selected===5||motion.mode==='follow'&&selected===motion.chosen?actionLabel(selected):subjects[selected].name;
  n.style.left=clamp(e.clientX,116,innerWidth-116)+'px';n.style.top=max(8,e.clientY-43)+'px';n.style.opacity=1;
 }
 const down=c=>keys.has(c)?1:0;
@@ -604,6 +612,7 @@ function climate(dt){
 
 let measured=0,countFrames=0,lastState=0,slow=0,frameCost=0,totalCost=0,first=true,nextFrame=0,healthyFrames=0;
 function tick(now){
+ if(blockedByPlatform()){setTimeout(()=>tick(performance.now()),200);return}
  if(document.hidden||motion.paused&&!needsDraw){setTimeout(()=>tick(performance.now()),document.hidden?600:90)}else if(!hardware&&ready){
   // Leave some idle time between software frames. Eco favours CPU headroom.
   const minTime=1000/(ambient.on?min(cap,ambient.fps):cap);
@@ -611,6 +620,7 @@ function tick(now){
  }else requestAnimationFrame(tick);
  if(!ready||travelling)return;
  if(ambient.on)checkSleep();
+ if(!document.hidden&&!ambient.on)bookTick(now);
  if(document.hidden)return;
  if(now-lastState>135){lastState=now;if(!ambient.on)status();if(sound&&!motion.paused&&+$("volume").value)ambience()}
  if(motion.paused&&!needsDraw)return;
@@ -642,7 +652,7 @@ function tick(now){
  }
  atmosphere();drawLiving();if(photoQueued)savePhoto();if(aboard()&&seat.scope)drawGlass();needsDraw=false;
  if(first){
-  first=false;$('loading').classList.add('fade');setTimeout(()=>$('loading').remove(),800);
+  first=false;$('loading').classList.add('fade');platformSDK?.features?.LoadingAPI?.ready();setTimeout(()=>$('loading').remove(),800);
   hideTimer=setTimeout(()=>{seenHint=true;if(motion.mode==='auto')$('hint').style.opacity=0},9300);
  }
  totalCost+=performance.now()-started;countFrames++;
@@ -659,7 +669,7 @@ function tick(now){
 function init(){
  try{
   arriving=!['#train','#ferry','#balloon','#volcano'].includes(location.hash);
-  bind();readPrefs();buildWorld();
+  bind();readPrefs();buildWorld();bindBook();
   try{hardware=makeRenderer()}catch{switchToCPU()}
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();switchToCPU();resizeNextFrame()});
   try{size()}catch{switchToCPU();size()}
@@ -673,20 +683,20 @@ function init(){
   else if(location.hash==='#volcano')nightAtVolcano();
   else if(seatId!==-1){animateObjects();board(seatId)}
   status();requestAnimationFrame(tick)
- }catch(e){$('loadInfo').textContent='Не удалось открыть пейзаж. Обнови страницу.';console.error(e)}
+ }catch(e){$('loadInfo').textContent=tr('Не удалось открыть пейзаж. Обнови страницу.');console.error(e)}
 }
-requestAnimationFrame(()=>requestAnimationFrame(init));
+bootGame();
 
 let travelling=false;
 const actionTimes=new Float64Array(6).fill(-5);
 function actionLabel(i){
  return [
-  greek?(actions.red?'Спустить алые паруса':'Поднять алые паруса'):(actions.train?'Погасить свет в поезде':'Зажечь свет в поезде'),
-  actions.lanterns?'Погасить огни парома':'Зажечь огни парома',
-  actions.boost?'Опустить воздушный шар':'Поднять воздушный шар',
-  actions.spread?'Собрать стаю':'Развести стаю в стороны',
-  actions.sail?'Спустить белый парус':'Поднять белый парус',
-  greek?(env.low?'Затопить ступени храма':'Открыть ступени храма'):japan?'Ударить в храмовый колокол':'Позвонить в колокола'
+  greek?(actions.red?tr('Спустить алые паруса'):tr('Поднять алые паруса')):(actions.train?tr('Погасить свет в поезде'):tr('Зажечь свет в поезде')),
+  actions.lanterns?tr('Погасить огни парома'):tr('Зажечь огни парома'),
+  actions.boost?tr('Опустить воздушный шар'):tr('Поднять воздушный шар'),
+  actions.spread?tr('Собрать стаю'):tr('Развести стаю в стороны'),
+  actions.sail?tr('Спустить белый парус'):tr('Поднять белый парус'),
+  greek?(env.low?tr('Затопить ступени храма'):tr('Открыть ступени храма')):japan?tr('Ударить в храмовый колокол'):tr('Позвонить в колокола')
  ][i]
 }
 function refreshActions(){
@@ -711,33 +721,33 @@ function performAction(i,fromMenu=false){
  else if(greek)env.low=!env.low;
  else{actions.lastBell=clock;if(japan)haru.breath=clock}
  let label=[
-  greek?(actions.red?'Алые паруса подняты':'Алые паруса спущены'):(actions.train?'В вагонах зажёгся свет':'Свет в вагонах погас'),
-  actions.lanterns?'На пароме зажглись огни':'Огни парома погасли',
-  actions.boost?'Шар набирает высоту':'Шар снижается',
-  actions.spread?'Птицы разлетаются':'Птицы собираются в стаю',
-  actions.sail?'Белый парус поднят':'Белый парус спущен',
-  greek?(env.low?'Отлив у храма':'Прилив у храма'):japan?'Храмовый колокол · Хару':'Колокола Лаго-Верде'
+  greek?(actions.red?tr('Алые паруса подняты'):tr('Алые паруса спущены')):(actions.train?tr('В вагонах зажёгся свет'):tr('Свет в вагонах погас')),
+  actions.lanterns?tr('На пароме зажглись огни'):tr('Огни парома погасли'),
+  actions.boost?tr('Шар набирает высоту'):tr('Шар снижается'),
+  actions.spread?tr('Птицы разлетаются'):tr('Птицы собираются в стаю'),
+  actions.sail?tr('Белый парус поднят'):tr('Белый парус спущен'),
+  greek?(env.low?tr('Отлив у храма'):tr('Прилив у храма')):japan?tr('Храмовый колокол · Хару'):tr('Колокола Лаго-Верде')
  ][i];
- notify(label+(!+$('volume').value&&i===5&&!greek?' · Звук — M':''));
+ notify(label+(!+$('volume').value&&i===5&&!greek?tr(' · Звук — M'):''));
  if(sound&&+$('volume').value)sound.event((i===0&&!greek||i===1)?8:i,0);
  refreshActions();refreshMode();needsDraw=true
 }
 function placeLabels(){
- const name=endless?'Дальняя линия':japan?'Озеро Хару':greek?'Бухта Эос':'Лаго-Верде';
- $('region').textContent=endless?'Бесконечный маршрут':japan?'Япония · Весна':greek?'Греция · Эгейское море':'Итальянские Альпы';$('name').textContent=name;
- $('homeTitle').textContent=endless?'К началу пути':japan?'К цветущим сакурам':greek?'Вернуться к храму':'Вернуться к виадуку';
+ const name=endless?tr('Дальняя линия'):japan?tr('Озеро Хару'):greek?tr('Бухта Эос'):tr('Лаго-Верде');
+ $('region').textContent=endless?tr('Бесконечный маршрут'):japan?tr('Япония · Весна'):greek?tr('Греция · Эгейское море'):tr('Итальянские Альпы');$('name').textContent=name;
+ $('homeTitle').textContent=endless?tr('К началу пути'):japan?tr('К цветущим сакурам'):greek?tr('Вернуться к храму'):tr('Вернуться к виадуку');
  document.title='Elsewhere — '+name;
- scene.setAttribute('aria-label',(endless?'Поезд · ':'Полёт · ')+name+'. Справка по клавише K');
+ scene.setAttribute('aria-label',(endless?tr('Поезд · '):tr('Полёт · '))+name+tr('. Справка по клавише K'));
  selectButton($('line'),endless);
  for(let id of ['auto','free','follow','act'])$(id).hidden=endless;
  $('ticket').hidden=$('routeBtn').hidden=!endless;
  $('trainSpeedBlock').hidden=greek;$('worldSpeed').hidden=endless;
  $('flightRail').hidden=greek||endless;
- $('worldSpeedTitle').textContent='Темп полёта и транспорта';
+ $('worldSpeedTitle').textContent=tr('Темп полёта и транспорта');
  setRailSpeed(railLimit());
- $('exitSeat').innerHTML=icon(endless?'focus':'flight')+(endless?'Вид снаружи · Esc':'Выйти · Esc');
+ $('exitSeat').innerHTML=icon(endless?'focus':'flight')+(endless?tr('Вид снаружи · Esc'):tr('Выйти · Esc'));
  const sky=$('weatherItems').children;
- sky[6].hidden=greek;sky[5].innerHTML=greek?icon('volcano')+'Извержение вулкана':icon('winter')+'Лёгкий снег';
+ sky[6].hidden=greek;sky[5].innerHTML=greek?icon('volcano')+tr('Извержение вулкана'):icon('winter')+tr('Лёгкий снег');
  $('keepSnow').parentElement.hidden=greek;
  selectButton($('japan'),japan);$('hanami').hidden=!japan;
  selectButton($('alps'),!greek&&!endless&&!japan);selectButton($('aegean'),greek);
@@ -780,20 +790,23 @@ function switchPlace(value,nightView=false){
    if(sound)ambience();
    try{history.replaceState(null,'',nightView?'#volcano':'#'+tripKey())}catch{}
   }finally{
-   document.body.classList.remove('travel');travelling=false;epoch=0;measured=0;needsDraw=true
+   document.body.classList.remove('travel');travelling=false;epoch=0;measured=0;needsDraw=true;
+   if(pendingTrip===tripKey())enterCard();
+   else if(activeCard?.map!==tripKey())activeCard=null;
+   if(document.documentElement)syncGoal()
   }
  },260)
 }
 function tapWater(e){
  if(endless)return;
- let dy=e.clientY*H/innerHeight-hz;if(dy<1||motion.paused)return;
- let depth=F*cam.y/dy,dx=(e.clientX*W/innerWidth-mid)*depth/F;
+ let dy=sceneY(e)*H/playHeight()-hz;if(dy<1||motion.paused)return;
+ let depth=F*cam.y/dy,dx=(sceneX(e)*W/playWidth()-mid)*depth/F;
  if(depth>1160)return;
  let x=cam.x+dx*cy+depth*sy,z=cam.z-dx*sy+depth*cy;
  if(terrain(x,z)>-.1)return;
  for(let f=.05;f<1;f+=.05)if(ground(mix(cam.x,x,f),mix(cam.z,z,f))>cam.y*(1-f))return;
  ripples.push({x,z,time:clock,scale:clamp(depth/135,.32,4)});
  if(ripples.length>5)ripples.shift();
- if(sound&&+$('volume').value)sound.event(6,e.clientX/innerWidth*2-1)
+ if(sound&&+$('volume').value)sound.event(6,sceneX(e)/playWidth()*2-1)
 }
 

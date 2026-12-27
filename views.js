@@ -21,12 +21,7 @@ function startPage(){
  arriving=true;document.body.classList.add('arriving');
  if($('ui').classList.contains('gone'))hideUI();
  $('arrival').hidden=false;
- const key=tripKey();
- $('introRegion').innerHTML=icon(japan?'torii':greek?'ruins':endless?'train':'mount')+$('region').textContent;
- $('introName').textContent=$('name').textContent;
- $('leaveText').textContent=endless?(journeyBookmark?'Продолжить путь':'Сесть в поезд'):'Начать полёт';
- $('lingerText').textContent=endless?'Вид снаружи':'Общий вид';
- document.querySelectorAll('[data-trip]').forEach(b=>selectButton(b,b.dataset.trip===key));
+ arrivalLabels();
  if(endless){
   if(route.index!==-1||route.s!==-119){
    newLine();mountLine()
@@ -54,7 +49,7 @@ function depart(observe=false){
   else{board(0);if(resume?.window)exchangeSeat()}
  }else{
   setMode(observe?'free':'auto');autoT=0;
-  if(observe){$('hint').style.opacity=0;notify('Камера на месте · F — автопилот')}
+  if(observe){$('hint').style.opacity=0;notify(tr('Камера на месте · F — автопилот'))}
  }
  needsDraw=true
 }
@@ -85,3 +80,12 @@ function pageKey(e,k){
  if(!/^(Key|Digit|Arrow|Equal|Minus|Numpad|BracketRight)/.test(k))return true;
  depart(!endless);return false
 }
+
+function arrivalLabels(){
+ const key=tripKey();
+ $('introRegion').innerHTML=icon(japan?'torii':greek?'ruins':endless?'train':'mount')+$('region').textContent;
+ $('introName').textContent=$('name').textContent;
+ $('leaveText').textContent=endless?(journeyBookmark?tr('Продолжить путь'):tr('Сесть в поезд')):tr('Начать полёт');
+ $('lingerText').textContent=endless?tr('Вид снаружи'):tr('Общий вид');
+ document.querySelectorAll('[data-trip]').forEach(b=>selectButton(b,b.dataset.trip===key));
+ }

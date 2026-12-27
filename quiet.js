@@ -5,7 +5,7 @@ const retreat={pan:0,tilt:0,zoom:1,open:false,lamp:true,hearth:true,tea:-240,mes
               shade:null,steam:null,eye:null,aperture:0,slide:0};
 const inside=()=>motion.mode==='room';
 const alpine=()=>!endless&&!greek&&!japan;
-const roomName=()=>endless?'Ночное купе':japan?'Дом у сакуры':greek?'Дом у моря':'Горное шале';
+const roomName=()=>endless?tr('Ночное купе'):japan?tr('Дом у сакуры'):greek?tr('Дом у моря'):tr('Горное шале');
 const paneZ=()=>endless?1.64:2.22;
 const paneHalf=()=>endless?1.2:1.55;
 const roomPoint=(x,y,z)=>{
@@ -40,28 +40,28 @@ function enterRoom(){
  if(sound)ambience()
 }
 const musicOnly=()=>japan||greek;
-const drinkLabel=()=>japan?'Взбить матча':greek?'Сварить греческий кофе':endless?'Заварить чай с лимоном':'Приготовить горячий шоколад';
-const keepsakeLabel=()=>japan?'Пустить фонарик по воде':endless?'Посмотреть маршрут':greek?(env.low?'Прилив у храма':'Отлив у храма'):'Позвонить в колокола';
+const drinkLabel=()=>japan?tr('Взбить матча'):greek?tr('Сварить греческий кофе'):endless?tr('Заварить чай с лимоном'):tr('Приготовить горячий шоколад');
+const keepsakeLabel=()=>japan?tr('Пустить фонарик по воде'):endless?tr('Посмотреть маршрут'):greek?(env.low?tr('Прилив у храма'):tr('Отлив у храма')):tr('Позвонить в колокола');
 function roomLabels(){
  $('lodgeName').textContent=roomName();
- $('roomLabel').textContent=inside()?roomName():'Тихое место';
- tip('roomKey',inside()?'Выйти · U':roomName()+' · U');
+ $('roomLabel').textContent=inside()?roomName():tr('Тихое место');
+ tip('roomKey',inside()?tr('Выйти · U'):roomName()+' · U');
  const r=retreat;
- $('openPane').textContent=r.open?(japan?'Задвинуть створки':endless?'Поднять стекло':'Закрыть окно'):(japan?'Раздвинуть створки':endless?'Опустить стекло':'Открыть окно');
+ $('openPane').textContent=r.open?(japan?tr('Задвинуть створки'):endless?tr('Поднять стекло'):tr('Закрыть окно')):(japan?tr('Раздвинуть створки'):endless?tr('Опустить стекло'):tr('Открыть окно'));
  tip('windowToggle',$('openPane').textContent+' · O');
- $('lightRoom').textContent=r.lamp?'Погасить лампу':'Зажечь лампу';
+ $('lightRoom').textContent=r.lamp?tr('Погасить лампу'):tr('Зажечь лампу');
  $('shelfRoom').hidden=endless;
  $('shelfRoom').textContent=shelfLabel();
- $('heatRoom').hidden=!alpine();$('heatRoom').textContent=r.hearth?'Потушить камин':'Растопить камин';
- const music=musicOnly()?'музыку':'радио';
- $('tuneRoom').textContent=(seat.radio?'Выключить ':'Включить ')+music;
+ $('heatRoom').hidden=!alpine();$('heatRoom').textContent=r.hearth?tr('Потушить камин'):tr('Растопить камин');
+ const music=musicOnly()?tr('музыку'):tr('радио');
+ $('tuneRoom').textContent=(seat.radio?tr('Выключить '):tr('Включить '))+music;
  $('drinkRoom').textContent=drinkLabel();
  $('specialRoom').textContent=keepsakeLabel();
  tip('musicKey',$('tuneRoom').textContent+' · L');
  tip('drinkKey',drinkLabel());
  $('musicKey').innerHTML=icon(musicOnly()?'tune10':'radio08');
  $('drinkKey').innerHTML=icon(japan?'chawan10':'tea08');
- $('roomExit').textContent=endless?'Вид снаружи':'Выйти наружу';
+ $('roomExit').textContent=endless?tr('Вид снаружи'):tr('Выйти наружу');
  for(let b of document.querySelectorAll('#roomDock [data-do]')){
   let key=b.dataset.do;const yes=key==='lamp'?r.lamp:key==='radio'?seat.radio:key==='pane'?r.open:false;
   b.classList.toggle('active',yes)
@@ -69,17 +69,17 @@ function roomLabels(){
  selectButton($('roomKey'),inside())
 }
 function shelfLabel(){
- return japan?'Вечер у храма':greek?actionLabel(0):'Перевести часы'
+ return japan?tr('Вечер у храма'):greek?actionLabel(0):tr('Перевести часы')
 }
 function shelfAction(){
  if(endless)return;
  if(greek){performAction(0);return}
  if(japan){
   setTimeMode(0);hrsTarget=21.2;haru.breath=clock;
-  notify('Вечер у храма')
+  notify(tr('Вечер у храма'))
  }else{
   const time=hrsTarget??env.hour;
-  const [hour,label]=[[5.9,'Рассвет'],[12.6,'День'],[18.4,'Закат'],[22,'Ночь']].find(([h])=>h>time+.06)||[5.9,'Рассвет'];
+  const [hour,label]=[[5.9,tr('Рассвет')],[12.6,tr('День')],[18.4,tr('Закат')],[22,tr('Ночь')]].find(([h])=>h>time+.06)||[5.9,tr('Рассвет')];
   setTimeMode(0);hrsTarget=hour;notify(label)
  }
  if(sound&&+$('volume').value)sound.event(japan?12:8,.17);
@@ -105,14 +105,14 @@ function roomAction(key){
  if(key==='bell'){if(listenOnBoard())sound.event(12,.44);return}
  if(key==='tea'){
   if(clock-r.tea<(japan?2.54:1.6))return;
-  r.tea=clock;notify(japan?'Матча готов':greek?'Кофе по-гречески готов':endless?'Чай с лимоном заварен':'Горячий шоколад готов')
+  r.tea=clock;notify(japan?tr('Матча готов'):greek?tr('Кофе по-гречески готов'):endless?tr('Чай с лимоном заварен'):tr('Горячий шоколад готов'))
  }
  if(sound&&+$('volume').value)sound.event(key==='tea'?10:key==='pane'?11:8,0);
  if(key!=='pane')r.mesh=null;
  needsDraw=true;roomLabels()
 }
 function roomPick(e){
- let x=e.clientX*W/innerWidth,y=e.clientY*H/innerHeight;
+ let x=sceneX(e)*W/playWidth(),y=sceneY(e)*H/playHeight();
  const things=[['out',0,1.22,-2.27,.64],['tea',-.27,1.009,1.15,.146],['lamp',.74,greek?1.14:japan?1.16:1.35,1.31,greek?.168:.207],
   ['keepsake',.14,japan?1.037:.937,1.14,japan?.159:.172]];
  if(!musicOnly())things.push(['radio',-.72,1.08,1.24,.225]);
@@ -127,7 +127,8 @@ function roomPick(e){
  }
  return glassUV(e)?'pane':''
 }
-const roomTips={out:'Выйти · U',pane:'Окно · O',lamp:'Лампа · X',radio:'Радио · L',fire:'Камин',bell:'Фурин'};
+const roomWords=()=>({out:tr('Выйти · U'),pane:tr('Окно · O'),lamp:tr('Лампа · X'),radio:tr('Радио · L'),fire:tr('Камин'),bell:tr('Фурин')});
+const roomTips=roomWords();
 function roomHover(e){
  let key=roomPick(e);if(!key||key==='pane'&&!nearLatch(e))return hideHover();
  let n=$('hover');n.textContent=key==='tea'?drinkLabel():key==='keepsake'?keepsakeLabel():key==='shelf'?shelfLabel():key==='pane'?$('openPane').textContent+' · O':roomTips[key];scene.classList.add('linked');
@@ -371,15 +372,15 @@ function porchView(){
 }
 function hitLodge(e){
  if(!lodge||hypot(cam.x-lodge.x,cam.z-lodge.z)>94)return false;
- const a=cam.yaw-lodge.yaw,u=(e.clientX*W/innerWidth-mid)/F;
+ const a=cam.yaw-lodge.yaw,u=(sceneX(e)*W/playWidth()-mid)/F;
  const c=cos(lodge.yaw),s=sin(lodge.yaw),dx=cam.x-lodge.x,dz=cam.z-lodge.z;
  let near=.1,far=115;
- for(const [p,v,lo,hi] of [[dx*c-dz*s,sin(a)+u*cos(a),-3.1,3.1],[dz*c+dx*s,cos(a)-u*sin(a),-2.7,2.77],[cam.y-lodge.y,(hz-e.clientY*H/innerHeight)/F,-2.36,greek?2.06:2.84]]){
+ for(const [p,v,lo,hi] of [[dx*c-dz*s,sin(a)+u*cos(a),-3.1,3.1],[dz*c+dx*s,cos(a)-u*sin(a),-2.7,2.77],[cam.y-lodge.y,(hz-sceneY(e)*H/playHeight())/F,-2.36,greek?2.06:2.84]]){
   if(abs(v)<1e-6){if(p<lo||p>hi)return false;continue}
   let l=(lo-p)/v,h=(hi-p)/v;near=max(near,min(l,h));far=min(far,max(l,h));
   if(near>far)return false
  }
- for(let d=3;d<near-2;d+=3.5)if(ground(cam.x+d*(sy+cy*u),cam.z+d*(cy-sy*u))>cam.y+d*(hz-e.clientY*H/innerHeight)/F)return false;
+ for(let d=3;d<near-2;d+=3.5)if(ground(cam.x+d*(sy+cy*u),cam.z+d*(cy-sy*u))>cam.y+d*(hz-sceneY(e)*H/playHeight())/F)return false;
  return true
 }
 function buildLodge(){

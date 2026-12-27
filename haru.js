@@ -355,7 +355,7 @@ function launchLight(){
  haru.launches.push(paperLight(62+i,x,-287,1.38,true));
  ripples.push({x,z:-287,time:clock,scale:.72});if(ripples.length>5)ripples.shift();
  if(sound&&+$('volume').value)sound.event(6,-.26);
- notify('Фонарик плывёт к тории');needsDraw=true
+ notify(tr('Фонарик плывёт к тории'));needsDraw=true
 }
 function lanterns(){
  haru.glows.length=0;

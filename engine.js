@@ -353,8 +353,8 @@ function drawTrees(){
  }
 }
 function resizeBuffer(limit){
- const ar=clamp(innerWidth/innerHeight,.28,4);
- W=Math.round(min(1920,max(320,min(innerWidth*min(devicePixelRatio,1.35),sqrt(limit*ar)))));H=Math.round(W/ar);
+ const ar=clamp(playWidth()/playHeight(),.28,4);
+ W=Math.round(min(1920,max(320,min(playWidth()*min(devicePixelRatio,1.35),sqrt(limit*ar)))));H=Math.round(W/ar);
  canvas.width=W;canvas.height=H;
  mid=W*.5;F=clamp(W*.68,H*.85,H*1.35);
  fxCanvas.width=W;fxCanvas.height=H;

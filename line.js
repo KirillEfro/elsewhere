@@ -3,7 +3,8 @@
 // scenery origin, while all render coordinates stay within 2 km of zero.
 const span=320;
 const route={seed:Math.floor(Math.random()*2147483647),s:0,metres:0,v:17,base:0,index:null,cache:new Map(),stops:true,wait:0,last:-1,dark:0};
-const waypoints=['Долина','Виадук','Тоннель','Станция','Еловый лес','Пастбища','Ущелье','Старый город','Виноградники','Крепость','Озёрный берег','Мельницы','Депо','Нагорье'];
+const lineWords=()=>([tr('Долина'),tr('Виадук'),tr('Тоннель'),tr('Станция'),tr('Еловый лес'),tr('Пастбища'),tr('Ущелье'),tr('Старый город'),tr('Виноградники'),tr('Крепость'),tr('Озёрный берег'),tr('Мельницы'),tr('Депо'),tr('Нагорье')]);
+const waypoints=lineWords();
 function dice(i,s=0){
  let a=Math.imul(i+1,0x45d9f3b)^Math.imul(s+7,0x27d4eb2d);
  a=Math.imul(a^(a>>>16),0x7feb352d);a=Math.imul(a^(a>>>15),0x846ca68b);
@@ -43,8 +44,8 @@ function landmark(i){
 }
 function villageName(i){
  let n=sector(i)+1;
- const names=['Сан-Луко','Монтевера','Ривальта','Вальдино','Кастельмо','Сантино','Белларо','Фонтанелла','Лузерна','Пьетра','Фиора','Вернето','Сан-Вито','Понте','Виллано','Ровето','Бринно','Пино','Каприно','Лугано'];
- return names[((n*7+floor(regional(n,301)*5))%names.length+names.length)%names.length]+(['','','','-Альто','-дель-Рио','-Бассо'][floor(regional(n,313)*6)])
+ const names=[tr('Сан-Луко'),tr('Монтевера'),tr('Ривальта'),tr('Вальдино'),tr('Кастельмо'),tr('Сантино'),tr('Белларо'),tr('Фонтанелла'),tr('Лузерна'),tr('Пьетра'),tr('Фиора'),tr('Вернето'),tr('Сан-Вито'),tr('Понте'),tr('Виллано'),tr('Ровето'),tr('Бринно'),tr('Пино'),tr('Каприно'),tr('Лугано')];
+ return names[((n*7+floor(regional(n,301)*5))%names.length+names.length)%names.length]+(['','','',tr('-Альто'),tr('-дель-Рио'),tr('-Бассо')][floor(regional(n,313)*6)])
 }
 function lineX(s){
  const i=floor(s/span),t=s/span-i;
@@ -470,10 +471,10 @@ function skipLine(){
 }
 function lineStatus(){
  const i=stationAhead(),s=route.s,d=distanceAlong(s,(i+.5)*span);
- const text=route.wait?'Стоянка · '+Math.ceil(route.wait)+' с':(d>999?(d/1000).toFixed(1).replace('.',',')+' км':Math.round(d)+' м');
- $('mileage').textContent=(route.metres/1000).toFixed(1).replace('.',',')+' км  ·  '+Math.round(route.v*3.6)+' км/ч  ·  '+waypoints[landmark(route.index)];
- $('stationName').textContent=(route.wait?'':'До станции ')+villageName(i)+' · '+text;
- let next='Дальше · '+waypoints[landmark(route.index+1)].toLowerCase()+' →';
+ const text=route.wait?tr('Стоянка · ')+Math.ceil(route.wait)+tr(' с'):(d>999?(d/1000).toFixed(1).replace('.',english()?'.':',')+tr(' км'):Math.round(d)+tr(' м'));
+ $('mileage').textContent=(route.metres/1000).toFixed(1).replace('.',english()?'.':',')+tr(' км  ·  ')+Math.round(route.v*3.6)+tr(' км/ч  ·  ')+waypoints[landmark(route.index)];
+ $('stationName').textContent=(route.wait?'':tr('До станции '))+villageName(i)+' · '+text;
+ let next=tr('Дальше · ')+waypoints[landmark(route.index+1)].toLowerCase()+' →';
  if($('nextScene').textContent!==next)$('nextScene').innerHTML=icon('train')+next
 }
 // Exterior camera slides above the track on the approach to a tunnel.
@@ -494,6 +495,10 @@ function railCamera(){
 // Small painted enamel station boards. Stroke geometry makes the lettering
 // work in reflections and behind the window frame on either renderer.
 const alphabet={
+ A:'062046 1434',B:'060030413303 33453606',C:'4130100105163645',D:'06002041452606',E:'40000646 0333',F:'400006 0333',
+ G:'41301001051636454323',H:'0006 4046 0343',I:'0040 2026 0646',J:'104045361605',K:'0006 400346',L:'000646',M:'0600234046',
+ N:'06004640',O:'011030414536160501',P:'06003041423303',Q:'011030414536160501 2446',R:'06003041423303 2346',
+ S:'413010010213334445361605',T:'0040 2026',U:'000516364540',V:'002640',W:'0005234540',X:'0046 4006',Y:'002340 2326',Z:'00400646',
  'А':'062046 1434','Б':'400006363542331303','В':'060030413303 33453606','Г':'400006',
  'Д':'07051110304547 0545','Е':'40000646 0333','З':'00304133453606','И':'00064046',
  'Й':'00064046 112231','К':'0006 400346','Л':'06204046','М':'0600234046',
@@ -557,14 +562,14 @@ let railText='',speedMessage='';
 function railReadout(){
  if(greek)return;
  const actual=Math.round(trainVelocity()*3.6),goal=railLimit();
- const label=(endless&&arriving||actual===goal)?(goal?goal+' км/ч':'Стоп'):
-  actual+' → '+goal+' км/ч';
+ const label=(endless&&arriving||actual===goal)?(goal?goal+tr(' км/ч'):tr('Стоп')):
+  actual+' → '+goal+tr(' км/ч');
  if(label!==railText){
   railText=label;
   for(const id of railInputs)$(id+'Value').textContent=label
  }
  if(speedMessage&&$('hudMessage').textContent===speedMessage&&$('hudMessage').style.opacity!=='0'){
-  const text='Поезд · '+label;
+  const text=tr('Поезд · ')+label;
   if(speedMessage!==text){speedMessage=text;$('hudMessage').textContent=text}
  }else speedMessage=''
 }
@@ -576,11 +581,11 @@ function setRailSpeed(v,say=false,scaled=false){
  for(const id of railInputs){
   const control=$(id);
   control.max=cap;control.step=endless?5:1;control.value=v;
-  control.setAttribute('aria-valuetext',v?v+' км/ч':'Стоп')
+  control.setAttribute('aria-valuetext',v?v+tr(' км/ч'):tr('Стоп'))
  }
  for(let b of $('railPresets').children)selectButton(b,+b.dataset.rail===v);
  railReadout();
- if(say){speedMessage='Поезд · '+railText;notify(speedMessage)}
+ if(say){speedMessage=tr('Поезд · ')+railText;notify(speedMessage)}
  needsDraw=true
 }
 function adjustTrain(v,say=false){
@@ -604,7 +609,7 @@ function changeLine(){
  if(!endless||travelling)return;
  releaseSignal();route.seed=(route.seed+1+Math.floor(Math.random()*2147483646))>>>0;
  route.cache.clear();sectionKinds.clear();newLine();mountLine();flight=0;
- animateObjects();updateCamera(0);setPause(false);panels();status();notify('Новый маршрут · '+villageName(stationAhead()))
+ animateObjects();updateCamera(0);setPause(false);panels();status();notify(tr('Новый маршрут · ')+villageName(stationAhead()))
 }
 
 // Architectural sets use a local street axis along the tracks. The positive
